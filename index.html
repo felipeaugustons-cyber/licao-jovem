@@ -275,6 +275,25 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 .rank li .ava{width:38px;height:38px;font-size:16px}
 #top3 .mrow3 .ava{width:34px;height:34px;font-size:14px;border:2px solid rgba(255,255,255,.7)}
 .photo-prev{width:140px;height:140px;margin:6px auto 16px;font-size:56px;border:4px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+
+/* desafio */
+.chal{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#ff7a45,#f5b83d 55%,#ffd76a)}
+.chal:before{content:'';position:absolute;inset:-40%;background:repeating-conic-gradient(rgba(255,255,255,.12) 0 10deg,transparent 10deg 24deg);animation:spin 18s linear infinite}
+.chal > *{position:relative}
+.chal .tag{background:rgba(255,255,255,.25);color:#fff}
+.chal h3{font-family:'Bebas Neue';font-size:34px;line-height:.95;margin:10px 0 4px;letter-spacing:.02em}
+.chal .hl{font-weight:700;font-size:15px;margin:0 0 10px}
+.chal .bd{white-space:pre-line;font-size:14px;line-height:1.5;background:rgba(0,0,0,.12);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.chal .btn{background:#fff;color:#c4561f;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.chal .st{font-weight:700;font-size:13px;text-align:center;margin-top:8px}
+#top3 .chbox{white-space:pre-line;text-align:left;font-size:14px;line-height:1.5;background:rgba(255,255,255,.16);border-radius:16px;padding:14px;backdrop-filter:blur(6px)}
+#top3 .go{margin-top:14px;background:#fff;color:var(--c1);border-radius:14px;padding:14px;font-weight:800;width:100%;font-size:16px}
+#top3.chmode .cg{font-size:44px}
+#top3.chmode .tap{display:none}
+#top3.chmode{background:radial-gradient(circle at 50% 35%,#ffd76a 0%,#ff7a45 45%,#7a1f4a 100%)}
+.subrow{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #EEF0F6}
+.subrow .who{flex:1;min-width:0}
+.subrow .who small{display:block;color:var(--muted);overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -433,7 +452,7 @@ $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal' || e.target.
 /* ===== API ===== */
 const ERR = {login_invalido:'Nome ou PIN incorretos.', sessao_invalida:'Sua sessão expirou. Entre de novo.', fora_do_prazo:'O prazo deste dia acabou (00:00 às 23:59).',
   leia_primeiro:'Marque a leitura antes do quiz.', ja_respondida:'Você já respondeu esta pergunta.', sem_estudo_hoje:'Não há estudo cadastrado para hoje.',
-  pin_invalido:'O PIN precisa ter 4 números.', foto_invalida:'Foto muito grande ou em formato inválido.', resposta_curta:'Escreva um pouco mais.', sem_dialogo_hoje:'Hoje não tem Diálogo Aberto.', ja_respondida_por_alguem:'Alguém já respondeu: não dá para mudar a resposta certa.', pergunta_invalida:'Preencha as 4 opções.', sem_permissao:'Só líderes podem fazer isso.'};
+  pin_invalido:'O PIN precisa ter 4 números.', sem_desafio:'Não há desafio ativo.', desafio_incompleto:'Preencha o título e a descrição.', foto_invalida:'Foto muito grande ou em formato inválido.', resposta_curta:'Escreva um pouco mais.', sem_dialogo_hoje:'Hoje não tem Diálogo Aberto.', ja_respondida_por_alguem:'Alguém já respondeu: não dá para mudar a resposta certa.', pergunta_invalida:'Preencha as 4 opções.', sem_permissao:'Só líderes podem fazer isso.'};
 async function rpc(fn, args={}){
   const { data, error } = await sb.rpc(fn, token ? {p_token: token, ...args} : args);
   if(error){ const k = Object.keys(ERR).find(k => (error.message||'').includes(k));
@@ -587,6 +606,56 @@ function photoSheet(){
     paintMe(); SFX.click(); toast('Foto removida.'); $('#modal').classList.remove('show'); if(current==='ranking') drawRanking(); }catch(err){ toast(err.message); } };
 }
 
+/* ===== DESAFIO DA SEMANA ===== */
+let CH = null;
+async function renderChallenge(){
+  const el = $('#chal'); if(!el) return;
+  try{ CH = await rpc('get_challenge'); }catch(e){ return; }
+  if(!CH){ el.innerHTML = ''; return; }
+  const st = CH.status==='confirmado' ? `✅ Confirmado pelo líder: +${CH.points} pontos!` : CH.status==='pendente' ? '⏳ Enviado! Aguardando o líder confirmar.' : CH.status==='recusado' ? '⚠️ O líder não confirmou. Fale com ele.' : '';
+  el.innerHTML = `<div class="card chal"><span class="tag">⚡ Desafio da semana · +${CH.points} pts</span><h3>${esc(CH.title)}</h3>
+    <p class="hl">${esc(CH.headline)}</p><div class="bd">${esc(CH.body)}</div>
+    ${CH.status==='confirmado' ? '' : `<button class="btn" id="chBtn">${CH.status?'Atualizar envio':'Cumpri o desafio!'}</button>`}
+    ${st?`<div class="st">${st}</div>`:''}</div>`;
+  const b = $('#chBtn'); if(b) b.onclick = challengeSheet;
+  const seenKey = 'lj_ch_' + CH.id;
+  if(!store.get(seenKey) && !CH.status){ store.set(seenKey, '1'); setTimeout(()=>challengeSplash(CH), 600); }
+}
+function challengeSheet(){
+  SFX.click();
+  openSheet(`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">⚡ ${esc(CH.title)}</b>
+      <button class="iconbtn" data-close style="background:#E6E7F0;color:var(--ink)">✕</button></div>
+    <p class="muted">Conte como cumpriu (por exemplo, seu @ do Instagram ou o link do story). O líder confere e libera os pontos.</p>
+    <textarea id="chNote" maxlength="500" placeholder="Ex.: @meuperfil — postei às 19h">${esc(CH.note||'')}</textarea>
+    <button class="btn" id="chSend">Enviar para o líder</button>`);
+  $('#chSend').onclick = async ()=>{ try{ await rpc('submit_challenge',{p_note:$('#chNote').value});
+    $('#modal').classList.remove('show'); SFX.fanfare(); confetti(160); buzz([30,40,30]); toast('Desafio enviado! ⚡ Aguarde a confirmação.'); renderChallenge();
+    if(channel) channel.send({type:'broadcast', event:'update', payload:{}}); }catch(e){ toast(e.message); } };
+}
+function challengeSplash(ch){
+  if(t3busy) return; t3busy = true;
+  const ov = $('#top3');
+  ov.style.setProperty('--ox', (innerWidth/2)+'px'); ov.style.setProperty('--oy', (innerHeight/2)+'px');
+  ov.classList.add('chmode');
+  $('#t3medal').textContent = '⚡';
+  $('#t3title').innerHTML = 'DESAFIO<br>DA SEMANA!';
+  $('#t3sub').textContent = ch.headline;
+  const mini = $('#t3mini'); mini.style.height = 'auto';
+  mini.innerHTML = `<div class="chbox"><b style="font-size:16px">${esc(ch.title)} · +${ch.points} pts</b>\n\n${esc(ch.body)}</div><button class="go" id="t3go">Aceito o desafio! 💪</button>`;
+  ov.classList.remove('open','boom'); ov.classList.add('show'); void ov.offsetWidth;
+  SFX.whoosh(true); requestAnimationFrame(()=>ov.classList.add('open'));
+  setTimeout(()=>{ ov.classList.add('boom'); SFX.boom(); buzz([60,40,120]); confetti(240, innerWidth/2, innerHeight*.3); }, 450);
+  setTimeout(()=>SFX.victory(), 800);
+  let closed = false;
+  const close = ()=>{ if(closed) return; closed = true; SFX.whoosh(false);
+    const c = $('#chal'); if(c){ const r = c.getBoundingClientRect(); ov.style.setProperty('--ox', (r.left+r.width/2)+'px'); ov.style.setProperty('--oy', (r.top+40)+'px'); }
+    ov.classList.remove('open');
+    setTimeout(()=>{ ov.classList.remove('show','boom','chmode'); mini.style.height=''; t3busy = false;
+      const card = document.querySelector('#chal .card'); if(card){ card.scrollIntoView({behavior:'smooth', block:'center'}); card.style.animation='wobble .8s'; } }, 720); };
+  $('#t3go').onclick = e=>{ e.stopPropagation(); SFX.right(); close(); };
+  ov.onclick = null;
+}
+
 /* ===== HOJE ===== */
 let DAY = null, qi = 0;
 function fmtDate(iso){ const d=new Date(iso+'T12:00:00'); return `${WEEKDAYS[d.getDay()]}, ${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`; }
@@ -595,7 +664,7 @@ async function renderHoje(){
   try{ DAY = await rpc('get_day'); }catch(e){ el.innerHTML=`<div class="card">${e.message}</div>`; return; }
   if(!DAY){ el.innerHTML = `<div class="card"><span class="tag">Sem estudo hoje</span><div class="title display">ATÉ AMANHÃ!</div><p class="muted">Ainda não há lição cadastrada para hoje. Fique de olho no ranking.</p></div>`; return; }
   qi = DAY.questions.findIndex(q=>q.my_choice==null); if(qi<0) qi = DAY.questions.length;
-  el.innerHTML = `
+  el.innerHTML = `<div id="chal"></div>
     <div class="card">
       <span class="tag">Lição ${DAY.lesson_no} · ${DAY.section}</span>
       <div class="title display">${esc(DAY.title)}</div>
@@ -607,7 +676,7 @@ async function renderHoje(){
     </div>
     <div id="quiz"></div><div id="dialog"></div><div id="verse"></div><div id="remind"></div>`;
   $('#bRead').onclick = markRead;
-  renderQuiz(); renderDialog(); renderVerse(); renderRemind();
+  renderQuiz(); renderDialog(); renderVerse(); renderRemind(); renderChallenge();
 }
 async function markRead(){
   if(DAY.read) return; const b=$('#bRead'); b.disabled=true;
@@ -783,7 +852,7 @@ async function renderLider(){
   el.innerHTML = `<div class="card"><span class="tag">Hoje</span><p style="margin:10px 0 0"><b>${readN} de ${actN}</b> já fizeram a leitura de hoje.</p></div>
     <div class="card"><b>Extrato de pontos</b><p class="muted" style="margin:4px 0 10px">De onde vem a pontuação de cada participante. Toque no nome para ver dia a dia.</p>
       <div class="seg" id="xseg"><div class="pill" id="xpill"></div><button data-k="week" class="${xScope==='week'?'on':''}">Semana</button><button data-k="quarter" class="${xScope==='quarter'?'on':''}">Trimestre</button></div>
-      <div class="formula">Total = Leitura (10 por dia) + Quiz (10 por acerto) + Sequência (20 por semana com os 7 dias completos) + Presença (10 por sábado na classe) + Versículo (10 por versículo recitado)</div>
+      <div class="formula">Total = Leitura (10 por dia) + Quiz (10 por acerto) + Sequência (20 por semana com os 7 dias completos) + Presença (10 por sábado na classe) + Versículo (10 por versículo recitado) + Desafio da semana (pontos definidos pelo líder)</div>
       <div id="extrato"><p class="muted">Carregando…</p></div></div>
     <div class="card"><b>Adicionar jovem</b><p class="muted" style="margin:4px 0 12px">Passe o nome e o PIN para a pessoa entrar.</p>
       <input id="nName" placeholder="Nome"><input id="nPin" placeholder="PIN (4 números)" inputmode="numeric" maxlength="4">
@@ -819,12 +888,13 @@ function partsHtml(b){
     <div class="part">✅ Quiz<b>${b.quiz} pts</b>${b.acertos} ${b.acertos===1?'acerto':'acertos'} de ${b.respondidas} × 10</div>
     <div class="part">🔥 Sequência<b>${b.sequencia} pts</b>${b.semanas_completas} ${b.semanas_completas===1?'semana completa':'semanas completas'} × 20</div>
     <div class="part">⛪ Presença<b>${b.presenca} pts</b>${b.presencas} ${b.presencas===1?'sábado':'sábados'} × 10</div>
-    <div class="part" style="grid-column:1/-1">📜 Versículo<b>${b.versiculo||0} pts</b>${b.recitacoes||0} ${b.recitacoes===1?'versículo recitado':'versículos recitados'} × 10</div></div>`;
+    <div class="part">⚡ Desafios<b>${b.desafio||0} pts</b>${b.desafios||0} ${b.desafios===1?'desafio confirmado':'desafios confirmados'}</div>
+    <div class="part">📜 Versículo<b>${b.versiculo||0} pts</b>${b.recitacoes||0} ${b.recitacoes===1?'versículo recitado':'versículos recitados'} × 10</div></div>`;
 }
 function daysHtml(b){
   return b.dias.map(d=>`<div class="xday"><span>${fmtDate(d.day)}</span><span>${d.leu?'📖 leu':'— não leu'} · ${d.respondidas?`${d.acertos}/${d.total} acertos`:'sem quiz'}</span><b>${d.pontos} pts</b></div>`).join('') || '<p class="muted">Nenhum dia ainda.</p>';
 }
-const total = b => b.leitura + b.quiz + b.sequencia + b.presenca + (b.versiculo||0);
+const total = b => b.leitura + b.quiz + b.sequencia + b.presenca + (b.versiculo||0) + (b.desafio||0);
 async function renderExtrato(){
   const box = $('#extrato'); if(!box) return;
   let rows; try{ rows = await rpc('admin_scores',{p_scope:xScope}); }catch(e){ box.innerHTML = e.message; return; }
@@ -838,6 +908,16 @@ function isoPlus(n){ const d=new Date(ME.today+'T12:00:00'); d.setDate(d.getDate
 function leaderExtras(){
   const t = THEME || {};
   return `
+  <details class="sec" open><summary>⚡ Desafio da semana</summary><div class="in">
+    <p class="muted">No dia escolhido, o desafio aparece com explosão para todos ao abrir o app. Para a semana seguinte, mude a data e edite o texto.</p>
+    <input type="date" id="chDay" value="${ME.today}">
+    <input id="chHead" placeholder="Pergunta de chamada">
+    <input id="chTitle" placeholder="Título do desafio">
+    <textarea id="chBody" style="min-height:140px" placeholder="Como cumprir o desafio"></textarea>
+    <input id="chPts" type="number" min="0" max="100" value="20" placeholder="Pontos">
+    <button class="btn" id="chSave">Salvar desafio</button>
+    <p class="muted small" id="chInfo" style="margin:8px 0 0"></p>
+    <b style="display:block;margin-top:16px">Quem cumpriu</b><div id="chSubs"><p class="muted">Carregando…</p></div></div></details>
   <details class="sec"><summary>📲 Relatório para o WhatsApp</summary><div class="in">
     <p class="muted">Resumo da semana pronto para mandar no grupo.</p>
     <textarea id="repTxt" style="min-height:200px">Gerando…</textarea>
@@ -860,6 +940,27 @@ function leaderExtras(){
       <li>O ranking do trimestre recomeça do zero no primeiro sábado.</li></ol></div></details>`;
 }
 async function bindLeaderExtras(){
+  // desafio
+  const MODEL = {headline:'Você tem coragem de mostrar ao mundo que estuda a Palavra?', title:'Lição nos Stories',
+    body:'1. Tire uma foto sua com a lição do dia aberta (revista ou app).\n2. Poste nos stories do Instagram marcando a Sociedade Ebenézer.\n3. Volte aqui, toque em “Cumpri o desafio” e escreva seu @.\n\nO líder confere o story e libera os pontos.', points:20};
+  const loadCh = async ()=>{ let c = null; try{ c = await rpc('admin_challenge_get',{p_day:$('#chDay').value}); }catch(e){}
+    const v = c || MODEL; $('#chHead').value = v.headline; $('#chTitle').value = v.title; $('#chBody').value = v.body; $('#chPts').value = v.points;
+    $('#chInfo').textContent = c ? 'Desafio já salvo para essa data. Edite e salve de novo para alterar.' : 'Nenhum desafio nessa data: o modelo abaixo foi carregado para você editar.'; };
+  $('#chDay').onchange = loadCh; loadCh();
+  $('#chSave').onclick = async ()=>{ try{ await rpc('admin_challenge_save',{p_day:$('#chDay').value, p_headline:$('#chHead').value, p_title:$('#chTitle').value, p_body:$('#chBody').value, p_points:+$('#chPts').value||0});
+    SFX.fanfare(); confetti(90); toast('Desafio salvo! ⚡'); loadCh(); loadSubs(); if(current==='hoje') renderChallenge(); }catch(e){ toast(e.message); } };
+  const loadSubs = async ()=>{ let L; try{ L = await rpc('admin_challenge_list'); }catch(e){ return; }
+    const box = $('#chSubs');
+    box.innerHTML = (L.subs.length ? L.subs.map(x=>`<div class="subrow"><div class="who"><b>${esc(x.name)}</b> <span class="chip ${x.status==='confirmado'?'ok':''}">${x.status}</span>
+        <small>${esc(x.title)} · ${fmtDate(x.day)}${x.note?' · '+esc(x.note):''}</small></div>
+        ${x.status!=='confirmado'?`<button class="toggle on" data-cm="${x.member_id}" data-ci="${x.challenge_id}" data-s="confirmado">✓ +${x.points}</button>`:''}
+        ${x.status!=='recusado'?`<button class="toggle" data-cm="${x.member_id}" data-ci="${x.challenge_id}" data-s="recusado">✗</button>`:''}</div>`).join('')
+      : '<p class="muted">Ninguém enviou ainda.</p>') +
+      (L.upcoming.length ? `<p class="muted small" style="margin-top:12px">Agendados: ${L.upcoming.map(u=>`${fmtDate(u.day)} · ${esc(u.title)}`).join(' | ')}</p>` : '');
+    box.querySelectorAll('[data-cm]').forEach(b=>b.onclick=async()=>{ try{ await rpc('admin_challenge_confirm',{p_member:b.dataset.cm, p_challenge:+b.dataset.ci, p_status:b.dataset.s});
+      if(b.dataset.s==='confirmado'){ SFX.right(); confetti(50); } else SFX.click(); afterAction(); loadSubs(); renderExtrato(); }catch(e){ toast(e.message); } }); };
+  loadSubs();
+
   // relatório
   try{
     const [sc, v] = await Promise.all([rpc('admin_scores',{p_scope:'week'}), rpc('get_verse')]);
