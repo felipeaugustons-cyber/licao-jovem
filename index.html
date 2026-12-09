@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lição Jovem">
 <title>Lição Jovem</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -133,7 +136,7 @@ nav button.on .i{transform:translateY(-2px) scale(1.15)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(53,194,122,.6)}100%{box-shadow:0 0 0 10px transparent}}
 
 /* jornada */
-.grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
 .dcell{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:700;background:#EEF0F6;color:var(--muted)}
 .dcell.full{background:var(--accent);color:#fff}
 .dcell.part{background:color-mix(in srgb,var(--accent) 35%,#fff);color:var(--ink)}
@@ -185,6 +188,43 @@ input:focus{border-color:var(--c1)}
 .xday{display:flex;justify-content:space-between;font-size:13px;padding:6px 2px;border-bottom:1px dashed #E6E7F0}
 .xday:last-child{border:0}
 .formula{font-size:12px;color:var(--muted);background:#F5F6FA;border-radius:10px;padding:10px;margin:8px 0 4px;line-height:1.5}
+
+/* v2 */
+textarea{width:100%;min-height:96px;padding:12px;border-radius:12px;border:2px solid #E1E3EC;font:inherit;font-size:15px;resize:vertical;outline:none;margin-bottom:10px}
+textarea:focus{border-color:var(--c1)}
+.verse{background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 12%,#fff),color-mix(in srgb,var(--c2) 18%,#fff));}
+.verse q{display:block;font-size:17px;font-style:italic;line-height:1.45;margin:10px 0 6px;quotes:'“' '”'}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.bdg{text-align:center;padding:10px 4px;border-radius:14px;background:#F5F6FA;font-size:11px;color:var(--muted);transition:transform .2s}
+.bdg .e{font-size:28px;display:block;filter:grayscale(1);opacity:.35}
+.bdg.ok{background:color-mix(in srgb,var(--gold) 16%,#fff);color:var(--ink)}
+.bdg.ok .e{filter:none;opacity:1;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
+.bdg b{display:block;font-size:12px;margin-top:4px}
+.rank .bd{font-size:13px;letter-spacing:1px;margin-left:4px}
+.dcell{cursor:pointer}
+#modal{position:fixed;inset:0;z-index:45;background:rgba(20,20,30,.45);display:none;align-items:flex-end;justify-content:center}
+#modal.show{display:flex;animation:fadeIn .25s}
+#modal .sheet{background:var(--bg);width:100%;max-width:560px;max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:sheetUp .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+.rv{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+.rv .o{padding:8px 10px;border-radius:10px;margin-top:6px;font-size:14px;background:#F5F6FA}
+.rv .o.c{background:color-mix(in srgb,var(--accent) 22%,#fff);font-weight:600}
+.rv .o.w{background:color-mix(in srgb,var(--bad) 14%,#fff);text-decoration:line-through}
+details.sec{background:#fff;border-radius:var(--radius);margin-bottom:14px;box-shadow:0 4px 16px rgba(26,26,34,.06);overflow:hidden}
+details.sec summary{list-style:none;padding:16px 18px;font-weight:700;display:flex;justify-content:space-between;cursor:pointer}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary:after{content:'›';color:var(--muted);transition:transform .25s}
+details.sec[open] summary:after{transform:rotate(90deg)}
+details.sec .in{padding:0 18px 18px}
+.colors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 12px}
+.colors label{font-size:10px;color:var(--muted);text-align:center}
+.colors input{height:44px;padding:2px;margin:4px 0 0}
+.qed{border:1px solid #E6E7F0;border-radius:12px;padding:10px;margin-bottom:10px}
+.qed .r{display:flex;gap:6px;align-items:center}
+.qed .r input[type=radio]{width:auto;margin:0 0 10px}
+.refl{border-left:3px solid var(--c2);padding:6px 10px;margin:10px 0}
+.small{font-size:12px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -192,6 +232,7 @@ input:focus{border-color:var(--c1)}
 <div id="splash"><div class="logo display">LIÇÃO<br>JOVEM</div><div class="sub" id="splashSub">ESTUDO DIÁRIO</div></div>
 <canvas id="fx"></canvas>
 <div id="toast"></div>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
 
 <section id="login">
   <div class="box">
@@ -241,6 +282,7 @@ input:focus{border-color:var(--c1)}
 /* ===== CONFIGURAÇÃO ===== */
 const SUPABASE_URL = 'https://elrrwlpeluoerqaczshf.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_EjFLTuwNz6lhVa5bZjShqA_QknixspN';
+const VAPID_PUBLIC = 'BG5udZIdAd65cUc6Esqk2F5wYQM3XyvGk6Wfn7vV9248E-FlrLyhyy2mJ4vv2alfLG7paHzXDjvubGealwSJYcY';
 const PRIZES = [
   {em:'🥇', t:'1º lugar', d:'Bíblia de estudo ou livro de Ellen White em capa especial'},
   {em:'🥈', t:'2º lugar', d:'Livro + caneca personalizada do grupo'},
@@ -305,10 +347,21 @@ function countUp(el, to){ const from = parseInt(el.textContent)||0; if(from===to
     el.textContent=Math.round(from+(to-from)*e); if(k<1) requestAnimationFrame(step); })(t0); }
 let toastT; function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
 
+/* ===== TEMA DO TRIMESTRE (vem do banco) ===== */
+function applyTheme(t){ if(!t) return; const r=document.documentElement.style;
+  ['c1','c2','accent','ink','gold'].forEach(k=>{ if(t[k]) r.setProperty('--'+k, t[k]); });
+  const m=document.querySelector('meta[name=theme-color]'); if(m && t.c1) m.content=t.c1; THEME=t; }
+let THEME=null;
+sb.rpc('get_theme').then(({data})=>applyTheme(data)).catch(()=>{});
+
+/* ===== MODAL ===== */
+function openSheet(html){ $('#sheet').innerHTML = html; $('#modal').classList.add('show'); }
+$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal' || e.target.closest('[data-close]')){ SFX.click(); $('#modal').classList.remove('show'); } });
+
 /* ===== API ===== */
 const ERR = {login_invalido:'Nome ou PIN incorretos.', sessao_invalida:'Sua sessão expirou. Entre de novo.', fora_do_prazo:'O prazo deste dia acabou (00:00 às 23:59).',
   leia_primeiro:'Marque a leitura antes do quiz.', ja_respondida:'Você já respondeu esta pergunta.', sem_estudo_hoje:'Não há estudo cadastrado para hoje.',
-  pin_invalido:'O PIN precisa ter 4 números.', sem_permissao:'Só líderes podem fazer isso.'};
+  pin_invalido:'O PIN precisa ter 4 números.', resposta_curta:'Escreva um pouco mais.', sem_dialogo_hoje:'Hoje não tem Diálogo Aberto.', ja_respondida_por_alguem:'Alguém já respondeu: não dá para mudar a resposta certa.', pergunta_invalida:'Preencha as 4 opções.', sem_permissao:'Só líderes podem fazer isso.'};
 async function rpc(fn, args={}){
   const { data, error } = await sb.rpc(fn, token ? {p_token: token, ...args} : args);
   if(error){ const k = Object.keys(ERR).find(k => (error.message||'').includes(k));
@@ -380,9 +433,9 @@ async function renderHoje(){
       <button class="btn ${DAY.read?'done':''}" id="bRead">${DAY.read?'<span class="check">✓</span> Leitura concluída':'Concluí a leitura · +10'}</button>
       <p class="muted" style="font-size:12px;text-align:center;margin:10px 0 0">⏰ Vale até 23:59 de hoje</p>
     </div>
-    <div id="quiz"></div>`;
+    <div id="quiz"></div><div id="dialog"></div><div id="verse"></div><div id="remind"></div>`;
   $('#bRead').onclick = markRead;
-  renderQuiz();
+  renderQuiz(); renderDialog(); renderVerse(); renderRemind();
 }
 async function markRead(){
   if(DAY.read) return; const b=$('#bRead'); b.disabled=true;
@@ -424,6 +477,51 @@ async function choose(q, i, btn){
     }, 1400);
   }catch(e){ toast(e.message); all.forEach(b=>b.disabled=false); }
 }
+function renderDialog(){
+  const el = $('#dialog'); if(!el || !DAY || !DAY.dialog_question) return;
+  const done = !!DAY.my_reflection;
+  el.innerHTML = `<div class="card"><span class="tag">💬 Diálogo Aberto</span>
+    <p style="font-weight:700;font-size:16px;margin:10px 0">${esc(DAY.dialog_question)}</p>
+    ${DAY.is_today ? `<textarea id="rfTxt" maxlength="1000" placeholder="Escreva sua resposta (o líder pode usar na classe)">${esc(DAY.my_reflection||'')}</textarea>
+      <button class="btn ${done?'ghost':''}" id="rfSave">${done?'Atualizar resposta':'Enviar resposta'}</button>`
+      : `<p class="muted">${done?esc(DAY.my_reflection):'Sem resposta.'}</p>`}
+    <p class="muted small" style="margin:8px 0 0">Vale para a conquista 💬 Voz da comunidade.</p></div>`;
+  const b = $('#rfSave'); if(b) b.onclick = async ()=>{ try{ await rpc('save_reflection',{p_answer:$('#rfTxt').value}); DAY.my_reflection=$('#rfTxt').value;
+    SFX.read(); buzz(15); toast('Resposta enviada! 💬'); renderDialog(); }catch(e){ SFX.wrong(); toast(e.message); } };
+}
+async function renderVerse(){
+  const el = $('#verse'); if(!el) return; let v; try{ v = await rpc('get_verse'); }catch(e){ return; }
+  if(!v){ el.innerHTML=''; return; }
+  el.innerHTML = `<div class="card verse"><span class="tag">📜 Versículo da semana</span><q>${esc(v.body)}</q><b>${esc(v.ref)}</b>
+    <p class="muted small" style="margin:10px 0 0">${v.recited?'✅ Você já recitou esta semana: +10 pontos!':'Decore e recite para o líder no sábado: vale +10 pontos.'}</p></div>`;
+}
+/* ===== LEMBRETE ÀS 20H ===== */
+let swReg = null;
+async function initSW(){ if(!('serviceWorker' in navigator)) return; try{ swReg = await navigator.serviceWorker.register('sw.js'); }catch(e){} }
+function b64u(s){ const p='='.repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from([...b].map(c=>c.charCodeAt(0))); }
+async function renderRemind(){
+  const el = $('#remind'); if(!el) return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  if(!can){
+    el.innerHTML = ios && !standalone ? `<div class="card"><span class="tag">🔔 Lembrete às 20h</span><p class="muted" style="margin:10px 0 0">No iPhone, primeiro adicione o app à tela inicial (botão compartilhar ⬆️ → “Adicionar à Tela de Início”), abra por lá e ative o lembrete.</p></div>` : '';
+    return; }
+  if(!swReg) await initSW(); if(!swReg){ el.innerHTML=''; return; }
+  const sub = await swReg.pushManager.getSubscription();
+  el.innerHTML = `<div class="card"><span class="tag">🔔 Lembrete às 20h</span>
+    <p class="muted" style="margin:10px 0 12px">${sub?'Ativado. Se você ainda não tiver feito o dia, o celular avisa às 20h.':'Receba um aviso às 20h nos dias em que ainda não fez o estudo.'}</p>
+    <button class="btn ${sub?'ghost':''}" id="remBtn">${sub?'Desativar lembrete':'Ativar lembrete'}</button></div>`;
+  $('#remBtn').onclick = async ()=>{ SFX.click();
+    try{
+      if(sub){ await rpc('remove_push',{p_endpoint:sub.endpoint}); await sub.unsubscribe(); toast('Lembrete desativado.'); }
+      else {
+        const perm = await Notification.requestPermission(); if(perm!=='granted'){ toast('Permita as notificações nas configurações do celular.'); return; }
+        const s2 = await swReg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64u(VAPID_PUBLIC)});
+        await rpc('save_push',{p_sub:s2.toJSON()}); SFX.right(); buzz(20); toast('Lembrete ativado! 🔔'); }
+    }catch(e){ toast('Não deu para ativar neste celular.'); }
+    renderRemind(); };
+}
+
 function afterAction(){ refreshStats(true); if(channel) channel.send({type:'broadcast', event:'update', payload:{}}); }
 
 /* ===== RANKING ===== */
@@ -447,7 +545,7 @@ async function drawRanking(){
   // FLIP: anima mudança de posição
   const before = {}; list.querySelectorAll('li').forEach(li=>before[li.dataset.id]=li.getBoundingClientRect().top);
   list.innerHTML = rk.map((r,i)=>`<li data-id="${r.id}" class="${r.is_me?'me':''}"><div class="pos">${i+1}</div>
-    <div class="nm">${esc(r.name)}${r.is_me?' (você)':''}<small>${r.days_done} ${r.days_done===1?'dia completo':'dias completos'}</small></div>
+    <div class="nm">${esc(r.name)}${r.is_me?' (você)':''}<span class="bd">${esc(r.badges||'')}</span><small>${r.days_done} ${r.days_done===1?'dia completo':'dias completos'}</small></div>
     <div class="pts">${r.points}</div></li>`).join('');
   list.querySelectorAll('li').forEach((li,i)=>{ const b = before[li.dataset.id];
     if(b!=null){ const d = b - li.getBoundingClientRect().top; if(d){ li.style.transition='none'; li.style.transform=`translateY(${d}px)`;
@@ -468,12 +566,29 @@ async function renderJornada(){
     Object.entries(weeks).map(([n,ds])=>`<div class="card"><b>Lição ${n}</b> <span class="muted">· ${esc(ds[0].title)}</span>
       <div class="grid7">${ds.map(d=>{ const full = d.read && d.correct===d.total, any = d.read;
         const cls = d.day>today ? '' : full?'full': any?'part': d.day<today?'miss':'';
-        return `<div class="dcell ${cls} ${d.day===today?'today':''}" title="${d.section}">${WEEKDAYS[new Date(d.day+'T12:00:00').getDay()]}</div>`; }).join('')}</div></div>`).join('') +
+        return `<div class="dcell ${cls} ${d.day===today?'today':''}" data-day="${d.day}" title="${d.section}">${WEEKDAYS[new Date(d.day+'T12:00:00').getDay()]}</div>`; }).join('')}</div></div>`).join('') +
     `<p class="muted" style="text-align:center;font-size:12px">Verde: dia perfeito · Verde-claro: feito · Vermelho: perdido</p>`;
   countUp($('#jq'), pr.quarter.points);
+  el.querySelectorAll('.dcell').forEach(c=>c.onclick=()=>{ if(c.dataset.day>today){ SFX.wrong(); toast('Esse dia ainda não chegou.'); return; } SFX.click(); reviewDay(c.dataset.day); });
+  try{ const bs = await rpc('my_badges'); const n = bs.filter(b=>b.ok).length;
+    el.insertAdjacentHTML('beforeend', `<div class="card"><span class="tag">🏅 Conquistas · ${n} de ${bs.length}</span><div class="badges">${bs.map(b=>`<div class="bdg ${b.ok?'ok':''}"><span class="e">${b.em}</span><b>${esc(b.nome)}</b>${esc(b.desc)}</div>`).join('')}</div></div>`);
+    const seen = store.get('lj_badges'); if(seen!=null && n>+seen){ SFX.fanfare(); confetti(120); toast('Nova conquista desbloqueada! 🏅'); } store.set('lj_badges', n);
+  }catch(e){}
   try{ const b = await rpc('my_breakdown',{p_scope:'quarter'});
     el.firstElementChild.insertAdjacentHTML('afterend', `<div class="card"><span class="tag">De onde vêm seus pontos</span>${partsHtml(b)}
       <div class="formula" style="margin-top:10px">Total no trimestre: <b>${total(b)} pts</b></div></div>`); }catch(e){}
+}
+
+async function reviewDay(day){
+  let d; try{ d = await rpc('get_day',{p_day:day}); }catch(e){ toast(e.message); return; }
+  if(!d){ toast('Sem estudo nesse dia.'); return; }
+  const qs = d.questions.map((q,i)=>`<div class="rv"><b>${i+1}. ${esc(q.prompt)}</b>${q.options.map((o,k)=>{
+      const c = q.correct===k ? 'c' : (q.my_choice===k ? 'w' : ''); return `<div class="o ${c}">${c==='c'?'✓ ':''}${esc(o)}${q.my_choice===k?' · sua resposta':''}</div>`; }).join('')}
+      <div class="qref">Referência: ${esc(q.ref||'')}${q.correct==null?' · resposta liberada depois das 23:59':''}</div></div>`).join('');
+  openSheet(`<div style="display:flex;justify-content:space-between;align-items:center"><span class="tag">Lição ${d.lesson_no} · ${esc(d.section)}</span><button class="iconbtn" data-close style="background:#E6E7F0;color:var(--ink)">✕</button></div>
+    <div class="title display">${esc(d.title)}</div><div class="muted">${fmtDate(d.day)} · 📖 ${esc(d.refs||'')}</div>
+    <p class="muted">${d.read?'✅ Leitura feita':'❌ Leitura não feita'}</p>${qs}
+    ${d.dialog_question?`<div class="rv"><b>💬 ${esc(d.dialog_question)}</b><p class="muted">${esc(d.my_reflection||'Sem resposta.')}</p></div>`:''}`);
 }
 
 /* ===== PRÊMIOS ===== */
@@ -495,16 +610,17 @@ async function renderLider(){
   el.innerHTML = `<div class="card"><span class="tag">Hoje</span><p style="margin:10px 0 0"><b>${readN} de ${actN}</b> já fizeram a leitura de hoje.</p></div>
     <div class="card"><b>Extrato de pontos</b><p class="muted" style="margin:4px 0 10px">De onde vem a pontuação de cada participante. Toque no nome para ver dia a dia.</p>
       <div class="seg" id="xseg"><div class="pill" id="xpill"></div><button data-k="week" class="${xScope==='week'?'on':''}">Semana</button><button data-k="quarter" class="${xScope==='quarter'?'on':''}">Trimestre</button></div>
-      <div class="formula">Total = Leitura (10 por dia) + Quiz (10 por acerto) + Sequência (20 por semana com os 7 dias completos) + Presença (10 por sábado na classe)</div>
+      <div class="formula">Total = Leitura (10 por dia) + Quiz (10 por acerto) + Sequência (20 por semana com os 7 dias completos) + Presença (10 por sábado na classe) + Versículo (10 por versículo recitado)</div>
       <div id="extrato"><p class="muted">Carregando…</p></div></div>
     <div class="card"><b>Adicionar jovem</b><p class="muted" style="margin:4px 0 12px">Passe o nome e o PIN para a pessoa entrar.</p>
       <input id="nName" placeholder="Nome"><input id="nPin" placeholder="PIN (4 números)" inputmode="numeric" maxlength="4">
       <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="nAdm" style="width:auto;margin:0"> É líder</label>
       <button class="btn" id="nAdd">Adicionar</button></div>
-    <div class="card"><b>Participantes</b><p class="muted" style="margin:4px 0 6px">Toque em “Presente” para dar +10 pela classe deste sábado.</p>
+    <div class="card"><b>Participantes</b><p class="muted" style="margin:4px 0 6px">“Presente” dá +10 pela classe deste sábado. 📜 dá +10 para quem recitou o versículo da semana.</p>
       ${ms.map(m=>`<div class="mrow" style="opacity:${m.active?1:.45}"><div class="nm">${esc(m.name)} ${m.is_admin?'<span class="chip">líder</span>':''}</div>
         <span class="chip ${m.read_today?'ok':''}">${m.read_today?'leu hoje':'pendente'}</span>
         <button class="toggle ${m.present?'on':''}" data-p="${m.id}" data-v="${m.present}">Presente</button>
+        <button class="toggle ${m.recited?'on':''}" data-r="${m.id}" data-v="${m.recited}">📜</button>
         <button class="toggle" data-k="${m.id}" data-n="${esc(m.name)}">PIN</button></div>`).join('')}</div>`;
   $('#xpill').style.transform = xScope==='week'?'translateX(0)':'translateX(100%)';
   el.querySelectorAll('#xseg button').forEach(b=>b.onclick=()=>{ SFX.click(); xScope=b.dataset.k;
@@ -514,6 +630,9 @@ async function renderLider(){
   $('#nAdd').onclick = async ()=>{ try{ await rpc('admin_add_member',{p_name:$('#nName').value, p_pin:$('#nPin').value, p_admin:$('#nAdm').checked});
       SFX.right(); toast('Jovem adicionado!'); renderLider(); }catch(e){ SFX.wrong(); toast(e.message); } };
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{ try{ await rpc('admin_attendance',{p_member:b.dataset.p, p_present:b.dataset.v!=='true'}); SFX.click(); afterAction(); renderLider(); }catch(e){ toast(e.message); } });
+  el.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{ try{ await rpc('admin_recitation',{p_member:b.dataset.r, p_ok:b.dataset.v!=='true'}); SFX.right(); afterAction(); renderLider(); }catch(e){ toast(e.message); } });
+  el.insertAdjacentHTML('beforeend', leaderExtras());
+  bindLeaderExtras();
   el.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{ const p = prompt(`Novo PIN de 4 números para ${b.dataset.n}:`); if(!p) return;
     try{ await rpc('admin_set_pin',{p_member:b.dataset.k, p_pin:p}); toast('PIN alterado.'); }catch(e){ toast(e.message); } });
 }
@@ -526,18 +645,91 @@ function partsHtml(b){
     <div class="part">📖 Leitura<b>${b.leitura} pts</b>${b.dias_lidos} ${b.dias_lidos===1?'dia lido':'dias lidos'} × 10</div>
     <div class="part">✅ Quiz<b>${b.quiz} pts</b>${b.acertos} ${b.acertos===1?'acerto':'acertos'} de ${b.respondidas} × 10</div>
     <div class="part">🔥 Sequência<b>${b.sequencia} pts</b>${b.semanas_completas} ${b.semanas_completas===1?'semana completa':'semanas completas'} × 20</div>
-    <div class="part">⛪ Presença<b>${b.presenca} pts</b>${b.presencas} ${b.presencas===1?'sábado':'sábados'} × 10</div></div>`;
+    <div class="part">⛪ Presença<b>${b.presenca} pts</b>${b.presencas} ${b.presencas===1?'sábado':'sábados'} × 10</div>
+    <div class="part" style="grid-column:1/-1">📜 Versículo<b>${b.versiculo||0} pts</b>${b.recitacoes||0} ${b.recitacoes===1?'versículo recitado':'versículos recitados'} × 10</div></div>`;
 }
 function daysHtml(b){
   return b.dias.map(d=>`<div class="xday"><span>${fmtDate(d.day)}</span><span>${d.leu?'📖 leu':'— não leu'} · ${d.respondidas?`${d.acertos}/${d.total} acertos`:'sem quiz'}</span><b>${d.pontos} pts</b></div>`).join('') || '<p class="muted">Nenhum dia ainda.</p>';
 }
-const total = b => b.leitura + b.quiz + b.sequencia + b.presenca;
+const total = b => b.leitura + b.quiz + b.sequencia + b.presenca + (b.versiculo||0);
 async function renderExtrato(){
   const box = $('#extrato'); if(!box) return;
   let rows; try{ rows = await rpc('admin_scores',{p_scope:xScope}); }catch(e){ box.innerHTML = e.message; return; }
   box.innerHTML = rows.map(r=>`<div class="xrow"><button class="xhead"><span class="nm">${esc(r.name)}</span><span class="tot">${total(r.b)}</span><span class="arr">›</span></button>
     ${partsHtml(r.b)}<div class="xdays">${daysHtml(r.b)}</div></div>`).join('');
   box.querySelectorAll('.xhead').forEach(h=>h.onclick=()=>{ SFX.click(); h.parentElement.classList.toggle('open'); });
+}
+
+/* ===== LÍDER: extras ===== */
+function isoPlus(n){ const d=new Date(ME.today+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function leaderExtras(){
+  const t = THEME || {};
+  return `
+  <details class="sec"><summary>📲 Relatório para o WhatsApp</summary><div class="in">
+    <p class="muted">Resumo da semana pronto para mandar no grupo.</p>
+    <textarea id="repTxt" style="min-height:200px">Gerando…</textarea>
+    <div style="display:flex;gap:8px"><button class="btn ghost" id="repCopy">Copiar</button><button class="btn" id="repWa">Abrir WhatsApp</button></div></div></details>
+  <details class="sec"><summary>📜 Versículo da semana</summary><div class="in">
+    <input id="vRef" placeholder="Referência (ex.: 2 Crônicas 20:20)"><textarea id="vBody" placeholder="Texto do versículo"></textarea>
+    <button class="btn" id="vSave">Salvar versículo</button></div></details>
+  <details class="sec"><summary>💬 Respostas do Diálogo Aberto</summary><div class="in" id="refls"><p class="muted">Carregando…</p></div></details>
+  <details class="sec"><summary>✏️ Revisar perguntas</summary><div class="in">
+    <p class="muted">Escolha o dia, confira e corrija antes de liberar.</p>
+    <input type="date" id="edDay" value="${isoPlus(1)}"><div id="edBox"></div></div></details>
+  <details class="sec"><summary>🎨 Cores do trimestre</summary><div class="in">
+    <div class="colors">${[['c1','Principal'],['c2','Degradê'],['accent','Acertos'],['ink','Texto'],['gold','Pódio']].map(([k,l])=>`<label>${l}<input type="color" data-c="${k}" value="${t[k]||'#000000'}"></label>`).join('')}</div>
+    <button class="btn" id="thSave">Salvar cores</button></div></details>
+  <details class="sec"><summary>🔄 Novo trimestre</summary><div class="in">
+    <ol class="muted" style="padding-left:18px;line-height:1.6;margin:0">
+      <li>Mande ao Claude o PDF da nova lição e a foto da capa.</li>
+      <li>O Claude cadastra as 13 semanas, as perguntas, os versículos e a nova paleta.</li>
+      <li>Você revisa tudo aqui em “Revisar perguntas” e “Cores do trimestre”.</li>
+      <li>O ranking do trimestre recomeça do zero no primeiro sábado.</li></ol></div></details>`;
+}
+async function bindLeaderExtras(){
+  // relatório
+  try{
+    const [sc, v] = await Promise.all([rpc('admin_scores',{p_scope:'week'}), rpc('get_verse')]);
+    const rows = sc.map(r=>({n:r.name, t:total(r.b), perf:r.b.dias.filter(d=>d.total&&d.acertos===d.total).length, lidos:r.b.dias_lidos, dias:r.b.dias.length}));
+    const med = ['🥇','🥈','🥉'];
+    const lines = [`📊 *Lição Jovem — Ranking da semana*`, DAY?`Lição ${DAY.lesson_no} · ${DAY.lesson_title}`:'', ''];
+    rows.slice(0,3).forEach((r,i)=>{ if(r.t>0) lines.push(`${med[i]} ${r.n} — ${r.t} pts`); });
+    if(rows[0] && rows[0].t>0) lines.push('', `⭐ Destaque até agora: *${rows[0].n}*`);
+    const perf = rows.filter(r=>r.perf>0).map(r=>`${r.n} (${r.perf})`); if(perf.length) lines.push(`🎯 Dias perfeitos: ${perf.join(', ')}`);
+    const fiel = rows.filter(r=>r.lidos===r.dias && r.dias>0).map(r=>r.n); if(fiel.length) lines.push(`🔥 Leram todos os dias: ${fiel.join(', ')}`);
+    if(v) lines.push('', `📜 Versículo da semana: ${v.ref}`);
+    lines.push('', '⏰ O estudo de hoje vale até 23:59. Bora! 📖', location.origin + location.pathname);
+    const txt = lines.filter((l,i,a)=>!(l===''&&a[i-1]==='')).join('\n');
+    $('#repTxt').value = txt;
+    $('#repCopy').onclick = async ()=>{ try{ await navigator.clipboard.writeText($('#repTxt').value); SFX.read(); toast('Copiado!'); }catch(e){ $('#repTxt').select(); toast('Selecione e copie o texto.'); } };
+    $('#repWa').onclick = ()=>{ SFX.click(); open('https://wa.me/?text='+encodeURIComponent($('#repTxt').value), '_blank'); };
+    if(v){ $('#vRef').value = v.ref; $('#vBody').value = v.body; }
+  }catch(e){}
+  $('#vSave').onclick = async ()=>{ try{ await rpc('admin_set_verse',{p_ref:$('#vRef').value, p_body:$('#vBody').value}); SFX.right(); toast('Versículo salvo!'); }catch(e){ toast(e.message); } };
+  // reflexões
+  try{ const rs = await rpc('admin_reflections'); $('#refls').innerHTML = rs.length ? rs.map(r=>`<div class="refl"><b>${esc(r.name)}</b> <span class="muted small">· ${fmtDate(r.day)}</span><div class="muted small">${esc(r.question)}</div><div>${esc(r.answer)}</div></div>`).join('') : '<p class="muted">Nenhuma resposta nesta semana ainda.</p>'; }catch(e){}
+  // editor
+  const loadEd = async ()=>{ const box=$('#edBox'); let d; try{ d = await rpc('admin_get_day',{p_day:$('#edDay').value}); }catch(e){ box.innerHTML=e.message; return; }
+    if(!d){ box.innerHTML='<p class="muted">Não há estudo cadastrado nesse dia.</p>'; return; }
+    box.innerHTML = `<p class="muted small">Lição ${d.lesson_no} · ${esc(d.section)}</p>
+      <input id="edTitle" value="${esc(d.title)}" placeholder="Título"><input id="edRefs" value="${esc(d.refs||'')}" placeholder="Referências">
+      <input id="edHint" value="${esc(d.hint||'')}" placeholder="Orientação de leitura"><input id="edDlg" value="${esc(d.dialog_question||'')}" placeholder="Pergunta do Diálogo Aberto (opcional)">
+      <button class="btn ghost" id="edSaveDay" style="margin-bottom:12px">Salvar dados do dia</button>
+      ${d.questions.map((q,i)=>`<div class="qed" data-q="${q.id}"><b class="small">Pergunta ${i+1}</b><textarea class="qp" style="min-height:60px">${esc(q.prompt)}</textarea>
+        ${q.options.map((o,k)=>`<div class="r"><input type="radio" name="c${q.id}" value="${k}" ${q.correct===k?'checked':''}><input class="qo" value="${esc(o)}"></div>`).join('')}
+        <input class="qr" value="${esc(q.ref||'')}" placeholder="Referência"><button class="btn ghost qs">Salvar pergunta ${i+1}</button></div>`).join('')}
+      <p class="muted small">A bolinha marcada é a resposta certa.</p>`;
+    $('#edSaveDay').onclick = async ()=>{ try{ await rpc('admin_save_day',{p_day:d.day,p_title:$('#edTitle').value,p_refs:$('#edRefs').value,p_hint:$('#edHint').value,p_dialog:$('#edDlg').value}); SFX.right(); toast('Dia salvo!'); }catch(e){ toast(e.message); } };
+    box.querySelectorAll('.qed').forEach(w=>w.querySelector('.qs').onclick = async ()=>{
+      const c = w.querySelector('input[type=radio]:checked');
+      try{ await rpc('admin_save_question',{p_id:+w.dataset.q, p_prompt:w.querySelector('.qp').value, p_options:[...w.querySelectorAll('.qo')].map(x=>x.value.trim()), p_correct:c?+c.value:-1, p_ref:w.querySelector('.qr').value});
+        SFX.right(); toast('Pergunta salva!'); }catch(e){ SFX.wrong(); toast(e.message); } });
+  };
+  $('#edDay').onchange = loadEd; loadEd();
+  // cores
+  document.querySelectorAll('[data-c]').forEach(i=>i.oninput=()=>document.documentElement.style.setProperty('--'+i.dataset.c, i.value));
+  $('#thSave').onclick = async ()=>{ const t={}; document.querySelectorAll('[data-c]').forEach(i=>t[i.dataset.c]=i.value);
+    try{ await rpc('admin_set_theme',{p_theme:t}); applyTheme({...(THEME||{}),...t}); SFX.fanfare(); confetti(80); toast('Cores salvas para todos!'); }catch(e){ toast(e.message); } };
 }
 
 /* ===== TEMPO REAL ===== */
@@ -558,7 +750,7 @@ async function boot(){
   $('#hello').textContent = `Olá, ${ME.name.split(' ')[0]}! 👋`;
   $('#navLider').style.display = ME.is_admin ? '' : 'none';
   $('#snd').textContent = soundOn ? '🔊' : '🔇';
-  subscribe(); await refreshStats(false); go('hoje');
+  subscribe(); initSW(); await refreshStats(false); go('hoje');
 }
 (async ()=>{
   const hideSplash = ()=>$('#splash').classList.add('hide');
