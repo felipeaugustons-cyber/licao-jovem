@@ -263,6 +263,18 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 @keyframes navGlow{0%{transform:scale(1)}30%{transform:scale(1.6) rotate(-12deg);filter:drop-shadow(0 0 10px var(--gold))}100%{transform:scale(1)}}
 .rank li.me.hl{animation:rowHl 1.6s ease-out 2}
 @keyframes rowHl{0%{box-shadow:inset 0 0 0 2px var(--c1),0 0 0 0 color-mix(in srgb,var(--gold) 70%,transparent)}60%{box-shadow:inset 0 0 0 2px var(--gold),0 0 0 14px transparent}}
+
+/* fotos */
+.ava{flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;overflow:hidden;
+  background:linear-gradient(135deg,var(--c1),var(--c2))}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.meav{width:52px;height:52px;border:3px solid rgba(255,255,255,.8);font-size:22px;position:relative;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:0}
+.meav .cam{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--c1);font-size:12px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.pod .av{overflow:hidden;padding:0}
+.pod .av img{width:100%;height:100%;object-fit:cover}
+.rank li .ava{width:38px;height:38px;font-size:16px}
+#top3 .mrow3 .ava{width:34px;height:34px;font-size:14px;border:2px solid rgba(255,255,255,.7)}
+.photo-prev{width:140px;height:140px;margin:6px auto 16px;font-size:56px;border:4px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.15)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -294,7 +306,8 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 <div id="app" style="display:none">
   <header>
     <div class="row">
-      <div><h1 class="display" id="htitle">HOJE</h1><div class="hello" id="hello"></div></div>
+      <div style="display:flex;align-items:center;gap:12px;min-width:0"><button class="ava meav" id="meAv" title="Sua foto"></button>
+        <div style="min-width:0"><h1 class="display" id="htitle">HOJE</h1><div class="hello" id="hello"></div></div></div>
       <div style="display:flex;gap:8px"><button class="iconbtn" id="snd" title="Som">🔊</button><button class="iconbtn" id="out" title="Sair">⎋</button></div>
     </div>
     <div class="stats">
@@ -420,7 +433,7 @@ $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal' || e.target.
 /* ===== API ===== */
 const ERR = {login_invalido:'Nome ou PIN incorretos.', sessao_invalida:'Sua sessão expirou. Entre de novo.', fora_do_prazo:'O prazo deste dia acabou (00:00 às 23:59).',
   leia_primeiro:'Marque a leitura antes do quiz.', ja_respondida:'Você já respondeu esta pergunta.', sem_estudo_hoje:'Não há estudo cadastrado para hoje.',
-  pin_invalido:'O PIN precisa ter 4 números.', resposta_curta:'Escreva um pouco mais.', sem_dialogo_hoje:'Hoje não tem Diálogo Aberto.', ja_respondida_por_alguem:'Alguém já respondeu: não dá para mudar a resposta certa.', pergunta_invalida:'Preencha as 4 opções.', sem_permissao:'Só líderes podem fazer isso.'};
+  pin_invalido:'O PIN precisa ter 4 números.', foto_invalida:'Foto muito grande ou em formato inválido.', resposta_curta:'Escreva um pouco mais.', sem_dialogo_hoje:'Hoje não tem Diálogo Aberto.', ja_respondida_por_alguem:'Alguém já respondeu: não dá para mudar a resposta certa.', pergunta_invalida:'Preencha as 4 opções.', sem_permissao:'Só líderes podem fazer isso.'};
 async function rpc(fn, args={}){
   const { data, error } = await sb.rpc(fn, token ? {p_token: token, ...args} : args);
   if(error){ const k = Object.keys(ERR).find(k => (error.message||'').includes(k));
@@ -483,7 +496,7 @@ async function refreshStats(celebrate=false){
 function weekKey(iso){ const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate() - ((d.getDay()+1)%7)); return d.toISOString().slice(0,10); }
 let t3busy = false;
 function celebrateTop3(rk, pos, before){
-  if(t3busy) return; t3busy = true;
+  if(t3busy) return; t3busy = true; ensureAvatars(rk);
   const meIdx = rk.findIndex(r=>r.is_me), me = rk[meIdx];
   const ov = $('#top3'), nb = document.querySelector('nav button[data-s=ranking]'), ic = nb.querySelector('.i').getBoundingClientRect();
   ov.style.setProperty('--ox', (ic.left+ic.width/2)+'px'); ov.style.setProperty('--oy', (ic.top+ic.height/2)+'px');
@@ -505,7 +518,7 @@ function celebrateTop3(rk, pos, before){
   mini.innerHTML = ids.map(id=>{ const r = rk.find(x=>x.id===id);
     const op = oldPos(id); const lbl = r.is_me ? before : (op+1);
     return `<div class="mrow3 ${r.is_me?'me':''}" data-id="${id}" style="transform:translateY(${op*H}px);opacity:${op>=rowsN?0:1}">
-      <span class="p">${lbl}º</span><span class="n">${esc(r.name)}${r.is_me?' (você)':''}</span><span class="pts">${r.points}</span></div>`; }).join('');
+      <span class="p">${lbl}º</span>${avatar(r.id, r.name)}<span class="n">${esc(r.name)}${r.is_me?' (você)':''}</span><span class="pts">${r.points}</span></div>`; }).join('');
   // sequência
   ov.classList.remove('open','boom'); ov.classList.add('show'); void ov.offsetWidth;
   SFX.whoosh(true); buzz(30);
@@ -530,6 +543,48 @@ function celebrateTop3(rk, pos, before){
     }, 720); };
   ov.onclick = ()=>{ if(Date.now() - t0 > 1200) close(); };
   const t0 = Date.now(); setTimeout(close, 5600);
+}
+
+/* ===== FOTOS ===== */
+let AV = {}; try{ AV = JSON.parse(store.get('lj_av') || '{}'); }catch(e){ AV = {}; }
+function avatar(id, name, cls=''){ const a = AV[id];
+  return `<span class="ava ${cls}">${a && a.img ? `<img src="${a.img}" alt="">` : esc((name||'?').trim()[0]||'?').toUpperCase()}</span>`; }
+async function ensureAvatars(rows){
+  const stale = rows.some(r => (r.av||0) > 0 ? !(AV[r.id] && AV[r.id].v === r.av) : !!AV[r.id]);
+  if(!stale) return false;
+  try{ AV = await rpc('get_avatars'); store.set('lj_av', JSON.stringify(AV)); }catch(e){}
+  return true;
+}
+function paintMe(){ const b = $('#meAv'); if(!b || !ME) return;
+  b.innerHTML = (ME.avatar ? `<img src="${ME.avatar}" alt="">` : esc(ME.name.trim()[0]||'?').toUpperCase()) + '<span class="cam">📷</span>'; }
+function shrinkPhoto(file){ return new Promise((ok, bad)=>{
+  const url = URL.createObjectURL(file), im = new Image();
+  im.onload = ()=>{ const S = 192, c = document.createElement('canvas'); c.width = c.height = S;
+    const k = Math.min(im.width, im.height), sx = (im.width-k)/2, sy = (im.height-k)/2;
+    c.getContext('2d').drawImage(im, sx, sy, k, k, 0, 0, S, S); URL.revokeObjectURL(url);
+    let q = .85, d = c.toDataURL('image/jpeg', q); while(d.length > 70000 && q > .3){ q -= .15; d = c.toDataURL('image/jpeg', q); }
+    ok(d); };
+  im.onerror = ()=>bad(new Error('Não consegui abrir essa imagem.')); im.src = url; }); }
+function photoSheet(){
+  SFX.click();
+  openSheet(`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Sua foto</b>
+      <button class="iconbtn" data-close style="background:#E6E7F0;color:var(--ink)">✕</button></div>
+    <div class="ava photo-prev" id="phPrev">${ME.avatar?`<img src="${ME.avatar}" alt="">`:esc(ME.name.trim()[0]).toUpperCase()}</div>
+    <p class="muted" style="text-align:center;margin:0 0 16px">Ela aparece no ranking, no pódio e na comemoração do Top 3.</p>
+    <input type="file" accept="image/*" id="phFile" style="display:none">
+    <button class="btn" id="phPick">📷 Escolher foto</button>
+    ${ME.avatar?'<button class="btn ghost" id="phDel" style="margin-top:10px">Remover foto</button>':''}`);
+  $('#phPick').onclick = ()=>$('#phFile').click();
+  $('#phFile').onchange = async e=>{ const f = e.target.files[0]; if(!f) return;
+    try{ const d = await shrinkPhoto(f); $('#phPrev').innerHTML = `<img src="${d}" alt="">`;
+      await rpc('set_avatar',{p_data:d}); ME.avatar = d; AV[ME.id] = {v:-1, img:d}; store.set('lj_av', JSON.stringify(AV));
+      paintMe(); SFX.right(); confetti(70); buzz(20); toast('Foto atualizada! 📸');
+      if(channel) channel.send({type:'broadcast', event:'update', payload:{}});
+      setTimeout(()=>$('#modal').classList.remove('show'), 900);
+      if(current==='ranking') drawRanking();
+    }catch(err){ SFX.wrong(); toast(err.message); } };
+  const del = $('#phDel'); if(del) del.onclick = async ()=>{ try{ await rpc('set_avatar',{p_data:null}); ME.avatar = null; delete AV[ME.id]; store.set('lj_av', JSON.stringify(AV));
+    paintMe(); SFX.click(); toast('Foto removida.'); $('#modal').classList.remove('show'); if(current==='ranking') drawRanking(); }catch(err){ toast(err.message); } };
 }
 
 /* ===== HOJE ===== */
@@ -656,12 +711,13 @@ async function renderRanking(){
 async function drawRanking(){
   let rk; try{ rk = await rpc('ranking',{p_scope:rankScope}); }catch(e){ return; }
   const list = $('#rlist'); if(!list) return;
+  await ensureAvatars(rk);
   const top = rk.slice(0,3);
-  const podOrder = [top[1],top[0],top[2]].map((r,k)=>r?`<div class="pod p${[2,1,3][k]}"><div class="av">${esc(r.name[0]||'?')}</div><div class="nm">${esc(r.name)}</div><div class="bar">${r.points}<br>${['🥈','🥇','🥉'][k]}</div></div>`:'<div class="pod"></div>').join('');
+  const podOrder = [top[1],top[0],top[2]].map((r,k)=>r?`<div class="pod p${[2,1,3][k]}"><div class="av">${AV[r.id]&&AV[r.id].img?`<img src="${AV[r.id].img}" alt="">`:esc(r.name[0]||'?')}</div><div class="nm">${esc(r.name)}</div><div class="bar">${r.points}<br>${['🥈','🥇','🥉'][k]}</div></div>`:'<div class="pod"></div>').join('');
   $('#podium').innerHTML = rk.some(r=>r.points>0) ? podOrder : '';
   // FLIP: anima mudança de posição
   const before = {}; list.querySelectorAll('li').forEach(li=>before[li.dataset.id]=li.getBoundingClientRect().top);
-  list.innerHTML = rk.map((r,i)=>`<li data-id="${r.id}" class="${r.is_me?'me':''}"><div class="pos">${i+1}</div>
+  list.innerHTML = rk.map((r,i)=>`<li data-id="${r.id}" class="${r.is_me?'me':''}"><div class="pos">${i+1}</div>${avatar(r.id, r.name)}
     <div class="nm">${esc(r.name)}${r.is_me?' (você)':''}<span class="bd">${esc(r.badges||'')}</span><small>${r.days_done} ${r.days_done===1?'dia completo':'dias completos'}</small></div>
     <div class="pts">${r.points}</div></li>`).join('');
   list.querySelectorAll('li').forEach((li,i)=>{ const b = before[li.dataset.id];
@@ -865,6 +921,8 @@ async function boot(){
   try{ ME = await rpc('me'); }catch(e){ return; }
   $('#login').classList.remove('show'); $('#app').style.display='block';
   $('#hello').textContent = `Olá, ${ME.name.split(' ')[0]}! 👋`;
+  paintMe(); $('#meAv').onclick = photoSheet;
+  if(!ME.avatar && !store.get('lj_photo_hint')){ store.set('lj_photo_hint','1'); setTimeout(()=>toast('Toque no círculo do topo para colocar sua foto 📸'), 2500); }
   $('#navLider').style.display = ME.is_admin ? '' : 'none';
   $('#snd').textContent = soundOn ? '🔊' : '🔇';
   subscribe(); initSW(); await refreshStats(false); go('hoje');
