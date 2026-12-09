@@ -612,7 +612,7 @@ async function renderChallenge(){
   const el = $('#chal'); if(!el) return;
   try{ CH = await rpc('get_challenge'); }catch(e){ return; }
   if(!CH){ el.innerHTML = ''; return; }
-  const st = CH.status==='confirmado' ? `✅ Confirmado pelo líder: +${CH.points} pontos!` : CH.status==='pendente' ? '⏳ Enviado! Aguardando o líder confirmar.' : CH.status==='recusado' ? '⚠️ O líder não confirmou. Fale com ele.' : '';
+  const st = CH.status==='confirmado' ? `✅ Confirmado pelo líder: +${CH.points} pontos!` : CH.status==='pendente' ? '⏳ Sua pontuação está em análise.' : CH.status==='recusado' ? '⚠️ O líder não confirmou. Fale com ele.' : '';
   el.innerHTML = `<div class="card chal"><span class="tag">⚡ Desafio da semana · +${CH.points} pts</span><h3>${esc(CH.title)}</h3>
     <p class="hl">${esc(CH.headline)}</p><div class="bd">${esc(CH.body)}</div>
     ${CH.status==='confirmado' ? '' : `<button class="btn" id="chBtn">${CH.status?'Atualizar envio':'Cumpri o desafio!'}</button>`}
@@ -629,7 +629,7 @@ function challengeSheet(){
     <textarea id="chNote" maxlength="500" placeholder="Ex.: @meuperfil — postei às 19h">${esc(CH.note||'')}</textarea>
     <button class="btn" id="chSend">Enviar para o líder</button>`);
   $('#chSend').onclick = async ()=>{ try{ await rpc('submit_challenge',{p_note:$('#chNote').value});
-    $('#modal').classList.remove('show'); SFX.fanfare(); confetti(160); buzz([30,40,30]); toast('Desafio enviado! ⚡ Aguarde a confirmação.'); renderChallenge();
+    $('#modal').classList.remove('show'); SFX.fanfare(); confetti(160); buzz([30,40,30]); toast('Desafio enviado! ⚡ Sua pontuação está em análise.'); renderChallenge();
     if(channel) channel.send({type:'broadcast', event:'update', payload:{}}); }catch(e){ toast(e.message); } };
 }
 function challengeSplash(ch){
