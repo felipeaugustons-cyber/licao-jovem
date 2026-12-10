@@ -92,7 +92,7 @@ function render(){
     const st=i<done?(r==='p'?'p':r==='x'?'x':'f'):'now';
     const m=(MEDAL_AT[i]||[]).map(x=>x[0]).join('');
     o.push(`<g transform="translate(${x},${y})"><g class="node ${i===justBuilt?'rise':''}" data-i="${i}">${st==='p'?'<circle r="34" fill="url(#halo)" opacity=".6"/>':''}
-      ${platform(st,DAYS[i%7],st==='p')}${m?`<text x="20" y="-14" font-size="20">${m}</text>`:''}${i%7===4?`<g transform="translate(-22,-16)"><path d="M0 14V-14" stroke="#6b4a2a" stroke-width="2"/><path d="M0-14H16L12-8L16-2H0Z" fill="#ff7a45"/><text x="7" y="-4" font-size="8" text-anchor="middle">⚡</text></g>`:''}${i%7===6?`<text x="-34" y="-6" font-size="16">⭐</text>`:''}</g></g>`);}
+      ${platform(st,DAYS[i%7],st==='p')}${m?`<text x="20" y="-14" font-size="20">${m}</text>`:''}${i%7===6?`<text x="-34" y="-6" font-size="16">⭐</text>`:''}</g></g>`);}
   LESSONS.forEach((l,L)=>{if(L<=cur&&L!==keepFog)return;const y0=L*(H+GAP);
     o.push(`<g class="fog" data-fog="${L}"><rect x="2" y="${y0-6}" width="${W-4}" height="${H+TH+12}" rx="44" fill="rgba(226,226,244,.9)"/>
       ${[0,1,2,3,4].map(k=>`<ellipse cx="${40+k*72}" cy="${y0+120+(k%2)*200}" rx="74" ry="36" fill="#fff" opacity=".85"/>`).join('')}
@@ -291,7 +291,7 @@ const focus=(i,smooth=true)=>{const n=svg.querySelector(`.node[data-i="${i}"]`);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const banner=document.getElementById('banner'),bbox=document.getElementById('bannerBox');
 function showBanner(html,final=false,cls=''){bbox.innerHTML=html;banner.className='';banner.classList.toggle('final',final);if(cls)banner.classList.add(cls);banner.classList.add('show');return new Promise(ok=>{bbox.querySelector('button').onclick=()=>{banner.classList.remove('show');ok()}})}
-function challengePop(){ SFX.gate(); burst(innerWidth/2,innerHeight*.35,120,['#ffd76a','#fff','#ff7a45']); toast('⚡ Amanhã é quarta: sai o Desafio da semana!'); return wait(1800); }
+function challengePop(){ return Promise.resolve(); } // o desafio aparece só na tela Hoje, no dia marcado pelo líder
 let BONUSQ=null, ANSWER=null;
 function bonusQuestion(){ return new Promise(ok=>{
   const Q=BONUSQ; if(!Q || Q.my_choice!=null || !ANSWER){ ok(); return; }

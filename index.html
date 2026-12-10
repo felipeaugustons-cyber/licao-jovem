@@ -971,7 +971,7 @@ function leaderExtras(){
   const t = THEME || {};
   return `
   <details class="sec" open><summary>⚡ Desafio da semana</summary><div class="in">
-    <p class="muted">Na quarta-feira, o desafio aparece com explosão para todos ao abrir o app. Para a semana seguinte, mude a data e edite o texto.</p>
+    <p class="muted">O desafio aparece só no dia escolhido (de 00:00 às 23:59), com explosão para todos ao abrir o app. Fora desse dia, ele some da tela Hoje. Para a semana seguinte, mude a data e edite o texto.</p>
     <input type="date" id="chDay" value="${wedOf(ME.today)}">
     <input id="chHead" placeholder="Pergunta de chamada">
     <input id="chTitle" placeholder="Título do desafio">
