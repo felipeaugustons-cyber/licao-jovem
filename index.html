@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Lição Jovem">
 <title>Lição Jovem</title>
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="journey.css">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -295,6 +296,35 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 .subrow .who{flex:1;min-width:0}
 .subrow .who small{display:block;color:var(--muted);overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== v3: tirinha, pódio com prêmios, outros prêmios ===== */
+.tira{padding:12px}.tira .im{position:relative;border-radius:12px;overflow:hidden;margin-top:10px;background:#e8f2fb;min-height:80px;display:grid;place-items:center}
+.tira img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+.tira .im:after{content:'';position:absolute;inset:0}
+.keyt{margin-top:12px;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#ecebf8,#e3f3f1)}
+.keyt span{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--c1)}
+.keyt p{margin:6px 0 2px;font-size:14px;color:var(--muted)}
+.keyt b{font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:.02em;color:var(--ink)}
+.nolesson{display:block;text-align:center;text-decoration:none;margin-top:10px;background:#fff;color:var(--c1);box-shadow:inset 0 0 0 2px var(--c1)}
+.nolesson span{display:block;font:600 12px Inter,sans-serif;opacity:.8;margin-top:2px}
+.qpill{display:inline-block;background:var(--c1);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;margin-bottom:14px}
+.podium2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin:6px 0 16px}
+.pd{text-align:center;animation:fadeUp .5s both;min-width:0}
+.pd .ava{width:56px;height:56px;margin:0 auto 6px;font-size:22px;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.pd.me .ava{border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,184,61,.5),0 6px 16px rgba(0,0,0,.2)}
+.pd .nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pd .pp{font:400 22px 'Bebas Neue',sans-serif;color:var(--c1)}
+.pd .pbar{border-radius:14px 14px 0 0;padding:10px 6px 12px;color:#2b2100;box-shadow:inset 0 2px 0 rgba(255,255,255,.6);overflow:hidden;box-sizing:border-box}
+.pd.p1 .pbar{background:linear-gradient(180deg,#fff3c4,#f5b83d);height:124px}.pd.p2 .pbar{background:linear-gradient(180deg,#f4f5f9,#b9bfcf);height:98px}.pd.p3 .pbar{background:linear-gradient(180deg,#fbe4d3,#d99a6c);height:76px}
+.pd .md{font-size:30px;line-height:1}.pd .pl{font-size:12px;font-weight:700;opacity:.75}
+.pd.p1{animation-delay:.1s}.pd.p3{animation-delay:.2s}
+.podz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-8px 0 16px}
+.podz .pz{padding:8px 6px;border-radius:12px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.1);font:800 12.5px/1.25 Inter,sans-serif;color:#2b2100;text-align:center}
+.podz .pz small{display:block;font:700 10px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a5a00;margin-bottom:3px}
+.rank .nm .tg{display:block;font-size:12px;font-weight:700;color:var(--c1);margin-top:2px}
+.oprz{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #EEF0F6}.oprz:first-of-type{border-top:0}
+.oprz .e{font-size:26px}.oprz .muted{font-size:13px}
+.przrow{display:grid;grid-template-columns:52px 1fr;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #EEF0F6}
+.przrow input{margin:0}.przrow input.d{grid-column:1/3}
 </style>
 </head>
 <body>
@@ -330,7 +360,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
       <div style="display:flex;gap:8px"><button class="iconbtn" id="snd" title="Som">🔊</button><button class="iconbtn" id="out" title="Sair">⎋</button></div>
     </div>
     <div class="stats">
-      <div class="stat"><b id="sWeek">0</b><span>Semana</span></div>
+      <div class="stat"><b id="sWeek">0</b><span>Trimestre</span></div>
       <div class="stat"><b id="sPos">–</b><span>Posição</span></div>
       <div class="stat"><b id="sStreak">0</b><span>Sequência</span></div>
     </div>
@@ -338,38 +368,36 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
   <main>
     <div class="screen" id="s-hoje"></div>
     <div class="screen" id="s-ranking"></div>
-    <div class="screen" id="s-jornada"></div>
-    <div class="screen" id="s-premios"></div>
     <div class="screen" id="s-lider"></div>
   </main>
   <nav id="nav">
     <button data-s="hoje"><span class="i">📖</span>Hoje</button>
     <button data-s="ranking"><span class="i">🏆</span>Ranking</button>
-    <button data-s="jornada"><span class="i">🔥</span>Jornada</button>
-    <button data-s="premios"><span class="i">🎁</span>Prêmios</button>
     <button data-s="lider" id="navLider" style="display:none"><span class="i">⚙️</span>Líder</button>
   </nav>
 </div>
+
+<!-- Jornada: abre sozinha em tela cheia quando o dia é concluído -->
+<section id="s-jor" aria-label="Jornada do trimestre"><main class="mapwrap"><svg id="map" role="img" aria-label="Mapa da jornada do trimestre"></svg></main></section>
+<div style="display:none"><b id="distN"></b><span id="wkFill"></span><span id="distDot"></span><span id="sunI"></span><b id="totD"></b></div>
+<canvas id="jfx"></canvas>
+<div id="church"><h2 id="chT">Sábado na igreja!</h2><div class="sc"><svg id="chS" viewBox="0 0 360 300" role="img" aria-label="Classe da Escola Sabatina sentada em círculo"></svg></div><p id="chP"></p><button id="chB">Continuar a jornada</button></div>
+<div id="banner"><div class="box" id="bannerBox"></div></div>
 
 <script>
 /* ===== CONFIGURAÇÃO ===== */
 const SUPABASE_URL = 'https://elrrwlpeluoerqaczshf.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_EjFLTuwNz6lhVa5bZjShqA_QknixspN';
 const VAPID_PUBLIC = 'BG5udZIdAd65cUc6Esqk2F5wYQM3XyvGk6Wfn7vV9248E-FlrLyhyy2mJ4vv2alfLG7paHzXDjvubGealwSJYcY';
-const PRIZES = [
-  {em:'🥇', t:'1º lugar', d:'Bíblia de estudo ou livro de Ellen White em capa especial'},
-  {em:'🥈', t:'2º lugar', d:'Livro + caneca personalizada do grupo'},
-  {em:'🥉', t:'3º lugar', d:'Caneca ou camiseta do grupo'},
-  {em:'📜', t:'Fiel no trimestre', d:'Certificado + marcador para quem fizer 80% dos pontos'},
-  {em:'⭐', t:'Destaque da semana', d:'Menção na reunião ou no grupo de mensagens'},
-];
+let PRIZES = [], ATT = 10;
+const wait = ms => new Promise(r=>setTimeout(r,ms));
 const WEEKDAYS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = s => document.querySelector(s);
 const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let token = store.get('lj_token');
-let ME = null, soundOn = store.get('lj_sound') !== 'off', lastPos = null, rankScope = 'week', current = 'hoje';
+let ME = null, soundOn = store.get('lj_sound') !== 'off', lastPos = null, current = 'hoje', FLOW = false;
 let channel = null;
 
 /* ===== SONS (sintetizados, sem arquivos) ===== */
@@ -480,8 +508,8 @@ $('#out').onclick = ()=>{ SFX.click(); if(confirm('Sair do app?')) logout(); };
 $('#snd').onclick = ()=>{ soundOn=!soundOn; store.set('lj_sound',soundOn?'on':'off'); $('#snd').textContent=soundOn?'🔊':'🔇'; if(soundOn) SFX.click(); };
 
 /* ===== NAVEGAÇÃO ===== */
-const ORDER = ['hoje','ranking','jornada','premios','lider'];
-const TITLES = {hoje:'HOJE',ranking:'RANKING',jornada:'JORNADA',premios:'PRÊMIOS',lider:'LÍDER'};
+const ORDER = ['hoje','ranking','lider'];
+const TITLES = {hoje:'HOJE',ranking:'RANKING',lider:'LÍDER'};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{ SFX.click(); buzz(8); go(b.dataset.s); });
 function go(s){
   const back = ORDER.indexOf(s) < ORDER.indexOf(current); current = s;
@@ -489,26 +517,38 @@ function go(s){
   document.querySelectorAll('.screen').forEach(el=>{ el.classList.remove('active','back'); });
   const el = $('#s-'+s); el.classList.add('active'); if(back) el.classList.add('back');
   $('#htitle').textContent = TITLES[s]; scrollTo({top:0,behavior:'smooth'});
-  ({hoje:renderHoje, ranking:renderRanking, jornada:renderJornada, premios:renderPremios, lider:renderLider})[s]();
+  ({hoje:renderHoje, ranking:renderRanking, lider:renderLider})[s]();
 }
+/* deslizar para o lado troca de aba */
+(()=>{ let x0=null, y0=0;
+  const m = document.querySelector('#app main');
+  m.addEventListener('touchstart', e=>{ if(e.target.closest('input,textarea,select,.seg,.colors')){ x0=null; return; } x0=e.touches[0].clientX; y0=e.touches[0].clientY; }, {passive:true});
+  m.addEventListener('touchend', e=>{ if(x0==null) return; const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
+    if(Math.abs(dx)<70 || Math.abs(dx)<Math.abs(dy)*1.6 || FLOW) return;
+    const tabs = ORDER.filter(k=>k!=='lider' || (ME && ME.is_admin)), i = tabs.indexOf(current), n = i + (dx<0?1:-1);
+    if(n>=0 && n<tabs.length){ SFX.click(); buzz(8); go(tabs[n]); } }, {passive:true});
+})();
 
 /* ===== TOPO ===== */
 async function refreshStats(celebrate=false){
   try{
-    const [rk, pr] = await Promise.all([rpc('ranking',{p_scope:'week'}), rpc('my_progress')]);
+    const [rk, pr] = await Promise.all([rpc('ranking',{p_scope:'quarter'}), rpc('my_progress')]);
     const i = rk.findIndex(r=>r.is_me), mine = rk[i];
     countUp($('#sWeek'), mine ? mine.points : 0);
     const pos = i>=0 ? i+1 : null;
     $('#sPos').textContent = pos ? pos+'º' : '–';
     $('#sStreak').textContent = pr.streak + (pr.streak>=3?'🔥':'');
-    const wk = 'lj_pos_' + (ME && ME.today ? weekKey(ME.today) : '');
+    if(FLOW) return false;            // durante a jornada, a mudança de posição é mostrada no fim
+    const wk = 'lj_posq_' + (ME && ME.quarter ? ME.quarter.quarter_start : '');
     const prevStored = +(store.get(wk) || 0);
     const before = lastPos || prevStored || null;
+    let big = false;
     if(celebrate && before && pos && pos < before && mine && mine.points > 0){
-      if(pos <= 3) celebrateTop3(rk, pos, before); else { SFX.rankup(); buzz([20,40,20]); toast(`Você subiu para ${pos}º lugar! 🚀`); }
+      if(pos <= 3){ celebrateTop3(rk, pos, before); big = true; } else { SFX.rankup(); buzz([20,40,20]); toast(`Você subiu para ${pos}º lugar! 🚀`); }
     }
     lastPos = pos; if(pos) store.set(wk, pos);
-  }catch(e){}
+    return big;
+  }catch(e){ return false; }
 }
 
 /* ===== COMEMORAÇÃO TOP 3 ===== */
@@ -556,9 +596,9 @@ function celebrateTop3(rk, pos, before){
   let closed = false;
   const close = ()=>{ if(closed) return; closed = true; SFX.whoosh(false);
     ov.classList.remove('open'); // volta para o ícone do ranking
-    setTimeout(()=>{ ov.classList.remove('show','boom'); t3busy = false;
+    setTimeout(()=>{ ov.classList.remove('show','boom'); t3busy = false; if(window.Journey) Journey.close();
       nb.classList.add('glow'); setTimeout(()=>nb.classList.remove('glow'), 2900);
-      go('ranking'); setTimeout(()=>{ const li = document.querySelector('#rlist li.me'); if(li){ li.classList.add('hl'); li.scrollIntoView({behavior:'smooth', block:'center'}); } }, 700);
+      go('ranking'); setTimeout(()=>{ const li = document.querySelector('#rlist li.me') || document.querySelector('.pd.me'); if(li){ li.classList.add('hl'); li.scrollIntoView({behavior:'smooth', block:'center'}); if(li.classList.contains('pd')) li.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:700,iterations:2}); } }, 700);
     }, 720); };
   ov.onclick = ()=>{ if(Date.now() - t0 > 1200) close(); };
   const t0 = Date.now(); setTimeout(close, 5600);
@@ -612,7 +652,7 @@ async function renderChallenge(){
   const el = $('#chal'); if(!el) return;
   try{ CH = await rpc('get_challenge'); }catch(e){ return; }
   if(!CH){ el.innerHTML = ''; return; }
-  const st = CH.status==='confirmado' ? `✅ Confirmado pelo líder: +${CH.points} pontos!` : CH.status==='pendente' ? '⏳ Sua pontuação está em análise.' : CH.status==='recusado' ? '⚠️ O líder não confirmou. Fale com ele.' : '';
+  const st = CH.status==='confirmado' ? `✅ Confirmado pelo líder: +${CH.points} pontos!` : CH.status==='pendente' ? '⏳ Sua pontuação está em análise.' : CH.status==='recusado' ? '⚠️ O líder não encontrou a menção. Fale com ele.' : '';
   el.innerHTML = `<div class="card chal"><span class="tag">⚡ Desafio da semana · +${CH.points} pts</span><h3>${esc(CH.title)}</h3>
     <p class="hl">${esc(CH.headline)}</p><div class="bd">${esc(CH.body)}</div>
     ${CH.status==='confirmado' ? '' : `<button class="btn" id="chBtn">${CH.status?'Atualizar envio':'Cumpri o desafio!'}</button>`}
@@ -625,8 +665,8 @@ function challengeSheet(){
   SFX.click();
   openSheet(`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">⚡ ${esc(CH.title)}</b>
       <button class="iconbtn" data-close style="background:#E6E7F0;color:var(--ink)">✕</button></div>
-    <p class="muted">Conte como cumpriu (por exemplo, seu @ do Instagram ou o link do story). O líder confere e libera os pontos.</p>
-    <textarea id="chNote" maxlength="500" placeholder="Ex.: @meuperfil — postei às 19h">${esc(CH.note||'')}</textarea>
+    <p class="muted">Escreva seu @ do Instagram. O líder confere a menção no story e libera os pontos.</p>
+    <textarea id="chNote" maxlength="500" placeholder="Seu @ do Instagram (ex.: @meuperfil)">${esc(CH.note||'')}</textarea>
     <button class="btn" id="chSend">Enviar para o líder</button>`);
   $('#chSend').onclick = async ()=>{ try{ await rpc('submit_challenge',{p_note:$('#chNote').value});
     $('#modal').classList.remove('show'); SFX.fanfare(); confetti(160); buzz([30,40,30]); toast('Desafio enviado! ⚡ Sua pontuação está em análise.'); renderChallenge();
@@ -659,24 +699,47 @@ function challengeSplash(ch){
 /* ===== HOJE ===== */
 let DAY = null, qi = 0;
 function fmtDate(iso){ const d=new Date(iso+'T12:00:00'); return `${WEEKDAYS[d.getDay()]}, ${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`; }
+let STRIP = {};
+async function loadStrip(){
+  const box = $('#tiraIm'); if(!box) return;
+  try{
+    const w = await rpc('get_week'); if(!w){ $('#tira').style.display='none'; return; }
+    $('#tiraTag').textContent = `Tirinha da semana · Lição ${w.lesson_no}`;
+    $('#keyTxt').textContent = w.key_text || '';
+    if(!w.strip){ box.style.display='none'; return; }
+    if(!STRIP[w.week_start]){
+      const [path, k64] = w.strip.split('|');
+      const buf = new Uint8Array(await (await fetch(path, {cache:'force-cache'})).arrayBuffer());
+      const key = await crypto.subtle.importKey('raw', Uint8Array.from(atob(k64), c=>c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
+      const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0,12)}, key, buf.slice(12));
+      STRIP[w.week_start] = URL.createObjectURL(new Blob([plain], {type:'image/jpeg'}));
+    }
+    if($('#tiraIm')) $('#tiraIm').innerHTML = `<img src="${STRIP[w.week_start]}" alt="Tirinha da lição da semana" draggable="false">`;
+  }catch(e){ if($('#tiraIm')) $('#tiraIm').innerHTML = '<p class="muted small" style="padding:12px">Não consegui carregar a tirinha agora.</p>'; }
+}
 async function renderHoje(){
   const el = $('#s-hoje');
   try{ DAY = await rpc('get_day'); }catch(e){ el.innerHTML=`<div class="card">${e.message}</div>`; return; }
-  if(!DAY){ el.innerHTML = `<div class="card"><span class="tag">Sem estudo hoje</span><div class="title display">ATÉ AMANHÃ!</div><p class="muted">Ainda não há lição cadastrada para hoje. Fique de olho no ranking.</p></div>`; return; }
+  const tira = `<div class="card tira" id="tira" oncontextmenu="return false"><span class="tag" id="tiraTag">Tirinha da semana</span>
+      <div class="im" id="tiraIm"><span class="muted small">Carregando…</span></div>
+      <div class="keyt"><span>📖 TEXTO-CHAVE</span><p>Leia o texto bíblico desta semana:</p><b id="keyTxt"></b></div></div>`;
+  if(!DAY){ el.innerHTML = tira + `<div class="card"><span class="tag">Sem estudo hoje</span><div class="title display">ATÉ AMANHÃ!</div><p class="muted">Ainda não há lição cadastrada para hoje. Fique de olho no ranking.</p></div>`; loadStrip(); return; }
   qi = DAY.questions.findIndex(q=>q.my_choice==null); if(qi<0) qi = DAY.questions.length;
-  el.innerHTML = `<div id="chal"></div>
+  const wd = new Date(DAY.day+'T12:00:00').getDay();
+  el.innerHTML = tira + `<div id="chal"></div>
     <div class="card">
       <span class="tag">Lição ${DAY.lesson_no} · ${DAY.section}</span>
       <div class="title display">${esc(DAY.title)}</div>
       <div class="muted">${fmtDate(DAY.day)} · ${esc(DAY.lesson_title)}</div>
       <div class="refs">📖 ${esc(DAY.refs||'')}</div>
-      <p class="muted" style="margin:0 0 14px">${esc(DAY.hint||'')}</p>
+      <p class="muted" style="margin:0 0 14px">${wd===5 && DAY.bonus ? '⭐ Hoje tem pergunta bônus valendo 10 pontos!' : esc(DAY.hint||'')}</p>
       <button class="btn ${DAY.read?'done':''}" id="bRead">${DAY.read?'<span class="check">✓</span> Leitura concluída':'Concluí a leitura · +10'}</button>
+      <a class="btn nolesson" href="https://sabbath-school.adventech.io/pt/2026-04-cq" target="_blank" rel="noopener">Estou sem lição! 🥹<span>Abrir a lição online</span></a>
       <p class="muted" style="font-size:12px;text-align:center;margin:10px 0 0">⏰ Vale até 23:59 de hoje</p>
     </div>
-    <div id="quiz"></div><div id="dialog"></div><div id="verse"></div><div id="remind"></div>`;
+    <div id="quiz"></div><div id="dialog"></div><div id="remind"></div>`;
   $('#bRead').onclick = markRead;
-  renderQuiz(); renderDialog(); renderVerse(); renderRemind(); renderChallenge();
+  loadStrip(); renderQuiz(); renderDialog(); renderRemind(); renderChallenge();
 }
 async function markRead(){
   if(DAY.read) return; const b=$('#bRead'); b.disabled=true;
@@ -693,8 +756,8 @@ function renderQuiz(){
     el.innerHTML = `<div class="card seal"><div class="badge">${perfect?'🏅':'✅'}</div>
       <div class="display" style="font-size:30px">${perfect?'DIA PERFEITO!':'DIA CONCLUÍDO'}</div>
       <div class="bigpts display" id="dayPts">0</div><div class="muted">pontos hoje · ${ok} de ${qs.length} acertos</div>
-      <div class="dots" style="justify-content:center;margin-top:14px">${dots}</div></div>`;
-    countUp($('#dayPts'), pts); return;
+      <div class="dots" style="justify-content:center;margin-top:14px">${dots}</div></div>${bonusCard()}`;
+    countUp($('#dayPts'), pts); bindBonus(); return;
   }
   const q = qs[qi];
   el.innerHTML = `<div class="card flip"><div class="qhead"><span class="tag">Pergunta ${qi+1} de ${qs.length}</span><div class="dots">${dots}</div></div>
@@ -703,18 +766,44 @@ function renderQuiz(){
     <div class="qref">Referência: ${esc(q.ref||'')}</div></div>`;
   el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(q, +b.dataset.i, b));
 }
+function bonusCard(){
+  const b = DAY && DAY.bonus; if(!b || !DAY.is_today || FLOW) return '';
+  if(b.my_choice!=null) return `<div class="card"><span class="tag">⭐ Pergunta bônus</span><p style="font-weight:700;margin:10px 0 0">${b.is_correct?'✅ Você acertou: +10 pontos!':'Respondida. A certa era: '+esc(b.options[b.correct]||'')}</p></div>`;
+  return `<div class="card"><span class="tag">⭐ Pergunta bônus · vale 10 pontos</span><div class="prompt">${esc(b.prompt)}</div>
+    <div id="bopts">${b.options.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="qref">Pode ser de qualquer dia da semana · ${esc(b.ref||'')}</div></div>`;
+}
+function bindBonus(){ document.querySelectorAll('#bopts .opt').forEach(btn=>btn.onclick=async()=>{ const all=[...document.querySelectorAll('#bopts .opt')]; all.forEach(x=>x.disabled=true);
+  try{ const r = await rpc('answer',{p_question:DAY.bonus.id, p_choice:+btn.dataset.i}); Object.assign(DAY.bonus,{my_choice:+btn.dataset.i,is_correct:r.is_correct,correct:r.correct});
+    all[r.correct].classList.add('right'); if(r.is_correct){ SFX.right(); floatPts('+10',btn); confetti(60); } else { btn.classList.add('wrong'); SFX.wrong(); }
+    afterAction(); setTimeout(renderQuiz, 1400); }catch(e){ toast(e.message); all.forEach(x=>x.disabled=false); } }); }
+async function finishDay(perfect){
+  await wait(2000);
+  let pr; try{ pr = await rpc('my_progress'); }catch(e){ FLOW=false; refreshStats(true); return; }
+  const idx = pr.days.findIndex(d=>d.day===pr.today);
+  if(idx<0 || !pr.weeks.length || !window.Journey){ FLOW=false; refreshStats(true); return; }
+  try{
+    await Journey.play({weeks:pr.weeks, days:pr.days, todayIdx:idx, result:perfect?'p':'f', bonus:DAY.bonus||null,
+      answerBonus: async (id,k)=>{ const r = await rpc('answer',{p_question:id, p_choice:k}); if(DAY.bonus) Object.assign(DAY.bonus,{my_choice:k,is_correct:r.is_correct,correct:r.correct}); afterAction(); return r; }});
+    await wait(3500);
+  }catch(e){ console.error(e); }
+  FLOW = false;
+  const moved = await refreshStats(true);
+  if(!moved){ Journey.close(); await wait(1200); go('ranking'); }
+}
 async function choose(q, i, btn){
   const all = [...document.querySelectorAll('#opts .opt')]; all.forEach(b=>b.disabled=true); SFX.click();
   try{
     const r = await rpc('answer',{p_question:q.id, p_choice:i});
     q.my_choice=i; q.is_correct=r.is_correct; q.correct=r.correct;
+    const last = DAY.questions.every(x=>x.my_choice!=null); if(last) FLOW = true;
     all[r.correct].classList.add('right');
     if(r.is_correct){ SFX.right(); buzz(25); floatPts('+10', btn); const b=btn.getBoundingClientRect(); confetti(40, b.left+b.width/2, b.top); }
     else { btn.classList.add('wrong'); SFX.wrong(); buzz([40,30,40]); }
     afterAction();
     setTimeout(()=>{ qi++; renderQuiz();
       if(qi>=DAY.questions.length){ const perfect = DAY.questions.every(x=>x.is_correct);
-        if(perfect){ SFX.fanfare(); confetti(180); buzz([30,50,30,50,60]); } else { SFX.read(); confetti(60); } }
+        if(perfect){ SFX.fanfare(); confetti(180); buzz([30,50,30,50,60]); } else { SFX.read(); confetti(60); }
+        finishDay(perfect); }
     }, 1400);
   }catch(e){ toast(e.message); all.forEach(b=>b.disabled=false); }
 }
@@ -729,12 +818,6 @@ function renderDialog(){
     <p class="muted small" style="margin:8px 0 0">Vale para a conquista 💬 Voz da comunidade.</p></div>`;
   const b = $('#rfSave'); if(b) b.onclick = async ()=>{ try{ await rpc('save_reflection',{p_answer:$('#rfTxt').value}); DAY.my_reflection=$('#rfTxt').value;
     SFX.read(); buzz(15); toast('Resposta enviada! 💬'); renderDialog(); }catch(e){ SFX.wrong(); toast(e.message); } };
-}
-async function renderVerse(){
-  const el = $('#verse'); if(!el) return; let v; try{ v = await rpc('get_verse'); }catch(e){ return; }
-  if(!v){ el.innerHTML=''; return; }
-  el.innerHTML = `<div class="card verse"><span class="tag">📜 Versículo da semana</span><q>${esc(v.body)}</q><b>${esc(v.ref)}</b>
-    <p class="muted small" style="margin:10px 0 0">${v.recited?'✅ Você já recitou esta semana: +10 pontos!':'Decore e recite para o líder no sábado: vale +10 pontos.'}</p></div>`;
 }
 /* ===== LEMBRETE ÀS 20H ===== */
 let swReg = null;
@@ -765,60 +848,51 @@ async function renderRemind(){
 
 function afterAction(){ refreshStats(true); if(channel) channel.send({type:'broadcast', event:'update', payload:{}}); }
 
-/* ===== RANKING ===== */
+/* ===== RANKING (só trimestral) ===== */
+async function loadPrizes(){ try{ const p = await rpc('get_prizes'); PRIZES = p.prizes || []; ATT = p.att_bonus ?? 10; }catch(e){} }
 async function renderRanking(){
   const el = $('#s-ranking');
   if(!el.innerHTML){
-    el.innerHTML = `<div class="seg"><div class="pill" id="pill"></div><button data-k="week" class="on">Semana</button><button data-k="quarter">Trimestre</button></div>
-      <div class="live"><i></i> Ao vivo · atualiza quando alguém conclui</div><div id="podium" class="podium"></div><ul class="rank" id="rlist"></ul>`;
-    el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ SFX.click(); rankScope=b.dataset.k;
-      el.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));
-      $('#pill').style.transform = rankScope==='week'?'translateX(0)':'translateX(100%)'; $('#rlist').innerHTML=''; $('#podium').innerHTML=''; drawRanking(); });
+    el.innerHTML = `<div class="qpill" id="qpill">Trimestre</div>
+      <div class="live"><i></i> Ao vivo · atualiza quando alguém conclui</div>
+      <div id="podium" class="podium2"></div><div id="podz" class="podz"></div><ul class="rank" id="rlist"></ul>
+      <div class="card" id="oprz"></div><div class="card" id="myPts"></div>`;
   }
-  drawRanking();
+  await loadPrizes(); drawRanking(); drawMine();
+}
+function drawOthers(){
+  const box = $('#oprz'); if(!box) return;
+  box.innerHTML = `<span class="tag">🏆 Outros prêmios e bônus</span>` +
+    PRIZES.slice(3).map(p=>`<div class="oprz"><span class="e">${esc(p[0])}</span><div><b>${esc(p[1])}</b><div class="muted">${esc(p[2])}</div></div></div>`).join('') +
+    `<div class="oprz"><span class="e">⛪</span><div><b>Presença no sábado</b><div class="muted">+${ATT} pontos para quem estiver na classe</div></div></div>
+     <div class="oprz"><span class="e">⚡</span><div><b>Desafio da semana realizado</b><div class="muted">+10 pontos, depois que o líder confirma</div></div></div>`;
+}
+async function drawMine(){
+  try{ const b = await rpc('my_breakdown',{p_scope:'quarter'}); const box = $('#myPts'); if(!box) return;
+    box.innerHTML = `<span class="tag">De onde vêm seus pontos</span>${partsHtml(b)}<div class="formula" style="margin-top:10px">Total no trimestre: <b>${total(b)} pts</b></div>`; }catch(e){}
 }
 async function drawRanking(){
-  let rk; try{ rk = await rpc('ranking',{p_scope:rankScope}); }catch(e){ return; }
+  let rk; try{ rk = await rpc('ranking',{p_scope:'quarter'}); }catch(e){ return; }
   const list = $('#rlist'); if(!list) return;
-  await ensureAvatars(rk);
-  const top = rk.slice(0,3);
-  const podOrder = [top[1],top[0],top[2]].map((r,k)=>r?`<div class="pod p${[2,1,3][k]}"><div class="av">${AV[r.id]&&AV[r.id].img?`<img src="${AV[r.id].img}" alt="">`:esc(r.name[0]||'?')}</div><div class="nm">${esc(r.name)}</div><div class="bar">${r.points}<br>${['🥈','🥇','🥉'][k]}</div></div>`:'<div class="pod"></div>').join('');
-  $('#podium').innerHTML = rk.some(r=>r.points>0) ? podOrder : '';
-  // FLIP: anima mudança de posição
+  await ensureAvatars(rk); drawOthers();
+  const myI = rk.findIndex(r=>r.is_me), mine = rk[myI];
+  $('#qpill').textContent = `Trimestre: ${mine?mine.points:0} pts · ${myI>=0?myI+1+'º':'–'}`;
+  const show = rk.some(r=>r.points>0), top = show ? rk.slice(0,3) : [], order = [1,0,2];
+  const prize = i => PRIZES[i] ? `<small>🎁 Prêmio</small>${esc(PRIZES[i][2])}` : '';
+  $('#podium').innerHTML = show ? order.map(i=>{ const r = top[i]; if(!r) return '<div></div>';
+    return `<div class="pd p${i+1} ${r.is_me?'me':''}">${avatar(r.id, r.name)}<div class="nm">${esc(r.name)}</div><div class="pp">${r.points} pts</div>
+      <div class="pbar"><div class="md">${['🥇','🥈','🥉'][i]}</div><div class="pl">${i+1}º lugar</div></div></div>`; }).join('') : '';
+  $('#podz').innerHTML = show ? order.map(i=>top[i]&&prize(i)?`<div class="pz">${prize(i)}</div>`:'<div></div>').join('') : '';
+  const rest = show ? rk.slice(3) : rk, off = show ? 3 : 0, third = rk[2] ? rk[2].points : 0;
   const before = {}; list.querySelectorAll('li').forEach(li=>before[li.dataset.id]=li.getBoundingClientRect().top);
-  list.innerHTML = rk.map((r,i)=>`<li data-id="${r.id}" class="${r.is_me?'me':''}"><div class="pos">${i+1}</div>${avatar(r.id, r.name)}
-    <div class="nm">${esc(r.name)}${r.is_me?' (você)':''}<span class="bd">${esc(r.badges||'')}</span><small>${r.days_done} ${r.days_done===1?'dia completo':'dias completos'}</small></div>
-    <div class="pts">${r.points}</div></li>`).join('');
+  list.innerHTML = rest.map((r,j)=>{ const tag = r.is_me && show && rk.length>3 ? `Faltam ${third-r.points+1} pts para o pódio` : '';
+    return `<li data-id="${r.id}" class="${r.is_me?'me':''}"><div class="pos">${j+off+1}</div>${avatar(r.id, r.name)}
+    <div class="nm">${esc(r.name)}${r.is_me?' (você)':''}<span class="bd">${esc(r.badges||'')}</span>${tag?`<span class="tg">${tag}</span>`:`<small>${r.days_done} ${r.days_done===1?'dia completo':'dias completos'}</small>`}</div>
+    <div class="pts">${r.points}</div></li>`; }).join('');
   list.querySelectorAll('li').forEach((li,i)=>{ const b = before[li.dataset.id];
     if(b!=null){ const d = b - li.getBoundingClientRect().top; if(d){ li.style.transition='none'; li.style.transform=`translateY(${d}px)`;
       requestAnimationFrame(()=>{ li.style.transition=''; li.style.transform=''; }); } }
     else { li.style.animation=`fadeUp .4s ${i*.04}s both`; } });
-}
-
-/* ===== JORNADA ===== */
-async function renderJornada(){
-  const el = $('#s-jornada'); let pr; try{ pr = await rpc('my_progress'); }catch(e){ return; }
-  const today = ME.today; const weeks = {};
-  pr.days.forEach(d=>{ (weeks[d.lesson_no] ||= []).push(d); });
-  el.innerHTML = `<div class="card"><span class="tag">${esc(ME.quarter?.quarter_label||'Trimestre')}</span>
-      <div style="display:flex;gap:14px;margin-top:12px;text-align:center">
-        <div style="flex:1"><div class="bigpts display" id="jq">0</div><div class="muted">pontos</div></div>
-        <div style="flex:1"><div class="bigpts display">${pr.quarter.days_done}</div><div class="muted">dias completos</div></div>
-        <div style="flex:1"><div class="bigpts display">${pr.streak}</div><div class="muted">sequência ${pr.streak>=3?'🔥':''}</div></div></div></div>` +
-    Object.entries(weeks).map(([n,ds])=>`<div class="card"><b>Lição ${n}</b> <span class="muted">· ${esc(ds[0].title)}</span>
-      <div class="grid7">${ds.map(d=>{ const full = d.read && d.correct===d.total, any = d.read;
-        const cls = d.day>today ? '' : full?'full': any?'part': d.day<today?'miss':'';
-        return `<div class="dcell ${cls} ${d.day===today?'today':''}" data-day="${d.day}" title="${d.section}">${WEEKDAYS[new Date(d.day+'T12:00:00').getDay()]}</div>`; }).join('')}</div></div>`).join('') +
-    `<p class="muted" style="text-align:center;font-size:12px">Verde: dia perfeito · Verde-claro: feito · Vermelho: perdido</p>`;
-  countUp($('#jq'), pr.quarter.points);
-  el.querySelectorAll('.dcell').forEach(c=>c.onclick=()=>{ if(c.dataset.day>today){ SFX.wrong(); toast('Esse dia ainda não chegou.'); return; } SFX.click(); reviewDay(c.dataset.day); });
-  try{ const bs = await rpc('my_badges'); const n = bs.filter(b=>b.ok).length;
-    el.insertAdjacentHTML('beforeend', `<div class="card"><span class="tag">🏅 Conquistas · ${n} de ${bs.length}</span><div class="badges">${bs.map(b=>`<div class="bdg ${b.ok?'ok':''}"><span class="e">${b.em}</span><b>${esc(b.nome)}</b>${esc(b.desc)}</div>`).join('')}</div></div>`);
-    const seen = store.get('lj_badges'); if(seen!=null && n>+seen){ SFX.fanfare(); confetti(120); toast('Nova conquista desbloqueada! 🏅'); } store.set('lj_badges', n);
-  }catch(e){}
-  try{ const b = await rpc('my_breakdown',{p_scope:'quarter'});
-    el.firstElementChild.insertAdjacentHTML('afterend', `<div class="card"><span class="tag">De onde vêm seus pontos</span>${partsHtml(b)}
-      <div class="formula" style="margin-top:10px">Total no trimestre: <b>${total(b)} pts</b></div></div>`); }catch(e){}
 }
 
 async function reviewDay(day){
@@ -833,36 +907,24 @@ async function reviewDay(day){
     ${d.dialog_question?`<div class="rv"><b>💬 ${esc(d.dialog_question)}</b><p class="muted">${esc(d.my_reflection||'Sem resposta.')}</p></div>`:''}`);
 }
 
-/* ===== PRÊMIOS ===== */
-async function renderPremios(){
-  const el = $('#s-premios'); let pr; try{ pr = await rpc('my_progress'); }catch(e){ return; }
-  const goal = Math.ceil(pr.quarter_max*.8), pct = Math.min(100, Math.round(pr.quarter.points/goal*100));
-  el.innerHTML = `<div class="card"><span class="tag">Meta “Fiel no trimestre”</span>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px"><div class="bigpts display" style="font-size:44px">${pr.quarter.points}</div><div class="muted">de ${goal} pontos</div></div>
-    <div class="progress"><i id="pbar"></i></div><div class="muted">${pct>=100?'Meta batida! 🎉':`Faltam ${goal-pr.quarter.points} pontos`}</div></div>
-    <div class="card">${PRIZES.map(p=>`<div class="prize"><div class="em">${p.em}</div><div><b>${p.t}</b><div class="muted">${p.d}</div></div></div>`).join('')}</div>`;
-  requestAnimationFrame(()=>setTimeout(()=>$('#pbar').style.width=pct+'%',60));
-  if(pct>=100) confetti(80);
-}
-
 /* ===== LÍDER ===== */
 async function renderLider(){
+  await loadPrizes();
   const el = $('#s-lider'); let ms; try{ ms = await rpc('admin_members'); }catch(e){ el.innerHTML=`<div class="card">${e.message}</div>`; return; }
   const readN = ms.filter(m=>m.read_today&&m.active).length, actN = ms.filter(m=>m.active).length;
   el.innerHTML = `<div class="card"><span class="tag">Hoje</span><p style="margin:10px 0 0"><b>${readN} de ${actN}</b> já fizeram a leitura de hoje.</p></div>
     <div class="card"><b>Extrato de pontos</b><p class="muted" style="margin:4px 0 10px">De onde vem a pontuação de cada participante. Toque no nome para ver dia a dia.</p>
       <div class="seg" id="xseg"><div class="pill" id="xpill"></div><button data-k="week" class="${xScope==='week'?'on':''}">Semana</button><button data-k="quarter" class="${xScope==='quarter'?'on':''}">Trimestre</button></div>
-      <div class="formula">Total = Leitura (10 por dia) + Quiz (10 por acerto) + Sequência (20 por semana com os 7 dias completos) + Presença (10 por sábado na classe) + Versículo (10 por versículo recitado) + Desafio da semana (pontos definidos pelo líder)</div>
+      <div class="formula">Total = Leitura (10 por dia) + Quiz (10 por acerto) + Pergunta bônus de sexta (10) + Sequência (20 por semana com os 7 dias completos) + Presença (${ATT} por sábado na classe) + Desafio da semana (10, depois que você confirma)</div>
       <div id="extrato"><p class="muted">Carregando…</p></div></div>
     <div class="card"><b>Adicionar jovem</b><p class="muted" style="margin:4px 0 12px">Passe o nome e o PIN para a pessoa entrar.</p>
       <input id="nName" placeholder="Nome"><input id="nPin" placeholder="PIN (4 números)" inputmode="numeric" maxlength="4">
       <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="nAdm" style="width:auto;margin:0"> É líder</label>
       <button class="btn" id="nAdd">Adicionar</button></div>
-    <div class="card"><b>Participantes</b><p class="muted" style="margin:4px 0 6px">“Presente” dá +10 pela classe deste sábado. 📜 dá +10 para quem recitou o versículo da semana.</p>
+    <div class="card"><b>Participantes</b><p class="muted" style="margin:4px 0 6px">“Presente” dá +${ATT} pela classe deste sábado.</p>
       ${ms.map(m=>`<div class="mrow" style="opacity:${m.active?1:.45}"><div class="nm">${esc(m.name)} ${m.is_admin?'<span class="chip">líder</span>':''}</div>
         <span class="chip ${m.read_today?'ok':''}">${m.read_today?'leu hoje':'pendente'}</span>
         <button class="toggle ${m.present?'on':''}" data-p="${m.id}" data-v="${m.present}">Presente</button>
-        <button class="toggle ${m.recited?'on':''}" data-r="${m.id}" data-v="${m.recited}">📜</button>
         <button class="toggle" data-k="${m.id}" data-n="${esc(m.name)}">PIN</button></div>`).join('')}</div>`;
   $('#xpill').style.transform = xScope==='week'?'translateX(0)':'translateX(100%)';
   el.querySelectorAll('#xseg button').forEach(b=>b.onclick=()=>{ SFX.click(); xScope=b.dataset.k;
@@ -872,7 +934,6 @@ async function renderLider(){
   $('#nAdd').onclick = async ()=>{ try{ await rpc('admin_add_member',{p_name:$('#nName').value, p_pin:$('#nPin').value, p_admin:$('#nAdm').checked});
       SFX.right(); toast('Jovem adicionado!'); renderLider(); }catch(e){ SFX.wrong(); toast(e.message); } };
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{ try{ await rpc('admin_attendance',{p_member:b.dataset.p, p_present:b.dataset.v!=='true'}); SFX.click(); afterAction(); renderLider(); }catch(e){ toast(e.message); } });
-  el.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{ try{ await rpc('admin_recitation',{p_member:b.dataset.r, p_ok:b.dataset.v!=='true'}); SFX.right(); afterAction(); renderLider(); }catch(e){ toast(e.message); } });
   el.insertAdjacentHTML('beforeend', leaderExtras());
   bindLeaderExtras();
   el.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{ const p = prompt(`Novo PIN de 4 números para ${b.dataset.n}:`); if(!p) return;
@@ -887,14 +948,14 @@ function partsHtml(b){
     <div class="part">📖 Leitura<b>${b.leitura} pts</b>${b.dias_lidos} ${b.dias_lidos===1?'dia lido':'dias lidos'} × 10</div>
     <div class="part">✅ Quiz<b>${b.quiz} pts</b>${b.acertos} ${b.acertos===1?'acerto':'acertos'} de ${b.respondidas} × 10</div>
     <div class="part">🔥 Sequência<b>${b.sequencia} pts</b>${b.semanas_completas} ${b.semanas_completas===1?'semana completa':'semanas completas'} × 20</div>
-    <div class="part">⛪ Presença<b>${b.presenca} pts</b>${b.presencas} ${b.presencas===1?'sábado':'sábados'} × 10</div>
-    <div class="part">⚡ Desafios<b>${b.desafio||0} pts</b>${b.desafios||0} ${b.desafios===1?'desafio confirmado':'desafios confirmados'}</div>
-    <div class="part">📜 Versículo<b>${b.versiculo||0} pts</b>${b.recitacoes||0} ${b.recitacoes===1?'versículo recitado':'versículos recitados'} × 10</div></div>`;
+    <div class="part">⭐ Pergunta bônus<b>${b.bonus||0} pts</b>${b.bonus_acertos||0} ${b.bonus_acertos===1?'acerto':'acertos'} × 10</div>
+    <div class="part">⛪ Presença<b>${b.presenca} pts</b>${b.presencas} ${b.presencas===1?'sábado':'sábados'} na classe</div>
+    <div class="part">⚡ Desafios<b>${b.desafio||0} pts</b>${b.desafios||0} ${b.desafios===1?'desafio confirmado':'desafios confirmados'}</div></div>`;
 }
 function daysHtml(b){
   return b.dias.map(d=>`<div class="xday"><span>${fmtDate(d.day)}</span><span>${d.leu?'📖 leu':'— não leu'} · ${d.respondidas?`${d.acertos}/${d.total} acertos`:'sem quiz'}</span><b>${d.pontos} pts</b></div>`).join('') || '<p class="muted">Nenhum dia ainda.</p>';
 }
-const total = b => b.leitura + b.quiz + b.sequencia + b.presenca + (b.versiculo||0) + (b.desafio||0);
+const total = b => b.leitura + b.quiz + (b.bonus||0) + b.sequencia + b.presenca + (b.desafio||0);
 async function renderExtrato(){
   const box = $('#extrato'); if(!box) return;
   let rows; try{ rows = await rpc('admin_scores',{p_scope:xScope}); }catch(e){ box.innerHTML = e.message; return; }
@@ -905,26 +966,30 @@ async function renderExtrato(){
 
 /* ===== LÍDER: extras ===== */
 function isoPlus(n){ const d=new Date(ME.today+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function wedOf(iso){ const d=new Date(weekKey(iso)+'T12:00:00'); d.setDate(d.getDate()+4); return d.toISOString().slice(0,10); }
 function leaderExtras(){
   const t = THEME || {};
   return `
   <details class="sec" open><summary>⚡ Desafio da semana</summary><div class="in">
-    <p class="muted">No dia escolhido, o desafio aparece com explosão para todos ao abrir o app. Para a semana seguinte, mude a data e edite o texto.</p>
-    <input type="date" id="chDay" value="${ME.today}">
+    <p class="muted">Na quarta-feira, o desafio aparece com explosão para todos ao abrir o app. Para a semana seguinte, mude a data e edite o texto.</p>
+    <input type="date" id="chDay" value="${wedOf(ME.today)}">
     <input id="chHead" placeholder="Pergunta de chamada">
     <input id="chTitle" placeholder="Título do desafio">
     <textarea id="chBody" style="min-height:140px" placeholder="Como cumprir o desafio"></textarea>
-    <input id="chPts" type="number" min="0" max="100" value="20" placeholder="Pontos">
+    <input id="chPts" type="number" min="0" max="100" value="10" placeholder="Pontos">
     <button class="btn" id="chSave">Salvar desafio</button>
     <p class="muted small" id="chInfo" style="margin:8px 0 0"></p>
-    <b style="display:block;margin-top:16px">Quem cumpriu</b><div id="chSubs"><p class="muted">Carregando…</p></div></div></details>
+    <b style="display:block;margin-top:16px">Confirmar menções</b><p class="muted small" style="margin:4px 0 8px">Confira no Instagram da Sociedade se o story marcou vocês. Toque em ✓ para dar os pontos ou ✗ se não achou. Stories somem em 24 horas: confira no mesmo dia.</p><div id="chSubs"><p class="muted">Carregando…</p></div></div></details>
   <details class="sec"><summary>📲 Relatório para o WhatsApp</summary><div class="in">
     <p class="muted">Resumo da semana pronto para mandar no grupo.</p>
     <textarea id="repTxt" style="min-height:200px">Gerando…</textarea>
     <div style="display:flex;gap:8px"><button class="btn ghost" id="repCopy">Copiar</button><button class="btn" id="repWa">Abrir WhatsApp</button></div></div></details>
-  <details class="sec"><summary>📜 Versículo da semana</summary><div class="in">
-    <input id="vRef" placeholder="Referência (ex.: 2 Crônicas 20:20)"><textarea id="vBody" placeholder="Texto do versículo"></textarea>
-    <button class="btn" id="vSave">Salvar versículo</button></div></details>
+  <details class="sec"><summary>🎁 Prêmios e bônus de presença</summary><div class="in">
+    <p class="muted">Os 3 primeiros aparecem no pódio do Ranking. Os demais aparecem em “Outros prêmios”.</p>
+    <div id="przBox">${PRIZES.map((p,k)=>`<div class="przrow" data-k="${k}"><input class="e" value="${esc(p[0])}" maxlength="4"><input class="n" value="${esc(p[1])}" placeholder="Nome"><input class="d" value="${esc(p[2])}" placeholder="Descrição"></div>`).join('')}</div>
+    <button class="btn ghost" id="przAdd" style="margin-bottom:12px">+ Adicionar prêmio</button>
+    <label class="muted">Bônus por presença no sábado (pontos)</label><input id="attIn" type="number" min="0" max="100" value="${ATT}">
+    <button class="btn" id="przSave">Salvar prêmios e bônus</button></div></details>
   <details class="sec"><summary>💬 Respostas do Diálogo Aberto</summary><div class="in" id="refls"><p class="muted">Carregando…</p></div></details>
   <details class="sec"><summary>✏️ Revisar perguntas</summary><div class="in">
     <p class="muted">Escolha o dia, confira e corrija antes de liberar.</p>
@@ -935,14 +1000,14 @@ function leaderExtras(){
   <details class="sec"><summary>🔄 Novo trimestre</summary><div class="in">
     <ol class="muted" style="padding-left:18px;line-height:1.6;margin:0">
       <li>Mande ao Claude o PDF da nova lição e a foto da capa.</li>
-      <li>O Claude cadastra as 13 semanas, as perguntas, os versículos e a nova paleta.</li>
+      <li>O Claude cadastra as 13 semanas, as perguntas, as tirinhas, o texto-chave e a nova paleta.</li>
       <li>Você revisa tudo aqui em “Revisar perguntas” e “Cores do trimestre”.</li>
       <li>O ranking do trimestre recomeça do zero no primeiro sábado.</li></ol></div></details>`;
 }
 async function bindLeaderExtras(){
   // desafio
   const MODEL = {headline:'Você tem coragem de mostrar ao mundo que estuda a Palavra?', title:'Lição nos Stories',
-    body:'1. Tire uma foto sua com a lição do dia aberta (revista ou app).\n2. Poste nos stories do Instagram marcando a Sociedade Ebenézer.\n3. Volte aqui, toque em “Cumpri o desafio” e escreva seu @.\n\nO líder confere o story e libera os pontos.', points:20};
+    body:'1. Tire uma foto sua com a lição do dia aberta (revista ou app).\n2. Poste nos stories do Instagram marcando a Sociedade Ebenézer.\n3. Volte aqui, toque em “Cumpri o desafio” e escreva seu @.\n\nO líder confere o story e libera os pontos.', points:10};
   const loadCh = async ()=>{ let c = null; try{ c = await rpc('admin_challenge_get',{p_day:$('#chDay').value}); }catch(e){}
     const v = c || MODEL; $('#chHead').value = v.headline; $('#chTitle').value = v.title; $('#chBody').value = v.body; $('#chPts').value = v.points;
     $('#chInfo').textContent = c ? 'Desafio já salvo para essa data. Edite e salve de novo para alterar.' : 'Nenhum desafio nessa data: o modelo abaixo foi carregado para você editar.'; };
@@ -963,23 +1028,25 @@ async function bindLeaderExtras(){
 
   // relatório
   try{
-    const [sc, v] = await Promise.all([rpc('admin_scores',{p_scope:'week'}), rpc('get_verse')]);
+    const sc = await rpc('admin_scores',{p_scope:'week'});
     const rows = sc.map(r=>({n:r.name, t:total(r.b), perf:r.b.dias.filter(d=>d.total&&d.acertos===d.total).length, lidos:r.b.dias_lidos, dias:r.b.dias.length}));
     const med = ['🥇','🥈','🥉'];
     const lines = [`📊 *Lição Jovem — Ranking da semana*`, DAY?`Lição ${DAY.lesson_no} · ${DAY.lesson_title}`:'', ''];
     rows.slice(0,3).forEach((r,i)=>{ if(r.t>0) lines.push(`${med[i]} ${r.n} — ${r.t} pts`); });
-    if(rows[0] && rows[0].t>0) lines.push('', `⭐ Destaque até agora: *${rows[0].n}*`);
+    if(rows[0] && rows[0].t>0) lines.push('', `⭐ Liderando a semana: *${rows[0].n}*`);
     const perf = rows.filter(r=>r.perf>0).map(r=>`${r.n} (${r.perf})`); if(perf.length) lines.push(`🎯 Dias perfeitos: ${perf.join(', ')}`);
     const fiel = rows.filter(r=>r.lidos===r.dias && r.dias>0).map(r=>r.n); if(fiel.length) lines.push(`🔥 Leram todos os dias: ${fiel.join(', ')}`);
-    if(v) lines.push('', `📜 Versículo da semana: ${v.ref}`);
     lines.push('', '⏰ O estudo de hoje vale até 23:59. Bora! 📖', location.origin + location.pathname);
     const txt = lines.filter((l,i,a)=>!(l===''&&a[i-1]==='')).join('\n');
     $('#repTxt').value = txt;
     $('#repCopy').onclick = async ()=>{ try{ await navigator.clipboard.writeText($('#repTxt').value); SFX.read(); toast('Copiado!'); }catch(e){ $('#repTxt').select(); toast('Selecione e copie o texto.'); } };
     $('#repWa').onclick = ()=>{ SFX.click(); open('https://wa.me/?text='+encodeURIComponent($('#repTxt').value), '_blank'); };
-    if(v){ $('#vRef').value = v.ref; $('#vBody').value = v.body; }
   }catch(e){}
-  $('#vSave').onclick = async ()=>{ try{ await rpc('admin_set_verse',{p_ref:$('#vRef').value, p_body:$('#vBody').value}); SFX.right(); toast('Versículo salvo!'); }catch(e){ toast(e.message); } };
+  // prêmios
+  const readPrz = ()=>[...document.querySelectorAll('#przBox .przrow')].map(r=>[r.querySelector('.e').value.trim(), r.querySelector('.n').value.trim(), r.querySelector('.d').value.trim()]).filter(p=>p[1]);
+  $('#przAdd').onclick = ()=>{ SFX.click(); $('#przBox').insertAdjacentHTML('beforeend', `<div class="przrow"><input class="e" value="🎉" maxlength="4"><input class="n" placeholder="Nome"><input class="d" placeholder="Descrição"></div>`); };
+  $('#przSave').onclick = async ()=>{ try{ const att = Math.max(0, Math.min(100, +$('#attIn').value||0));
+    await rpc('admin_save_prizes',{p_prizes:readPrz(), p_att:att}); PRIZES = readPrz(); ATT = att; SFX.fanfare(); confetti(80); toast('Prêmios e bônus salvos para todos! ✅'); afterAction(); }catch(e){ toast(e.message); } };
   // reflexões
   try{ const rs = await rpc('admin_reflections'); $('#refls').innerHTML = rs.length ? rs.map(r=>`<div class="refl"><b>${esc(r.name)}</b> <span class="muted small">· ${fmtDate(r.day)}</span><div class="muted small">${esc(r.question)}</div><div>${esc(r.answer)}</div></div>`).join('') : '<p class="muted">Nenhuma resposta nesta semana ainda.</p>'; }catch(e){}
   // editor
@@ -1026,7 +1093,7 @@ async function boot(){
   if(!ME.avatar && !store.get('lj_photo_hint')){ store.set('lj_photo_hint','1'); setTimeout(()=>toast('Toque no círculo do topo para colocar sua foto 📸'), 2500); }
   $('#navLider').style.display = ME.is_admin ? '' : 'none';
   $('#snd').textContent = soundOn ? '🔊' : '🔇';
-  subscribe(); initSW(); await refreshStats(false); go('hoje');
+  subscribe(); initSW(); loadPrizes(); await refreshStats(false); go('hoje');
 }
 (async ()=>{
   const hideSplash = ()=>$('#splash').classList.add('hide');
@@ -1034,5 +1101,6 @@ async function boot(){
   setTimeout(async ()=>{ hideSplash(); if(token){ await boot(); if(!ME) logout(); } else { $('#login').classList.add('show'); } }, 1300);
 })();
 </script>
+<script src="journey.js"></script>
 </body>
 </html>

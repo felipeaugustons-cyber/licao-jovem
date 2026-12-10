@@ -1,0 +1,70 @@
+/* Jornada em tela cheia: mapa, lâmpada, igreja e comemorações */
+#s-jor{position:fixed;inset:0;z-index:25;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#14122e,#2b2760 30%,#524F9C 70%,#3d6f86);opacity:0;pointer-events:none;transition:opacity 1.2s ease}
+#s-jor.open{opacity:1;pointer-events:auto}
+#s-jor .mapwrap{padding:40px 0 60px}
+.mapwrap{max-width:none;margin:0;padding:4px 0 140px}
+#map{width:100%;height:auto;display:block;overflow:visible}
+.wt{font:400 24px 'Bebas Neue',sans-serif;letter-spacing:.03em}
+.trail-new{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:dig 1.6s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes dig{to{stroke-dashoffset:0}}
+.rise{animation:rise .7s cubic-bezier(.2,1.6,.4,1) 1.3s both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes rise{from{transform:scale(0) translateY(20px);opacity:0}}
+.idle{animation:breathe 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes breathe{50%{transform:scaleY(1.025)}}
+.leg,.arm{transform-box:fill-box;transform-origin:50% 0}
+.walking .legA{animation:swing .34s ease-in-out infinite alternate}
+.walking .legB{animation:swing .34s ease-in-out infinite alternate-reverse}
+.walking .armA{animation:swing .34s ease-in-out infinite alternate-reverse}
+.walking .torso{animation:step .17s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes step{to{transform:translateY(-2px)}}
+#map .flame,#chS .flame{animation:flick .25s infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes flick{to{transform:scale(.85,1.1)}}
+.cloudsh{animation:drift 38s linear infinite}
+@keyframes drift{from{transform:translateX(-220px)}to{transform:translateX(420px)}}
+.water-sh{animation:shimmer 3s ease-in-out infinite}
+@keyframes shimmer{50%{opacity:.25}}
+.fog{transition:opacity 1.6s ease}.fog.lift{opacity:0}
+.bolt{animation:bolt 4s infinite}
+@keyframes bolt{0%,88%,100%{opacity:0}90%,94%{opacity:1}92%{opacity:.2}}
+.jshake{animation:jshake .5s}
+@keyframes jshake{25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}}
+#banner{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(245,184,61,.35),rgba(20,18,50,.88));text-align:center;padding:24px}
+#banner.show{display:flex;animation:fade .3s}
+#banner .box{max-width:400px;animation:zoom .7s cubic-bezier(.2,1.5,.4,1)}
+#banner .big{font:400 clamp(36px,11vw,52px)/.95 'Bebas Neue',sans-serif;letter-spacing:.02em;text-shadow:0 6px 24px rgba(0,0,0,.4)}
+#banner .em{font-size:80px;line-height:1}
+#banner p{font-size:16px;opacity:.95}
+#banner button{margin-top:14px;font:800 16px Inter;border:0;border-radius:14px;padding:14px 22px;background:#fff;color:var(--c1);min-height:44px}
+#banner.chal{background:radial-gradient(circle at 50% 35%,#ffd76a,#ff7a45 45%,#7a1f4a)}
+#banner .opts{display:grid;gap:8px;margin-top:12px;text-align:left}
+#banner .opts button{margin:0;background:#fff;color:#1a1a22;font-weight:700;text-align:left}
+#banner .opts button.ok{background:#5fd39a}#banner .opts button.no{background:#e0605a;color:#fff}
+#banner .mini{font-size:12px;opacity:.85;letter-spacing:.06em;text-transform:uppercase;font-weight:800}
+#banner.final{background:radial-gradient(circle at 50% 40%,#fff3c4,#f5b83d 30%,#7a3fa0 75%,#1c1a3a)}
+@keyframes fade{from{opacity:0}}
+@keyframes zoom{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+#church{position:fixed;inset:0;z-index:36;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(10,8,30,.94);padding:16px}
+#church.show{display:flex;animation:fade .4s}
+#church .sc{width:min(460px,100%);border-radius:24px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:zoom .6s cubic-bezier(.2,1.3,.4,1)}
+#church svg{display:block;width:100%;height:auto}
+#church h2{font:400 clamp(30px,9vw,42px)/1 'Bebas Neue',sans-serif;margin:0;text-align:center;letter-spacing:.02em}
+#church p{margin:0;text-align:center;font-size:15px;max-width:420px;opacity:.95;min-height:44px}
+#church button{font:800 16px Inter;border:0;border-radius:14px;padding:14px 22px;background:var(--gold);color:#1a1a22;min-height:44px;opacity:0;pointer-events:none;transition:opacity .4s}
+#church button.on{opacity:1;pointer-events:auto}
+.sp .hd{animation:nod 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes nod{25%{transform:rotate(-5deg)}75%{transform:rotate(4deg)}}
+.sp .bub{opacity:0;animation:talk 3.2s infinite}
+@keyframes talk{0%,12%{opacity:0;transform:translateY(4px)}22%,62%{opacity:1;transform:none}75%,100%{opacity:0}}
+.clap .sp .bub{display:none}
+.clap .hl{animation:clapL .2s ease-in-out infinite alternate}.clap .hr{animation:clapR .2s ease-in-out infinite alternate}
+@keyframes clapL{from{transform:translate(0,-6px)}to{transform:translate(4px,-8px)}}
+@keyframes clapR{from{transform:translate(0,-6px)}to{transform:translate(-4px,-8px)}}
+.clap .sp .hd{animation:cheer .4s ease-in-out infinite alternate}
+@keyframes cheer{to{transform:translateY(-2px)}}
+#cme{transition:transform 2.6s linear}
+.empty-glow{animation:eg 1.2s ease-in-out infinite}
+@keyframes eg{50%{opacity:.25}}
+#jfx{position:fixed;inset:0;pointer-events:none;z-index:31;width:100%;height:100%}
+#s-jor{z-index:25}
+#banner .opts button{margin:0}
