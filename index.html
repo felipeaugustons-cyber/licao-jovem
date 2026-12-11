@@ -453,11 +453,12 @@ function confetti(n=120, x=innerWidth/2, y=innerHeight/3){
   if(!raf) loop();
 }
 function loop(){
-  g2.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); g2.clearRect(0,0,innerWidth,innerHeight);
+  if(fx.width !== Math.round(innerWidth*devicePixelRatio)){ fx.width = innerWidth*devicePixelRatio; fx.height = innerHeight*devicePixelRatio; }
+  g2.setTransform(1,0,0,1,0,0); g2.clearRect(0,0,fx.width,fx.height); g2.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
   parts.forEach(p=>{ p.vy+=.28; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life++;
     g2.save(); g2.translate(p.x,p.y); g2.rotate(p.rot); g2.fillStyle=p.c; g2.globalAlpha=Math.max(0,1-p.life/160); g2.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6); g2.restore(); });
   parts = parts.filter(p=>p.life<160 && p.y<innerHeight+40);
-  raf = parts.length ? requestAnimationFrame(loop) : (g2.clearRect(0,0,innerWidth,innerHeight), null);
+  raf = parts.length ? requestAnimationFrame(loop) : (g2.setTransform(1,0,0,1,0,0), g2.clearRect(0,0,fx.width,fx.height), null);
 }
 function floatPts(txt, el){ const r = el.getBoundingClientRect(); const d=document.createElement('div'); d.className='float'; d.textContent=txt;
   d.style.left=(r.left+r.width/2-20)+'px'; d.style.top=(r.top)+'px'; document.body.appendChild(d); setTimeout(()=>d.remove(),1200); }
@@ -511,7 +512,10 @@ $('#snd').onclick = ()=>{ soundOn=!soundOn; store.set('lj_sound',soundOn?'on':'o
 const ORDER = ['hoje','ranking','lider'];
 const TITLES = {hoje:'HOJE',ranking:'RANKING',lider:'LÍDER'};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{ SFX.click(); buzz(8); go(b.dataset.s); });
+function wipeFx(){ parts = []; if(raf){ cancelAnimationFrame(raf); raf = null; } g2.setTransform(1,0,0,1,0,0); g2.clearRect(0,0,fx.width,fx.height); if(window.Journey) Journey.wipe(); }
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && !FLOW) wipeFx(); });
 function go(s){
+  if(!FLOW) setTimeout(()=>{ if(!raf){ g2.setTransform(1,0,0,1,0,0); g2.clearRect(0,0,fx.width,fx.height); } if(window.Journey && !document.querySelector('#s-jor.open')) Journey.wipe(); }, 2500);
   const back = ORDER.indexOf(s) < ORDER.indexOf(current); current = s;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.s===s));
   document.querySelectorAll('.screen').forEach(el=>{ el.classList.remove('active','back'); });
@@ -538,15 +542,16 @@ async function refreshStats(celebrate=false){
     const pos = i>=0 ? i+1 : null;
     $('#sPos').textContent = pos ? pos+'º' : '–';
     $('#sStreak').textContent = pr.streak + (pr.streak>=3?'🔥':'');
-    if(FLOW) return false;            // durante a jornada, a mudança de posição é mostrada no fim
+    // A subida de posição só é anunciada no fim do dia (depois das 3 perguntas e da jornada).
+    // Nas outras atualizações, a posição de referência não muda, para a comemoração não se perder.
     const wk = 'lj_posq_' + (ME && ME.quarter ? ME.quarter.quarter_start : '');
-    const prevStored = +(store.get(wk) || 0);
-    const before = lastPos || prevStored || null;
+    const before = +(store.get(wk) || 0) || null;
+    if(!celebrate || FLOW){ if(!before && pos) store.set(wk, pos); return false; }
     let big = false;
-    if(celebrate && before && pos && pos < before && mine && mine.points > 0){
+    if(before && pos && pos < before && mine && mine.points > 0){
       if(pos <= 3){ celebrateTop3(rk, pos, before); big = true; } else { SFX.rankup(); buzz([20,40,20]); toast(`Você subiu para ${pos}º lugar! 🚀`); }
     }
-    lastPos = pos; if(pos) store.set(wk, pos);
+    if(pos) store.set(wk, pos);
     return big;
   }catch(e){ return false; }
 }
@@ -846,7 +851,7 @@ async function renderRemind(){
     renderRemind(); };
 }
 
-function afterAction(){ refreshStats(true); if(channel) channel.send({type:'broadcast', event:'update', payload:{}}); }
+function afterAction(){ refreshStats(false); if(channel) channel.send({type:'broadcast', event:'update', payload:{}}); }
 
 /* ===== RANKING (só trimestral) ===== */
 async function loadPrizes(){ try{ const p = await rpc('get_prizes'); PRIZES = p.prizes || []; ATT = p.att_bonus ?? 10; }catch(e){} }
@@ -1077,9 +1082,9 @@ async function bindLeaderExtras(){
 function subscribe(){
   if(channel) return;
   channel = sb.channel('ranking', {config:{broadcast:{self:false}}})
-    .on('broadcast', {event:'update'}, ()=>{ refreshStats(true); if(current==='ranking') drawRanking(); })
+    .on('broadcast', {event:'update'}, ()=>{ refreshStats(false); if(current==='ranking') drawRanking(); })
     .subscribe();
-  setInterval(()=>{ if(document.visibilityState==='visible'){ refreshStats(true); if(current==='ranking') drawRanking(); } }, 30000);
+  setInterval(()=>{ if(document.visibilityState==='visible'){ refreshStats(false); if(current==='ranking') drawRanking(); } }, 30000);
 }
 
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
