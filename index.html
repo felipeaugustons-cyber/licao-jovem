@@ -161,6 +161,8 @@ input:focus{border-color:var(--c1)}
 /* login */
 #login{min-height:100%;display:none;flex-direction:column;justify-content:center;padding:24px;background:linear-gradient(160deg,var(--c1),var(--c2))}
 #login.show{display:flex}
+.npin{width:100%;text-align:center;font-size:24px;letter-spacing:.5em;margin:6px 0 12px}
+.linkbtn{display:block;margin:12px auto 0;background:none;border:0;color:var(--c1);font:700 14px Inter,sans-serif;text-decoration:underline;cursor:pointer}
 #login .box{background:#fff;border-radius:24px;padding:24px;max-width:420px;width:100%;margin:0 auto;animation:fadeUp .5s both}
 .pinrow{display:flex;gap:10px;justify-content:center;margin:6px 0 16px}
 .pinrow input{width:56px;height:62px;text-align:center;font-size:26px;font-weight:700;margin:0;padding:0}
@@ -339,7 +341,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 <section id="login">
   <div class="box">
     <div class="display" style="font-size:44px;line-height:.9;color:var(--c1)">LIÇÃO<br>JOVEM</div>
-    <p class="muted" style="margin:10px 0 18px">Entre com seu nome e seu PIN de 4 dígitos.</p>
+    <p class="muted" id="lmsg" style="margin:10px 0 18px">Entre com seu nome e seu PIN de 4 dígitos.</p>
     <input id="lname" placeholder="Seu nome" autocomplete="username">
     <div class="pinrow">
       <input class="pin" inputmode="numeric" maxlength="1" type="password">
@@ -347,7 +349,14 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
       <input class="pin" inputmode="numeric" maxlength="1" type="password">
       <input class="pin" inputmode="numeric" maxlength="1" type="password">
     </div>
+    <div id="newpin" style="display:none">
+      <label class="muted small" for="np1">Novo PIN (4 números)</label>
+      <input id="np1" class="npin" inputmode="numeric" maxlength="4" type="password" autocomplete="new-password">
+      <label class="muted small" for="np2">Repita o novo PIN</label>
+      <input id="np2" class="npin" inputmode="numeric" maxlength="4" type="password" autocomplete="new-password">
+    </div>
     <button class="btn" id="lgo">Entrar</button>
+    <button class="linkbtn" id="lchg">🔑 Alterar senha</button>
     <p class="muted" id="lerr" style="color:var(--bad);min-height:20px;margin:10px 0 0;text-align:center"></p>
   </div>
 </section>
@@ -481,7 +490,7 @@ $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal' || e.target.
 /* ===== API ===== */
 const ERR = {login_invalido:'Nome ou PIN incorretos.', sessao_invalida:'Sua sessão expirou. Entre de novo.', fora_do_prazo:'O prazo deste dia acabou (00:00 às 23:59).',
   leia_primeiro:'Marque a leitura antes do quiz.', ja_respondida:'Você já respondeu esta pergunta.', sem_estudo_hoje:'Não há estudo cadastrado para hoje.',
-  pin_invalido:'O PIN precisa ter 4 números.', sem_desafio:'Não há desafio ativo.', desafio_incompleto:'Preencha o título e a descrição.', foto_invalida:'Foto muito grande ou em formato inválido.', resposta_curta:'Escreva um pouco mais.', sem_dialogo_hoje:'Hoje não tem Diálogo Aberto.', ja_respondida_por_alguem:'Alguém já respondeu: não dá para mudar a resposta certa.', pergunta_invalida:'Preencha as 4 opções.', sem_permissao:'Só líderes podem fazer isso.'};
+  pin_invalido:'O PIN precisa ter 4 números.', pin_igual:'O novo PIN precisa ser diferente do provisório.', sem_desafio:'Não há desafio ativo.', desafio_incompleto:'Preencha o título e a descrição.', foto_invalida:'Foto muito grande ou em formato inválido.', resposta_curta:'Escreva um pouco mais.', sem_dialogo_hoje:'Hoje não tem Diálogo Aberto.', ja_respondida_por_alguem:'Alguém já respondeu: não dá para mudar a resposta certa.', pergunta_invalida:'Preencha as 4 opções.', sem_permissao:'Só líderes podem fazer isso.'};
 async function rpc(fn, args={}){
   const { data, error } = await sb.rpc(fn, token ? {p_token: token, ...args} : args);
   if(error){ const k = Object.keys(ERR).find(k => (error.message||'').includes(k));
@@ -493,14 +502,39 @@ async function rpc(fn, args={}){
 
 /* ===== LOGIN ===== */
 const pins = [...document.querySelectorAll('.pin')];
-pins.forEach((p,i)=>{ p.addEventListener('input',()=>{ p.value=p.value.replace(/\D/g,''); if(p.value && i<3) pins[i+1].focus(); if(i===3 && p.value) doLogin(); });
+let LMODE = 'login', OLDPIN = '';
+function setLMode(m, msg){
+  LMODE = m; const ch = m !== 'login';
+  $('#newpin').style.display = ch ? '' : 'none';
+  $('.pinrow').style.display = m === 'forced' ? 'none' : '';
+  $('#lgo').textContent = ch ? 'Salvar novo PIN' : 'Entrar';
+  $('#lchg').textContent = ch ? '← Voltar para entrar' : '🔑 Alterar senha';
+  $('#lmsg').textContent = msg || (m === 'change' ? 'Digite seu nome, o PIN atual (ou o provisório que o líder enviou) e crie o novo PIN.' : 'Entre com seu nome e seu PIN de 4 dígitos.');
+  $('#np1').value = $('#np2').value = ''; $('#lerr').textContent = '';
+}
+$('#lchg').onclick = ()=>{ SFX.click(); setLMode(LMODE === 'login' ? 'change' : 'login'); if(LMODE === 'login') OLDPIN = ''; };
+document.querySelectorAll('.npin').forEach(x=>x.addEventListener('input',()=>{ x.value = x.value.replace(/\D/g,''); if(x.id==='np1' && x.value.length===4) $('#np2').focus(); }));
+pins.forEach((p,i)=>{ p.addEventListener('input',()=>{ p.value=p.value.replace(/\D/g,''); if(p.value && i<3) pins[i+1].focus(); if(i===3 && p.value){ if(LMODE==='login') doLogin(); else $('#np1').focus(); } });
   p.addEventListener('keydown',e=>{ if(e.key==='Backspace' && !p.value && i>0) pins[i-1].focus(); }); });
 $('#lgo').onclick = doLogin;
+async function doChange(){
+  const name = $('#lname').value.trim(), old = LMODE === 'forced' ? OLDPIN : pins.map(p=>p.value).join(''), a = $('#np1').value, b = $('#np2').value;
+  if(!name || old.length<4){ $('#lerr').textContent = 'Preencha seu nome e o PIN atual.'; return; }
+  if(!/^\d{4}$/.test(a)){ $('#lerr').textContent = 'O novo PIN precisa ter 4 números.'; return; }
+  if(a !== b){ $('#lerr').textContent = 'Os dois PINs novos não são iguais.'; SFX.wrong(); return; }
+  $('#lerr').textContent = ''; $('#lgo').textContent = 'Salvando…';
+  try{ const r = await rpc('change_pin',{p_name:name, p_old:old, p_new:a}); OLDPIN=''; token=r.token; store.set('lj_token',token);
+    pins.forEach(p=>p.value=''); setLMode('login'); SFX.fanfare(); toast('Novo PIN salvo! Guarde bem 🔐'); await boot(); }
+  catch(e){ $('#lerr').textContent = e.message; SFX.wrong(); $('#lgo').textContent = 'Salvar novo PIN'; }
+}
 async function doLogin(){
-  ctx(); const name=$('#lname').value.trim(), pin=pins.map(p=>p.value).join('');
+  ctx(); if(LMODE !== 'login') return doChange();
+  const name=$('#lname').value.trim(), pin=pins.map(p=>p.value).join('');
   if(!name || pin.length<4){ $('#lerr').textContent='Preencha nome e PIN.'; return; }
   $('#lerr').textContent=''; $('#lgo').textContent='Entrando…';
-  try{ const r = await rpc('login',{p_name:name,p_pin:pin}); token=r.token; store.set('lj_token',token); await boot(); }
+  try{ const r = await rpc('login',{p_name:name,p_pin:pin});
+    if(r.must_change){ OLDPIN = pin; setLMode('forced', `Olá, ${r.name}! Esse PIN é provisório. Crie agora o seu PIN definitivo.`); SFX.click(); $('#np1').focus(); return; }
+    token=r.token; store.set('lj_token',token); await boot(); }
   catch(e){ $('#lerr').textContent=e.message; SFX.wrong(); $('.box').style.animation='shake .45s'; setTimeout(()=>$('.box').style.animation='',500); pins.forEach(p=>p.value=''); pins[0].focus(); }
   $('#lgo').textContent='Entrar';
 }
@@ -923,7 +957,7 @@ async function renderLider(){
       <div class="formula">Total = Leitura (10 por dia) + Quiz (10 por acerto) + Pergunta bônus de sexta (10) + Sequência (20 por semana com os 7 dias completos) + Presença (${ATT} por sábado na classe) + Desafio da semana (10, depois que você confirma)</div>
       <div id="extrato"><p class="muted">Carregando…</p></div></div>
     <div class="card"><b>Adicionar jovem</b><p class="muted" style="margin:4px 0 12px">Passe o nome e o PIN para a pessoa entrar.</p>
-      <input id="nName" placeholder="Nome"><input id="nPin" placeholder="PIN (4 números)" inputmode="numeric" maxlength="4">
+      <input id="nName" placeholder="Nome"><input id="nPin" placeholder="PIN provisório (4 números)" inputmode="numeric" maxlength="4"><p class="muted small" style="margin:2px 0 8px">É provisório: no primeiro acesso o jovem cria o PIN definitivo dele.</p>
       <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="nAdm" style="width:auto;margin:0"> É líder</label>
       <button class="btn" id="nAdd">Adicionar</button></div>
     <div class="card"><b>Participantes</b><p class="muted" style="margin:4px 0 6px">“Presente” dá +${ATT} pela classe deste sábado.</p>
@@ -937,12 +971,12 @@ async function renderLider(){
     $('#xpill').style.transform = xScope==='week'?'translateX(0)':'translateX(100%)'; renderExtrato(); });
   renderExtrato();
   $('#nAdd').onclick = async ()=>{ try{ await rpc('admin_add_member',{p_name:$('#nName').value, p_pin:$('#nPin').value, p_admin:$('#nAdm').checked});
-      SFX.right(); toast('Jovem adicionado!'); renderLider(); }catch(e){ SFX.wrong(); toast(e.message); } };
+      SFX.right(); toast('Jovem adicionado! Envie o PIN provisório para ele.'); renderLider(); }catch(e){ SFX.wrong(); toast(e.message); } };
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{ try{ await rpc('admin_attendance',{p_member:b.dataset.p, p_present:b.dataset.v!=='true'}); SFX.click(); afterAction(); renderLider(); }catch(e){ toast(e.message); } });
   el.insertAdjacentHTML('beforeend', leaderExtras());
   bindLeaderExtras();
-  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{ const p = prompt(`Novo PIN de 4 números para ${b.dataset.n}:`); if(!p) return;
-    try{ await rpc('admin_set_pin',{p_member:b.dataset.k, p_pin:p}); toast('PIN alterado.'); }catch(e){ toast(e.message); } });
+  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{ const p = prompt(`PIN provisório de 4 números para ${b.dataset.n} (ele cria o definitivo ao entrar):`); if(!p) return;
+    try{ await rpc('admin_set_pin',{p_member:b.dataset.k, p_pin:p}); toast('PIN provisório definido. Envie para o jovem.'); }catch(e){ toast(e.message); } });
 }
 
 
