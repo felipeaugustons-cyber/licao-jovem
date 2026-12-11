@@ -299,6 +299,44 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 .subrow{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #EEF0F6}
 .subrow .who{flex:1;min-width:0}
 .subrow .who small{display:block;color:var(--muted);overflow-wrap:anywhere}
+
+/* ===== TABLET: aproveita a tela inteira (a partir de 768px de largura) ===== */
+@media (min-width:768px){
+  html{font-size:17px}
+  header{padding-left:max(28px,calc((100vw - 1120px)/2 + 28px));padding-right:max(28px,calc((100vw - 1120px)/2 + 28px));border-radius:0 0 36px 36px}
+  header h1{font-size:40px}header .hello{font-size:15px}
+  .stats{gap:16px}.stat{padding:14px 18px}.stat b{font-size:30px}.stat span{font-size:12px}
+  .iconbtn{width:48px;height:48px;font-size:22px}
+  main{max-width:1120px;padding:26px 28px calc(110px + env(safe-area-inset-bottom))}
+  .card{padding:24px}.title{font-size:44px}.muted{font-size:15px}.btn{font-size:17px;padding:18px}
+  nav{justify-content:center;gap:48px}
+  nav button{font-size:13px;padding:8px 22px}nav button .i{font-size:26px}
+  #modal{align-items:center}
+  #modal .sheet{max-width:640px;border-radius:24px;max-height:90vh}
+  #login .box{max-width:460px;padding:32px}
+
+  /* Hoje: tirinha à esquerda (fica parada ao rolar), lição e quiz à direita */
+  #s-hoje.active{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 22px;align-items:start}
+  #s-hoje > *{grid-column:2}
+  #s-hoje > #tira{grid-column:1;grid-row:1 / span 20;position:sticky;top:16px}
+
+  /* Ranking: pódio e lista à esquerda, prêmios e seus pontos à direita */
+  #s-ranking.active{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 26px;align-items:start}
+  #s-ranking > *{grid-column:1}
+  #s-ranking > #oprz{grid-column:2;grid-row:1 / span 4}
+  #s-ranking > #myPts{grid-column:2;grid-row:5 / span 20}
+  .podium2{gap:14px}.pd .ava{width:72px;height:72px;font-size:28px}.pd .nm{font-size:16px}.pd .pp{font-size:26px}
+  .pd.p1 .pbar{height:150px}.pd.p2 .pbar{height:118px}.pd.p3 .pbar{height:92px}
+  .podz{gap:14px}.podz .pz{font-size:14px;padding:10px 8px}
+
+  /* Líder: duas colunas */
+  #s-lider.active{columns:2;column-gap:22px}
+  #s-lider.active > *{break-inside:avoid;display:block}
+
+  /* Jornada: o mapa fica centralizado e não estica demais */
+  #s-jor .mapwrap{max-width:720px;margin:0 auto;overflow-x:clip}
+  #church .sc{max-width:560px;margin:0 auto}
+}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* ===== v3: tirinha, pódio com prêmios, outros prêmios ===== */
