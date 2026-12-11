@@ -580,7 +580,7 @@ async function refreshStats(celebrate=false){
     $('#sStreak').textContent = pr.streak + (pr.streak>=3?'🔥':'');
     // A subida de posição só é anunciada no fim do dia (depois das 3 perguntas e da jornada).
     // Nas outras atualizações, a posição de referência não muda, para a comemoração não se perder.
-    const wk = 'lj_posq_' + (ME && ME.quarter ? ME.quarter.quarter_start : '');
+    const wk = 'lj_posq_' + (ME && ME.quarter ? ME.quarter.quarter_start + '_' + (ME.quarter.score_from||'') : '');
     const before = +(store.get(wk) || 0) || null;
     if(!celebrate || FLOW){ if(!before && pos) store.set(wk, pos); return false; }
     let big = false;
@@ -1043,9 +1043,30 @@ function leaderExtras(){
       <li>Mande ao Claude o PDF da nova lição e a foto da capa.</li>
       <li>O Claude cadastra as 13 semanas, as perguntas, as tirinhas, o texto-chave e a nova paleta.</li>
       <li>Você revisa tudo aqui em “Revisar perguntas” e “Cores do trimestre”.</li>
-      <li>O ranking do trimestre recomeça do zero no primeiro sábado.</li></ol></div></details>`;
+      <li>O ranking do trimestre recomeça do zero no primeiro sábado.</li></ol></div></details>
+  <details class="sec"><summary>🧹 Zerar pontuação (fim do trimestre)</summary><div class="in">
+    <p class="muted">Use no término do trimestre, depois de anunciar os vencedores. O ranking final fica guardado aqui embaixo e todos os alunos voltam a 0 a partir de amanhã. O histórico de leituras e respostas não é apagado.</p>
+    <p class="muted small">💡 Antes de zerar, envie o relatório do WhatsApp para registrar o resultado no grupo.</p>
+    <div id="rsInfo"></div>
+    <button class="btn" id="rsGo" style="background:var(--bad)">Zerar pontuação de todos</button>
+    <div id="rsHist" style="margin-top:14px"></div></div></details>`;
+}
+async function bindReset(){
+  const info = ()=>{ const f = ME.quarter && ME.quarter.score_from;
+    $('#rsInfo').innerHTML = f ? `<p style="font-weight:700;margin:0 0 10px">✅ Pontuação zerada: a contagem vale a partir de ${fmtDate(f)}.</p><button class="btn ghost" id="rsUndo" style="margin-bottom:10px">Desfazer (voltar os pontos)</button>` : '';
+    const u = $('#rsUndo'); if(u) u.onclick = async ()=>{ if(!confirm('Voltar a pontuação de antes de zerar?')) return;
+      try{ await rpc('admin_undo_reset'); ME = await rpc('me'); SFX.right(); toast('Pontuação restaurada.'); info(); afterAction(); }catch(e){ toast(e.message); } }; };
+  const hist = async ()=>{ try{ const h = await rpc('admin_score_history');
+    $('#rsHist').innerHTML = h.length ? `<b>Rankings guardados</b>` + h.map(x=>`<details class="sec" style="margin-top:8px"><summary>${esc(x.label||'Trimestre')} · até ${fmtDate(x.to)}</summary><div class="in">${
+      x.ranking.map((r,i)=>`<div class="part" style="margin-bottom:4px">${i+1}º ${esc(r.name)}<b>${r.points} pts</b></div>`).join('')}</div></details>`).join('') : ''; }catch(e){} };
+  info(); hist();
+  $('#rsGo').onclick = async ()=>{
+    const ok = prompt('Isso zera a pontuação de TODOS os alunos a partir de amanhã. O ranking atual fica guardado.\n\nPara confirmar, digite ZERAR:');
+    if((ok||'').trim().toUpperCase() !== 'ZERAR'){ if(ok!==null) toast('Não confirmado. Nada foi zerado.'); return; }
+    try{ await rpc('admin_reset_scores'); ME = await rpc('me'); SFX.fanfare(); confetti(80); toast('Pontuação zerada! Bom novo trimestre 🎉'); info(); hist(); afterAction(); }catch(e){ SFX.wrong(); toast(e.message); } };
 }
 async function bindLeaderExtras(){
+  bindReset();
   // desafio
   const MODEL = {headline:'Você tem coragem de mostrar ao mundo que estuda a Palavra?', title:'Lição nos Stories',
     body:'1. Tire uma foto sua com a lição do dia aberta (revista ou app).\n2. Poste nos stories do Instagram marcando a Sociedade Ebenézer.\n3. Volte aqui, toque em “Cumpri o desafio” e escreva seu @.\n\nO líder confere o story e libera os pontos.', points:10};
