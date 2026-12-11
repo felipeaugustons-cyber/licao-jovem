@@ -1061,8 +1061,7 @@ async function bindReset(){
       x.ranking.map((r,i)=>`<div class="part" style="margin-bottom:4px">${i+1}º ${esc(r.name)}<b>${r.points} pts</b></div>`).join('')}</div></details>`).join('') : ''; }catch(e){} };
   info(); hist();
   $('#rsGo').onclick = async ()=>{
-    const ok = prompt('Isso zera a pontuação de TODOS os alunos a partir de amanhã. O ranking atual fica guardado.\n\nPara confirmar, digite ZERAR:');
-    if((ok||'').trim().toUpperCase() !== 'ZERAR'){ if(ok!==null) toast('Não confirmado. Nada foi zerado.'); return; }
+    if(!confirm('Zerar a pontuação de todos os alunos? O ranking atual fica guardado e dá para desfazer.')) return;
     try{ await rpc('admin_reset_scores'); ME = await rpc('me'); SFX.fanfare(); confetti(80); toast('Pontuação zerada! Bom novo trimestre 🎉'); info(); hist(); afterAction(); }catch(e){ SFX.wrong(); toast(e.message); } };
 }
 async function bindLeaderExtras(){
