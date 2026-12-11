@@ -183,6 +183,8 @@ input:focus{border-color:var(--c1)}
 .xhead .tot{font-family:'Bebas Neue';font-size:28px;color:var(--c1)}
 .xhead .arr{transition:transform .25s;color:var(--muted)}
 .xrow.open .arr{transform:rotate(90deg)}
+.xrow .parts{display:none}.xrow.open .parts{display:grid;animation:fadeUp .3s}
+.xhint{font-size:12px;margin:0 0 4px}
 .parts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .part{background:#F5F6FA;border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted)}
 .part b{display:block;font-size:16px;color:var(--ink)}
@@ -964,7 +966,7 @@ async function renderLider(){
       ${ms.map(m=>`<div class="mrow" style="opacity:${m.active?1:.45}"><div class="nm">${esc(m.name)} ${m.is_admin?'<span class="chip">líder</span>':''}</div>
         <span class="chip ${m.read_today?'ok':''}">${m.read_today?'leu hoje':'pendente'}</span>
         <button class="toggle ${m.present?'on':''}" data-p="${m.id}" data-v="${m.present}">Presente</button>
-        <button class="toggle" data-k="${m.id}" data-n="${esc(m.name)}">PIN</button></div>`).join('')}</div>`;
+        <button class="toggle" data-pin="${m.id}" data-n="${esc(m.name)}">PIN</button></div>`).join('')}</div>`;
   $('#xpill').style.transform = xScope==='week'?'translateX(0)':'translateX(100%)';
   el.querySelectorAll('#xseg button').forEach(b=>b.onclick=()=>{ SFX.click(); xScope=b.dataset.k;
     el.querySelectorAll('#xseg button').forEach(x=>x.classList.toggle('on',x===b));
@@ -975,8 +977,8 @@ async function renderLider(){
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{ try{ await rpc('admin_attendance',{p_member:b.dataset.p, p_present:b.dataset.v!=='true'}); SFX.click(); afterAction(); renderLider(); }catch(e){ toast(e.message); } });
   el.insertAdjacentHTML('beforeend', leaderExtras());
   bindLeaderExtras();
-  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{ const p = prompt(`PIN provisório de 4 números para ${b.dataset.n} (ele cria o definitivo ao entrar):`); if(!p) return;
-    try{ await rpc('admin_set_pin',{p_member:b.dataset.k, p_pin:p}); toast('PIN provisório definido. Envie para o jovem.'); }catch(e){ toast(e.message); } });
+  el.querySelectorAll('[data-pin]').forEach(b=>b.onclick=async()=>{ const p = prompt(`PIN provisório de 4 números para ${b.dataset.n} (ele cria o definitivo ao entrar):`); if(!p) return;
+    try{ await rpc('admin_set_pin',{p_member:b.dataset.pin, p_pin:p}); toast('PIN provisório definido. Envie para o jovem.'); }catch(e){ toast(e.message); } });
 }
 
 
@@ -998,7 +1000,7 @@ const total = b => b.leitura + b.quiz + (b.bonus||0) + b.sequencia + b.presenca 
 async function renderExtrato(){
   const box = $('#extrato'); if(!box) return;
   let rows; try{ rows = await rpc('admin_scores',{p_scope:xScope}); }catch(e){ box.innerHTML = e.message; return; }
-  box.innerHTML = rows.map(r=>`<div class="xrow"><button class="xhead"><span class="nm">${esc(r.name)}</span><span class="tot">${total(r.b)}</span><span class="arr">›</span></button>
+  box.innerHTML = `<p class="muted xhint">Toque no nome para ver o detalhe dos pontos.</p>` + rows.map(r=>`<div class="xrow"><button class="xhead"><span class="nm">${esc(r.name)}</span><span class="tot">${total(r.b)}</span><span class="arr">›</span></button>
     ${partsHtml(r.b)}<div class="xdays">${daysHtml(r.b)}</div></div>`).join('');
   box.querySelectorAll('.xhead').forEach(h=>h.onclick=()=>{ SFX.click(); h.parentElement.classList.toggle('open'); });
 }
