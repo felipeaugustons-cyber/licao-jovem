@@ -274,7 +274,8 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
   background:linear-gradient(135deg,var(--c1),var(--c2))}
 .ava img{width:100%;height:100%;object-fit:cover;display:block}
 .meav{width:52px;height:52px;border:3px solid rgba(255,255,255,.8);font-size:22px;position:relative;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:0}
-.meav .cam{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--c1);font-size:12px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.meav img{position:absolute;inset:0}
+.mewrap .cam{position:absolute;z-index:3;pointer-events:none;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--c1);font-size:12px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .pod .av{overflow:hidden;padding:0}
 .pod .av img{width:100%;height:100%;object-fit:cover}
 .rank li .ava{width:38px;height:38px;font-size:16px}
@@ -761,8 +762,9 @@ async function ensureAvatars(rows){
   return true;
 }
 function paintMe(){ const b = $('#meAv'); if(!b || !ME) return;
-  b.innerHTML = (ME.avatar ? `<img src="${ME.avatar}" alt="">` : esc(ME.name.trim()[0]||'?').toUpperCase()) + '<span class="cam">📷</span>';
-  const w = $('#meWrap'), fr = ME.armory && ME.armory.frame; w.querySelectorAll('svg').forEach(x=>x.remove()); w.classList.toggle('framed', !!fr);
+  b.innerHTML = ME.avatar ? `<img src="${ME.avatar}" alt="">` : esc(ME.name.trim()[0]||'?').toUpperCase();
+  const w = $('#meWrap'), fr = ME.armory && ME.armory.frame; w.querySelectorAll('svg,.cam').forEach(x=>x.remove()); w.classList.toggle('framed', !!fr);
+  if(!ME.avatar) w.insertAdjacentHTML('beforeend', '<span class="cam" aria-hidden="true">📷</span>');
   if(fr && window.Armor){ const t = document.createElement('div'); t.innerHTML = Armor.wrap('<i></i>', fr, 10); const svgs = t.querySelectorAll('svg'); w.prepend(svgs[0]); w.append(svgs[1]); } }
 function meAvatarHtml(){ return `<span class="ava">${ME.avatar ? `<img src="${ME.avatar}" alt="">` : esc(ME.name.trim()[0]||'?').toUpperCase()}</span>`; }
 function shrinkPhoto(file){ return new Promise((ok, bad)=>{
