@@ -627,13 +627,20 @@ async function refreshStats(celebrate=false){
     // A subida de posição só é anunciada no fim do dia (depois das 3 perguntas e da jornada).
     // Nas outras atualizações, a posição de referência não muda, para a comemoração não se perder.
     const wk = 'lj_posq_' + (ME && ME.quarter ? ME.quarter.quarter_start + '_' + (ME.quarter.score_from||'') : '');
+    // Quem está com 0 pontos não conta como "no pódio", mesmo empatado no topo da lista.
+    const eff = (pos && mine && mine.points > 0) ? pos : 999;
     const before = +(store.get(wk) || 0) || null;
-    if(!celebrate || FLOW){ if(!before && pos) store.set(wk, pos); return false; }
-    let big = false;
-    if(before && pos && pos < before && mine && mine.points > 0){
-      if(pos <= 3){ celebrateTop3(rk, pos, before); big = true; } else { SFX.rankup(); buzz([20,40,20]); toast(`Você subiu para ${pos}º lugar! 🚀`); }
+    if(!celebrate || FLOW){
+      // guarda a pior posição desde o último anúncio: se outros passaram você, a volta ao pódio também é comemorada
+      if(!before || eff > before) store.set(wk, eff);
+      return false;
     }
-    if(pos) store.set(wk, pos);
+    let big = false;
+    const from = before || 999;
+    if(eff < from){
+      if(eff <= 3){ celebrateTop3(rk, eff, from); big = true; } else { SFX.rankup(); buzz([20,40,20]); toast(`Você subiu para ${eff}º lugar! 🚀`); }
+    }
+    store.set(wk, eff);
     return big;
   }catch(e){ return false; }
 }
