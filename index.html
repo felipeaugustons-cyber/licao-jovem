@@ -355,6 +355,48 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 .bg.ok{background:linear-gradient(135deg,#fff6dc,#eaf6f4);box-shadow:inset 0 0 0 2px var(--gold)}
 .bg.ok .e{filter:none;opacity:1}.bg.ok em{color:#2f8a5b}
 .pg{height:6px;border-radius:99px;background:#E3E5EE;margin-top:6px;overflow:hidden}.pg i{display:block;height:100%;background:var(--c1);border-radius:99px}
+.mewrap{position:relative;display:inline-block;flex:none}
+.mewrap.framed{margin:0 12px 0 8px}.mewrap.framed .meav{width:44px;height:44px;font-size:18px}
+.mewrap>svg{position:absolute;width:206%;height:206%;left:-53%;top:-60.4%;pointer-events:none;overflow:visible}.mewrap>svg.bk{z-index:0}.mewrap>.meav{z-index:1}.mewrap>svg.fr{z-index:2}
+.frw{position:relative;display:inline-block;flex:none;width:var(--s);height:var(--s)}
+.frw>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.frw>svg.fr{z-index:2}
+.frw>.ava{position:absolute!important;z-index:1;width:48.5%!important;height:48.5%!important;left:25.75%;top:29.4%;margin:0!important;border:0!important;box-shadow:none!important;font-size:calc(var(--s)*.2)!important}
+.pd .frw{display:block;margin:-18px auto -6px}
+.glow{animation:frGlow 2.2s ease-in-out infinite}@keyframes frGlow{50%{filter:drop-shadow(0 0 10px rgba(255,215,106,.9))}}
+.morph{animation:morph 1.4s ease-out both}@keyframes morph{0%{filter:brightness(2.6) drop-shadow(0 0 18px #ffd76a);transform:scale(1.08)}60%{filter:brightness(1.3) drop-shadow(0 0 10px #ffd76a)}100%{filter:none;transform:none}}
+.pcfx{animation:pcfx 1.4s ease-out forwards}@keyframes pcfx{0%{opacity:1;transform:scale(.4)}70%{opacity:.9}100%{opacity:0;transform:scale(1.9)}}
+.card.arm{background:radial-gradient(90% 60% at 50% 0,#3a3270,#1d1a34 70%);color:#f1efe6}
+.card.arm .tag{background:rgba(255,224,138,.15);color:#ffe08a}.card.arm .muted{color:#c9c5dc}
+.ahead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.arm .bal{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#e8edf2}.arm .bal .dr{width:24px;height:24px}
+.awar{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;margin:12px 0}
+.awar .wv{background:radial-gradient(70% 60% at 50% 40%,rgba(255,214,120,.25),transparent 70%);border-radius:14px}
+.awar .wv svg{display:block;width:100%}
+.rkt{font:800 13px Inter,sans-serif;letter-spacing:.14em;color:#ffcf66}
+.aps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ap{position:relative;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.ap .pv{margin:8px 0 2px}.ap b{font-size:14px;color:#fff3d6}.ap small{font-size:12px;color:#b4b0c8}
+.ap .rar{position:absolute;top:8px;left:8px;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:800;border:1px solid;background:rgba(0,0,0,.3)}
+.ap button{margin-top:8px;width:100%;min-height:40px;border-radius:10px;font-weight:800;font-size:13px;color:#2b1d00;background:linear-gradient(180deg,#ffe08a,#e0a12a);display:flex;align-items:center;justify-content:center;gap:5px}
+.ap button .dr{width:18px;height:18px}.ap button:disabled{background:rgba(255,255,255,.08);color:#b4b0c8}
+.ap button.use{background:#2f8a5b;color:#fff}.ap button.on{background:transparent;color:#ffe08a;box-shadow:inset 0 0 0 2px #ffe08a}
+.ap.lock .pv{filter:grayscale(.85) brightness(.55)}
+.ap.leg{flex-direction:row;gap:12px;text-align:left;margin-top:10px;background:radial-gradient(80% 120% at 10% 50%,#5a4312,rgba(255,255,255,.04) 70%);border-color:#8a6a1e}
+.ap.leg .tx{flex:1;display:flex;flex-direction:column;gap:2px}.ap.leg b{font-size:17px;color:#ffe08a}
+.bar6{height:7px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:6px}.bar6 i{display:block;height:100%;background:linear-gradient(90deg,#c98b4a,#ffe08a)}
+.troph{margin:10px 0 0;font-weight:700;color:#ffe08a;font-size:13px}
+#arForge{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(70,46,8,.97),rgba(6,5,14,.98) 62%);color:#f1efe6}
+#arForge.on{display:grid}#arForge .box{text-align:center;padding:20px;max-width:560px}
+#arForge .duo{display:flex;gap:10px;align-items:flex-end;justify-content:center}
+#arForge .fa{animation:forgeIn 1.3s cubic-bezier(.2,1.3,.4,1) both}#arForge .fs{width:min(170px,38vw);animation:forgeIn 1.3s .25s cubic-bezier(.2,1.3,.4,1) both}#arForge .fs svg{width:100%;display:block}
+#arForge .fa .frw{--s:min(220px,46vw)!important}
+@keyframes forgeIn{0%{transform:scale(2.4) rotate(-20deg);opacity:0;filter:brightness(3) blur(6px)}55%{filter:brightness(1.8)}100%{transform:none;opacity:1;filter:none}}
+#arForge .k{font:800 12px Inter,sans-serif;letter-spacing:.2em;color:#ffcf66;margin-top:12px;opacity:0;animation:arUp .6s .9s forwards}
+#arForge h2{font:400 40px/1 'Bebas Neue',sans-serif;letter-spacing:.03em;color:#fff3d6;margin:4px 0 0;opacity:0;animation:arUp .6s 1.05s forwards;text-shadow:0 2px 20px rgba(245,184,61,.6)}
+#arForge p{color:#dcd8ea;opacity:0;animation:arUp .6s 1.2s forwards;margin:8px auto 0}
+#arForge button{margin-top:16px;min-height:46px;padding:0 26px;border-radius:12px;font-weight:800;background:linear-gradient(180deg,#ffe08a,#e0a12a);color:#2b1d00;opacity:0;animation:arUp .6s 1.4s forwards}
+@keyframes arUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#arSparks{position:fixed;inset:0;pointer-events:none;z-index:61;width:100%;height:100%}
 /* ===== v3: tirinha, pódio com prêmios, outros prêmios ===== */
 .tira{padding:12px}.tira .im{position:relative;border-radius:12px;overflow:hidden;margin-top:10px;background:#e8f2fb;min-height:80px;display:grid;place-items:center}
 .tira img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
@@ -421,7 +463,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 <div id="app" style="display:none">
   <header>
     <div class="row">
-      <div style="display:flex;align-items:center;gap:12px;min-width:0"><button class="ava meav" id="meAv" title="Sua foto"></button>
+      <div style="display:flex;align-items:center;gap:12px;min-width:0"><span class="mewrap" id="meWrap"><button class="ava meav" id="meAv" title="Sua foto"></button></span>
         <div style="min-width:0"><h1 class="display" id="htitle">HOJE</h1><div class="hello" id="hello"></div></div></div>
       <div style="display:flex;gap:8px"><button class="iconbtn" id="snd" title="Som">🔊</button><button class="iconbtn" id="out" title="Sair">⎋</button></div>
     </div>
@@ -450,6 +492,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 <div id="church"><h2 id="chT">Sábado na igreja!</h2><div class="sc"><svg id="chS" viewBox="0 0 360 300" role="img" aria-label="Classe da Escola Sabatina sentada em círculo"></svg></div><p id="chP"></p><button id="chB">Continuar a jornada</button></div>
 <div id="banner"><div class="box" id="bannerBox"></div></div>
 
+<script src="armor.js"></script>
 <script>
 /* ===== CONFIGURAÇÃO ===== */
 const SUPABASE_URL = 'https://elrrwlpeluoerqaczshf.supabase.co';
@@ -545,7 +588,7 @@ function openSheet(html){ $('#sheet').innerHTML = html; $('#modal').classList.ad
 $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal' || e.target.closest('[data-close]')){ SFX.click(); $('#modal').classList.remove('show'); } });
 
 /* ===== API ===== */
-const ERR = {login_invalido:'Nome ou PIN incorretos.', sessao_invalida:'Sua sessão expirou. Entre de novo.', fora_do_prazo:'O prazo deste dia acabou (00:00 às 23:59).',
+const ERR = {sem_dracmas:'Dracmas insuficientes para esta peça.', ja_tem:'Você já tem esta peça.', peca_invalida:'Peça inválida.', login_invalido:'Nome ou PIN incorretos.', sessao_invalida:'Sua sessão expirou. Entre de novo.', fora_do_prazo:'O prazo deste dia acabou (00:00 às 23:59).',
   leia_primeiro:'Marque a leitura antes do quiz.', ja_respondida:'Você já respondeu esta pergunta.', sem_estudo_hoje:'Não há estudo cadastrado para hoje.',
   pin_invalido:'O PIN precisa ter 4 números.', pin_igual:'O novo PIN precisa ser diferente do provisório.', sem_desafio:'Não há desafio ativo.', desafio_incompleto:'Preencha o título e a descrição.', foto_invalida:'Foto muito grande ou em formato inválido.', resposta_curta:'Escreva um pouco mais.', sem_dialogo_hoje:'Hoje não tem Diálogo Aberto.', ja_respondida_por_alguem:'Alguém já respondeu: não dá para mudar a resposta certa.', pergunta_invalida:'Preencha as 4 opções.', sem_permissao:'Só líderes podem fazer isso.'};
 async function rpc(fn, args={}){
@@ -718,7 +761,10 @@ async function ensureAvatars(rows){
   return true;
 }
 function paintMe(){ const b = $('#meAv'); if(!b || !ME) return;
-  b.innerHTML = (ME.avatar ? `<img src="${ME.avatar}" alt="">` : esc(ME.name.trim()[0]||'?').toUpperCase()) + '<span class="cam">📷</span>'; }
+  b.innerHTML = (ME.avatar ? `<img src="${ME.avatar}" alt="">` : esc(ME.name.trim()[0]||'?').toUpperCase()) + '<span class="cam">📷</span>';
+  const w = $('#meWrap'), fr = ME.armory && ME.armory.frame; w.querySelectorAll('svg').forEach(x=>x.remove()); w.classList.toggle('framed', !!fr);
+  if(fr && window.Armor){ const t = document.createElement('div'); t.innerHTML = Armor.wrap('<i></i>', fr, 10); const svgs = t.querySelectorAll('svg'); w.prepend(svgs[0]); w.append(svgs[1]); } }
+function meAvatarHtml(){ return `<span class="ava">${ME.avatar ? `<img src="${ME.avatar}" alt="">` : esc(ME.name.trim()[0]||'?').toUpperCase()}</span>`; }
 function shrinkPhoto(file){ return new Promise((ok, bad)=>{
   const url = URL.createObjectURL(file), im = new Image();
   im.onload = ()=>{ const S = 192, c = document.createElement('canvas'); c.width = c.height = S;
@@ -909,6 +955,7 @@ async function finishDay(perfect){
   const idx = pr.days.findIndex(d=>d.day===pr.today);
   if(idx<0 || !pr.weeks.length || !window.Journey){ FLOW=false; refreshStats(true); return; }
   try{
+    window.ARMJ = ME.armory || null;
     await Journey.play({weeks:pr.weeks, days:pr.days, todayIdx:idx, result:perfect?'p':'f', bonus:DAY.bonus||null,
       answerBonus: async (id,k)=>{ const r = await rpc('answer',{p_question:id, p_choice:k}); if(DAY.bonus) Object.assign(DAY.bonus,{my_choice:k,is_correct:r.is_correct,correct:r.correct}); afterAction(); return r; }});
     await wait(3500);
@@ -983,9 +1030,9 @@ async function renderRanking(){
     el.innerHTML = `<div class="rkL"><div class="qpill" id="qpill">Trimestre</div>
       <div class="live"><i></i> Ao vivo · atualiza quando alguém conclui</div>
       <div id="podium" class="podium2"></div><div id="podz" class="podz"></div><ul class="rank" id="rlist"></ul></div>
-      <div class="rkR"><div class="card" id="conq"></div><div class="card" id="oprz"></div><div class="card" id="myPts"></div></div>`;
+      <div class="rkR"><div class="card arm" id="armory"></div><div class="card" id="conq"></div><div class="card" id="oprz"></div><div class="card" id="myPts"></div></div>`;
   }
-  await loadPrizes(); drawRanking(); drawMine(); drawBadges();
+  await loadPrizes(); drawRanking(); drawMine(); drawBadges(); drawArmory();
 }
 function drawOthers(){
   const box = $('#oprz'); if(!box) return;
@@ -993,6 +1040,33 @@ function drawOthers(){
     PRIZES.slice(3).map(p=>`<div class="oprz"><span class="e">${esc(p[0])}</span><div><b>${esc(p[1])}</b><div class="muted">${esc(p[2])}</div></div></div>`).join('') +
     `<div class="oprz"><span class="e">⛪</span><div><b>Presença no sábado</b><div class="muted">+${ATT} pontos para quem estiver na classe</div></div></div>
      <div class="oprz"><span class="e">⚡</span><div><b>Desafio da semana realizado</b><div class="muted">+10 pontos, depois que o líder confirma</div></div></div>`;
+}
+/* ===== ARMARIA: dracmas e a Armadura de Deus ===== */
+let ARM = null, ARMFRESH = null;
+async function drawArmory(){
+  const box = $('#armory'); if(!box || !window.Armor) return;
+  try{ ARM = await rpc('my_armory'); }catch(e){ return; }
+  ME.armory = ARM; paintMe();
+  const own = new Set(ARM.own), n = own.size, A = Armor;
+  const piece = it => { const has = own.has(it.k), can = ARM.balance >= it.p, R = A.RAR[it.r], using = ARM.frame === it.k;
+    const b = has ? `<button class="${using?'on':'use'}" data-use="${it.k}">${using?'✓ Usando':'Usar moldura'}</button>`
+      : `<button data-buy="${it.k}" ${can?'':'disabled'}>${A.coin()} ${it.p} · ${can?'Forjar':'faltam '+(it.p-ARM.balance)}</button>`;
+    return `<div class="ap ${has||can?'':'lock'}"><span class="rar" style="color:${R[1]};border-color:${R[1]}">${R[0]}</span><div class="pv">${A.wrap(meAvatarHtml(), it.k, 110)}</div><b>${esc(it.n)}</b><small>${it.v}</small>${b}</div>`; };
+  box.innerHTML = `<div class="ahead"><span class="tag">⚔️ Armaria</span><span class="bal">${A.coin()} <b>${ARM.balance}</b> dracmas</span></div>
+    <div class="awar"><div class="wv" id="warV">${A.warrior(ARM.own, ARM.full, ARMFRESH)}</div><div><div class="rkt">${A.title(n).toUpperCase()}</div><div class="muted">${n} de 6 peças · ${ARM.earned} de 1.000 dracmas ganhas no trimestre</div>
+      <p class="muted small" style="margin:8px 0 0">Cada 1% dos pontos do trimestre vale 10 dracmas. As 6 peças custam 900: quem passa de 90% ganha a Armadura de Deus. No fim do trimestre, dracmas e peças zeram.</p></div></div>
+    <div class="aps">${A.PIECES.map(piece).join('')}</div>
+    <div class="ap leg ${ARM.full?'':'lock'}"><span class="rar" style="color:#ffd76a;border-color:#ffd76a">Lendária</span><div class="pv">${A.wrap(meAvatarHtml(), 'completa', 130)}</div>
+      <div class="tx"><b>Armadura de Deus</b><small>Efésios 6:13 · “Vistam toda a armadura de Deus”</small><div class="bar6"><i style="width:${n/6*100}%"></i></div>
+      ${ARM.full ? `<button class="${ARM.frame==='completa'?'on':'use'}" data-use="completa">${ARM.frame==='completa'?'✓ Usando':'Vestir a armadura completa'}</button>` : '<button disabled>🔒 Complete as 6 peças</button>'}</div></div>
+    ${ARM.trophies.length ? `<p class="troph">🛡️ Troféus para sempre: ${ARM.trophies.map(t=>esc(t.label||'Trimestre')).join(' · ')}</p>` : ''}`;
+  ARMFRESH = null;
+  box.querySelectorAll('[data-buy]').forEach(b=>b.onclick = async ()=>{ if(b.disabled) return; b.disabled = true;
+    try{ const r = await rpc('buy_armor', {p_piece:b.dataset.buy}); const k = r.full ? 'completa' : b.dataset.buy;
+      await Armor.forge(k, r.own, r.full, meAvatarHtml()); ARMFRESH = b.dataset.buy; ME.armory = r; afterAction(); drawArmory(); drawRanking(); drawBadges();
+      setTimeout(()=>{ const w = $('#warV'); if(w) w.scrollIntoView({behavior:'smooth', block:'center'}); }, 200);
+    }catch(e){ toast(e.message); b.disabled = false; } });
+  box.querySelectorAll('[data-use]').forEach(b=>b.onclick = async ()=>{ try{ const r = await rpc('set_frame', {p_frame:b.dataset.use}); ME.armory = r; SFX.click(); toast('Moldura trocada.'); drawArmory(); drawRanking(); }catch(e){ toast(e.message); } });
 }
 async function drawBadges(){
   try{ const bs = await rpc('my_badges'); const box = $('#conq'); if(!box || !bs) return;
@@ -1017,13 +1091,13 @@ async function drawRanking(){
   const show = rk.some(r=>r.points>0), top = show ? rk.slice(0,3) : [], order = [1,0,2];
   const prize = i => PRIZES[i] ? `<small>🎁 Prêmio</small>${esc(PRIZES[i][2])}` : '';
   $('#podium').innerHTML = show ? order.map(i=>{ const r = top[i]; if(!r) return '<div></div>';
-    return `<div class="pd p${i+1} ${r.is_me?'me':''}">${avatar(r.id, r.name)}<div class="nm">${esc(r.name)}</div><div class="pp">${r.points} pts</div>
+    return `<div class="pd p${i+1} ${r.is_me?'me':''}">${r.frame && window.Armor ? Armor.wrap(avatar(r.id, r.name), r.frame, innerWidth>=768?132:104) : avatar(r.id, r.name)}<div class="nm">${esc(r.name)}</div><div class="pp">${r.points} pts</div>
       <div class="pbar"><div class="md">${['🥇','🥈','🥉'][i]}</div><div class="pl">${i+1}º lugar</div></div></div>`; }).join('') : '';
   $('#podz').innerHTML = show ? order.map(i=>top[i]&&prize(i)?`<div class="pz">${prize(i)}</div>`:'<div></div>').join('') : '';
   const rest = show ? rk.slice(3) : rk, off = show ? 3 : 0, third = rk[2] ? rk[2].points : 0;
   const before = {}; list.querySelectorAll('li').forEach(li=>before[li.dataset.id]=li.getBoundingClientRect().top);
   list.innerHTML = rest.map((r,j)=>{ const tag = r.is_me && show && rk.length>3 ? `Faltam ${third-r.points+1} pts para o pódio` : '';
-    return `<li data-id="${r.id}" class="${r.is_me?'me':''}"><div class="pos">${j+off+1}</div>${avatar(r.id, r.name)}
+    return `<li data-id="${r.id}" class="${r.is_me?'me':''}"><div class="pos">${j+off+1}</div>${r.frame && window.Armor ? Armor.wrap(avatar(r.id, r.name), r.frame, 64) : avatar(r.id, r.name)}
     <div class="nm">${esc(r.name)}${r.is_me?' (você)':''}<span class="bd">${esc(r.badges||'')}</span>${tag?`<span class="tg">${tag}</span>`:`<small>${r.days_done} ${r.days_done===1?'dia completo':'dias completos'}</small>`}</div>
     <div class="pts">${r.points}</div></li>`; }).join('');
   list.querySelectorAll('li').forEach((li,i)=>{ const b = before[li.dataset.id];

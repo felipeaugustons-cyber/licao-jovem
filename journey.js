@@ -134,6 +134,20 @@ function lightSVG(){
   ${others}<rect id="night" x="-10" y="${ry}" width="${W+20}" height="${rh}" fill="#0b0d2e" opacity=".58" mask="url(#lm)" pointer-events="none"/>
   <g id="lightG" pointer-events="none"><polygon id="gb" fill="url(#beamG)"/><ellipse id="ge" fill="url(#glowR)"/><circle id="gh" r="48" fill="url(#glowR)"/></g>
   <g id="ghost" pointer-events="none" opacity="0"><ellipse rx="24" ry="9" fill="rgba(255,243,196,.12)" stroke="#fff3c4" stroke-width="2" stroke-dasharray="5 5"/><text id="ghostT" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="#fff3c4"></text></g>`; }
+let LX=19, LY=-25;
+function warriorG(){
+  if(!window.Armor) return '';
+  const A = window.ARMJ || {own:[], full:false};
+  let seen = ''; try{ seen = localStorage.getItem('lj_armseen') || ''; }catch(e){}
+  const now = (A.own||[]).slice().sort().join(',') + (A.full?'+':'');
+  const newOnes = (A.own||[]).filter(k=>!seen.split(',').includes(k));
+  const fresh = now !== seen ? (A.full && !seen.endsWith('+') ? 'completa' : newOnes[newOnes.length-1]) : null;
+  try{ localStorage.setItem('lj_armseen', now); }catch(e){}
+  const sword = A.full || (A.own||[]).includes('espada');
+  LX = sword ? 6 : 13; LY = sword ? -27 : -22;
+  const w = Armor.warrior(A.own, A.full, fresh).replace('<svg ', '<svg x="-30" y="-84" width="60" height="86" overflow="visible" ');
+  return `<g class="torso warrior" transform="scale(-1,1)">${w}</g>`;
+}
 function heroSVG(){ if(!HP){ const p=nodeXY(Math.min(done,ND-1)); HP={x:p[0],y:p[1]}; }
   return `<g id="hero" transform="translate(${HP.x},${HP.y-4})">
     <ellipse cy="2" rx="13" ry="4" fill="rgba(0,0,0,.4)"/>
@@ -142,7 +156,7 @@ function heroSVG(){ if(!HP){ const p=nodeXY(Math.min(done,ND-1)); HP={x:p[0],y:p
       <ellipse cx="85" cy="40" rx="92" ry="38" fill="#fff" opacity=".96"/><ellipse cx="40" cy="22" rx="30" ry="18" fill="#fff" opacity=".96"/><ellipse cx="130" cy="24" rx="32" ry="18" fill="#fff" opacity=".96"/>
       <foreignObject x="10" y="10" width="150" height="62"><div xmlns="http://www.w3.org/1999/xhtml" style="font:700 10.5px/1.3 Inter,sans-serif;color:#2b2760;text-align:center">💭 Minha lâmpada está se apagando, ontem perdi a lição, mas hoje estou de volta!</div></foreignObject></g></g>`:''}
     <g class="idle"><g id="heroBody" transform="scale(${DIR},1)">
-      <g class="torso">
+      ${warriorG() || `<g class="torso">
         <rect class="leg legA" x="-6" y="-22" width="5" height="21" rx="2.5" fill="#3b2f5e"/><rect class="leg legB" x="1.5" y="-22" width="5" height="21" rx="2.5" fill="#2e2550"/>
         <g class="arm armA"><rect x="-12" y="-44" width="4.5" height="16" rx="2.2" fill="#4a4796"/><circle cx="-9.8" cy="-27" r="2.6" fill="#e8b98f"/></g>
         <path d="M-9-46Q0-49 9-46L13-19Q0-15-13-19Z" fill="url(#robe)"/><path d="M-11-31H11" stroke="#F5B83D" stroke-width="2.2"/>
@@ -156,10 +170,10 @@ function heroSVG(){ if(!HP){ const p=nodeXY(Math.min(done,ND-1)); HP={x:p[0],y:p
         <circle cx="3.2" cy="-57.5" r="1.25" fill="#2a1a10"/><circle cx="6.8" cy="-57.5" r="1.25" fill="#2a1a10"/>
         <path d="M3.5-53.2Q5.4-51.8 7.4-53.4" stroke="#9a4a3a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
         <circle cx="7.6" cy="-54.6" r="1.6" fill="#f0a090" opacity=".5"/>
-      </g></g>
+`}      </g></g>
     </g></g>`;}
 function updateLight(){
-  const lx=HP.x+19*DIR, ly=HP.y-4-25, T=AIM||(nextOnPath()||{xy:[HP.x+40*DIR,HP.y]}).xy;
+  const lx=HP.x+LX*DIR, ly=HP.y-4+LY, T=AIM||(nextOnPath()||{xy:[HP.x+40*DIR,HP.y]}).xy;
   let dx=T[0]-lx, dy=T[1]-ly; const d=Math.hypot(dx,dy)||1; dx/=d; dy/=d; const nx=-dy, ny=dx;
   const reach = LAMPWEAK ? d*.5 : d+24, ex=lx+dx*reach, ey=ly+dy*reach, w=LAMPWEAK?24:44, w0=LAMPWEAK?3:5;
   const P=f=>`${lx+nx*w0*f},${ly+ny*w0*f} ${lx-nx*w0*f},${ly-ny*w0*f} ${ex-nx*w*f},${ey-ny*w*f} ${ex+nx*w*f},${ey+ny*w*f}`, pts=P(1);
