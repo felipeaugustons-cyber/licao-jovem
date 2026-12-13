@@ -346,6 +346,15 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 .lbox b{display:block;margin-bottom:6px;color:var(--c1)}.lbox p{margin:0 0 6px}
 .lbtn{display:block;width:100%;background:none;border:0;color:var(--c1);font:700 15px Inter,sans-serif;padding:6px 0 2px;cursor:pointer}
 @media (min-width:768px){.ltxt{font-size:18px}.ltxt h3{font-size:30px}}
+.bgh{font-weight:800;font-size:14px;margin:14px 0 8px}
+.bgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bg{border-radius:14px;padding:12px;background:#F5F6FA;display:flex;flex-direction:column;gap:2px;animation:fadeUp .4s both}
+.bg .e{font-size:28px;line-height:1.1;filter:grayscale(1);opacity:.45}
+.bg b{font-size:14px}.bg small{font-size:12px;color:var(--muted);line-height:1.3}
+.bg em{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);margin-top:4px}
+.bg.ok{background:linear-gradient(135deg,#fff6dc,#eaf6f4);box-shadow:inset 0 0 0 2px var(--gold)}
+.bg.ok .e{filter:none;opacity:1}.bg.ok em{color:#2f8a5b}
+.pg{height:6px;border-radius:99px;background:#E3E5EE;margin-top:6px;overflow:hidden}.pg i{display:block;height:100%;background:var(--c1);border-radius:99px}
 /* ===== v3: tirinha, pódio com prêmios, outros prêmios ===== */
 .tira{padding:12px}.tira .im{position:relative;border-radius:12px;overflow:hidden;margin-top:10px;background:#e8f2fb;min-height:80px;display:grid;place-items:center}
 .tira img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
@@ -974,9 +983,9 @@ async function renderRanking(){
     el.innerHTML = `<div class="rkL"><div class="qpill" id="qpill">Trimestre</div>
       <div class="live"><i></i> Ao vivo · atualiza quando alguém conclui</div>
       <div id="podium" class="podium2"></div><div id="podz" class="podz"></div><ul class="rank" id="rlist"></ul></div>
-      <div class="rkR"><div class="card" id="oprz"></div><div class="card" id="myPts"></div></div>`;
+      <div class="rkR"><div class="card" id="conq"></div><div class="card" id="oprz"></div><div class="card" id="myPts"></div></div>`;
   }
-  await loadPrizes(); drawRanking(); drawMine();
+  await loadPrizes(); drawRanking(); drawMine(); drawBadges();
 }
 function drawOthers(){
   const box = $('#oprz'); if(!box) return;
@@ -984,6 +993,16 @@ function drawOthers(){
     PRIZES.slice(3).map(p=>`<div class="oprz"><span class="e">${esc(p[0])}</span><div><b>${esc(p[1])}</b><div class="muted">${esc(p[2])}</div></div></div>`).join('') +
     `<div class="oprz"><span class="e">⛪</span><div><b>Presença no sábado</b><div class="muted">+${ATT} pontos para quem estiver na classe</div></div></div>
      <div class="oprz"><span class="e">⚡</span><div><b>Desafio da semana realizado</b><div class="muted">+10 pontos, depois que o líder confirma</div></div></div>`;
+}
+async function drawBadges(){
+  try{ const bs = await rpc('my_badges'); const box = $('#conq'); if(!box || !bs) return;
+    const ok = bs.filter(b=>b.ok), no = bs.filter(b=>!b.ok).sort((a,b)=>b.cur/b.goal - a.cur/a.goal);
+    const tile = b => `<div class="bg ${b.ok?'ok':''}"><span class="e">${b.em}</span><b>${esc(b.nome)}</b><small>${esc(b.desc)}</small>${b.ok
+      ? '<em>✓ Conquistada</em>' : `<div class="pg"><i style="width:${Math.round(100*b.cur/b.goal)}%"></i></div><em>${b.cur} de ${b.goal}</em>`}</div>`;
+    box.innerHTML = `<span class="tag">🏅 Minhas conquistas · ${ok.length} de ${bs.length}</span>
+      ${ok.length ? `<p class="bgh">Conquistadas</p><div class="bgs">${ok.map(tile).join('')}</div>` : ''}
+      ${no.length ? `<p class="bgh">A conquistar</p><div class="bgs">${no.map(tile).join('')}</div>` : '<p class="bgh">Você conquistou todas! 🎉</p>'}`;
+  }catch(e){}
 }
 async function drawMine(){
   try{ const b = await rpc('my_breakdown',{p_scope:'quarter'}); const box = $('#myPts'); if(!box) return;
