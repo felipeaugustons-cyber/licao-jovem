@@ -339,6 +339,14 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+.ltxt mark.me,.ltxt mark mark.me{background:#ffe27a!important;box-shadow:0 2px 0 #f5b83d;border-radius:2px;color:inherit;cursor:pointer}
+.ltxt mark:has(mark.me){background:transparent;box-shadow:none}
+.hlhint{font-size:12px;color:var(--muted);margin:-6px 0 10px;text-align:center}
+.notes{margin:0 0 14px}.notes label{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:14px;margin-bottom:6px}.notes label small{font-weight:600;color:var(--muted);font-size:12px}
+.notes textarea{width:100%;min-height:110px;border-radius:12px;border:1.5px solid #E3E5EE;padding:12px;font:15px/1.5 Inter,sans-serif;resize:vertical;background:#FFFDF3}
+.notes .nst{display:block;text-align:right;font-size:12px;color:var(--muted);min-height:16px}
+#hlBar{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;pointer-events:none;z-index:40;background:#231f21;color:#ffe27a;border:0;border-radius:999px;padding:12px 22px;font:800 15px Inter,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:.2s}
+#hlBar.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .ltxt{margin:10px -6px 14px;padding:16px 16px 6px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px #ECEEF4;font-size:15.5px;line-height:1.6;color:#231f21}
 .ltxt p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 .ltxt mark{background:#bfeafd;color:inherit;box-shadow:0 1.5px 0 #42C7F5;padding:0 1px}
@@ -609,7 +617,7 @@ function openSheet(html){ $('#sheet').innerHTML = html; $('#modal').classList.ad
 $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal' || e.target.closest('[data-close]')){ SFX.click(); $('#modal').classList.remove('show'); } });
 
 /* ===== API ===== */
-const ERR = {sem_dracmas:'Dracmas insuficientes para esta peça.', ja_tem:'Você já tem esta peça.', peca_invalida:'Peça inválida.', login_invalido:'Nome ou PIN incorretos.', sessao_invalida:'Sua sessão expirou. Entre de novo.', fora_do_prazo:'O prazo deste dia acabou (00:00 às 23:59).',
+const ERR = {texto_longo:'Texto muito longo.', sem_dracmas:'Dracmas insuficientes para esta peça.', ja_tem:'Você já tem esta peça.', peca_invalida:'Peça inválida.', login_invalido:'Nome ou PIN incorretos.', sessao_invalida:'Sua sessão expirou. Entre de novo.', fora_do_prazo:'O prazo deste dia acabou (00:00 às 23:59).',
   leia_primeiro:'Marque a leitura antes do quiz.', ja_respondida:'Você já respondeu esta pergunta.', sem_estudo_hoje:'Não há estudo cadastrado para hoje.',
   pin_invalido:'O PIN precisa ter 4 números.', pin_igual:'O novo PIN precisa ser diferente do provisório.', sem_desafio:'Não há desafio ativo.', desafio_incompleto:'Preencha o título e a descrição.', foto_invalida:'Foto muito grande ou em formato inválido.', resposta_curta:'Escreva um pouco mais.', sem_dialogo_hoje:'Hoje não tem Diálogo Aberto.', ja_respondida_por_alguem:'Alguém já respondeu: não dá para mudar a resposta certa.', pergunta_invalida:'Preencha as 4 opções.', sem_permissao:'Só líderes podem fazer isso.'};
 async function rpc(fn, args={}){
@@ -880,9 +888,9 @@ async function loadLesson(k64){
     const L = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0,12)}, key, buf.slice(12))));
     /* mesmo visual da revista: seção, data, título com faixa, capitular, grifos e quadros */
     const mk = t => esc(t).replace(/⟦/g,'<mark>').replace(/⟧/g,'</mark>');
-    const P = (t,i) => { if(/^[⟦]?(•|\d\. )/.test(t)) return `<p class="li">${mk(t.replace(/^(⟦?)•\s*/,'$1'))}</p>`;
-      if(i===0 && L.kind!=='sabado'){ const m = t.match(/^(⟦?)(\S)/); if(m) return `<p class="dc"><span class="cap">${esc(m[2])}</span>${mk(m[1] + t.slice(m[0].length))}</p>`; }
-      return `<p>${mk(t)}</p>`; };
+    const P = (t,i) => { if(/^[⟦]?(•|\d\. )/.test(t)) return `<p class="li" data-pi="${i}">${mk(t.replace(/^(⟦?)•\s*/,'$1'))}</p>`;
+      if(i===0 && L.kind!=='sabado'){ const m = t.match(/^(⟦?)(\S)/); if(m) return `<p class="dc" data-pi="${i}"><span class="cap">${esc(m[2])}</span>${mk(m[1] + t.slice(m[0].length))}</p>`; }
+      return `<p data-pi="${i}">${mk(t)}</p>`; };
     const sec = (L.section||'').replace(/^com\s*/i,''), dt = new Date(DAY.day+'T12:00:00');
     const date = `${['DOMINGO','SEGUNDA','TERÇA','QUARTA','QUINTA','SEXTA','SÁBADO'][dt.getDay()]}, ${dt.getDate()} DE ${['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'][dt.getMonth()]}`;
     const top = `<div class="lp-top"><span class="lp-sec">${sec ? `<b>COM</b><i>${esc(sec)}</i>` : `<b>LIÇÃO</b><i>${DAY.lesson_no}</i>`}</span><span class="lp-date"><u></u>${date}</span></div>`;
@@ -896,10 +904,55 @@ async function loadLesson(k64){
     if(L.reflita) more += `<div class="lp-q"><span class="ic">🧠</span><p>${mk(L.reflita)}</p></div>`;
     if(L.palavra) more += `<div class="lp-rede"><span class="lp-sec"><b>REDE</b><i>SEMÂNTICA</i></span><p>Lembra da rede semântica? Com base no que vimos até aqui, agora é a sua vez de expressar o que faz sentido para você:</p><div class="kw">${esc(L.palavra)}</div></div>`;
     if(L.mergulhe) more += dark('MERGULHE <span class="pl">+</span> FUNDO', [L.mergulhe.replace(/^Leia, de/,'Leia, de')]);
-    el.innerHTML = `<div class="ltxt">${h}${more ? `<div class="lmore">${more}</div><button class="lbtn" id="lmoreB">Continuar lendo ▾</button>` : ''}</div>`;
+    el.innerHTML = `<div class="ltxt">${h}${more ? `<div class="lmore">${more}</div><button class="lbtn" id="lmoreB">Continuar lendo ▾</button>` : ''}</div>
+      <p class="hlhint">🖍️ Selecione um trecho para destacar. Toque num destaque para tirar.</p>
+      <div class="notes"><label for="myNote">📝 Minhas anotações <small>só você vê</small></label><textarea id="myNote" maxlength="5000" placeholder="O que Deus falou com você na lição de hoje?"></textarea><span class="nst" id="nst"></span></div>`;
+    loadNotes();
     const b = $('#lmoreB'); if(b) b.onclick = ()=>{ SFX.click(); const o = el.querySelector('.ltxt').classList.toggle('open'); b.textContent = o ? 'Mostrar menos ▴' : 'Continuar lendo ▾'; if(!o) el.scrollIntoView({behavior:'smooth', block:'start'}); };
   }catch(e){ el.innerHTML = ''; }
 }
+/* ===== DESTAQUES E ANOTAÇÕES DA LIÇÃO (de cada um, só ele vê) ===== */
+let HL = [], HLDEL = null, NT = null;
+const offIn = (p, node, off) => { const r = document.createRange(); r.setStart(p, 0); r.setEnd(node, off); return r.toString().length; };
+function wrapRange(p, a, b){
+  const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n, t = 0; const segs = [];
+  while(n = w.nextNode()){ const s0 = t, e = t + n.length; if(e > a && s0 < b) segs.push([n, Math.max(a,s0)-s0, Math.min(b,e)-s0]); t = e; }
+  segs.reverse().forEach(([node,x,y])=>{ if(y<=x) return; const r = document.createRange(); r.setStart(node,x); r.setEnd(node,y); const m = document.createElement('mark'); m.className = 'me'; try{ r.surroundContents(m); }catch(e){} });
+}
+function hlApply(){
+  const root = $('#ltext'); if(!root) return;
+  root.querySelectorAll('mark.me').forEach(m=>{ const par = m.parentNode; while(m.firstChild) par.insertBefore(m.firstChild, m); par.removeChild(m); par.normalize(); });
+  const by = {}; HL.forEach(([pi,a,b])=>{ (by[pi] = by[pi] || []).push([a,b]); });
+  Object.entries(by).forEach(([pi,rs])=>{ const p = root.querySelector(`p[data-pi="${pi}"]`); if(!p) return;
+    rs.sort((x,y)=>x[0]-y[0]); const mg = []; rs.forEach(r=>{ const l = mg[mg.length-1]; if(l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else mg.push([...r]); });
+    mg.reverse().forEach(([a,b])=>wrapRange(p, a, b)); });
+}
+const saveHL = ()=> rpc('save_notes', {p_day:DAY.day, p_highlights:HL}).catch(e=>toast('Não consegui salvar o destaque.'));
+async function loadNotes(){
+  const ta = $('#myNote'); if(!ta) return;
+  try{ const n = await rpc('get_notes', {p_day:DAY.day}); HL = n.highlights || []; ta.value = n.note || ''; hlApply(); }catch(e){}
+  ta.oninput = ()=>{ $('#nst').textContent = 'Salvando…'; clearTimeout(NT); NT = setTimeout(async ()=>{ try{ await rpc('save_notes', {p_day:DAY.day, p_note:ta.value}); $('#nst').textContent = 'Salvo ✓'; }catch(e){ $('#nst').textContent = 'Não salvou. Tente de novo.'; } }, 900); };
+  $('#ltext').addEventListener('click', e=>{ const m = e.target.closest('mark.me'); if(!m) return; const p = m.closest('p[data-pi]'); if(!p) return;
+    const a = offIn(p, m, 0), b = a + m.textContent.length; HLDEL = [+p.dataset.pi, a, b]; showHlBar('del'); });
+}
+function showHlBar(mode){ const bar = $('#hlBar'); bar.dataset.mode = mode || ''; bar.textContent = mode==='del' ? '✖ Tirar destaque' : '🖍️ Destacar'; bar.classList.toggle('on', !!mode); }
+document.body.insertAdjacentHTML('beforeend', '<button id="hlBar" type="button"></button>');
+document.addEventListener('selectionchange', ()=>{ const sl = getSelection(), root = $('#ltext');
+  let ok = false; if(sl && !sl.isCollapsed && sl.rangeCount && root){ const r = sl.getRangeAt(0); ok = root.contains(r.commonAncestorContainer) && r.toString().trim().length > 1; }
+  if(ok) showHlBar('add'); else if($('#hlBar').dataset.mode === 'add') showHlBar(''); });
+$('#hlBar').addEventListener('pointerdown', e=>e.preventDefault());
+$('#hlBar').addEventListener('click', ()=>{ const bar = $('#hlBar'), root = $('#ltext');
+  if(bar.dataset.mode === 'del' && HLDEL){ const [pi,a,b] = HLDEL; const out = [];
+    HL.forEach(([q,x,y])=>{ if(q!==pi || y<=a || x>=b) out.push([q,x,y]); else { if(x<a) out.push([q,x,a]); if(y>b) out.push([q,b,y]); } });
+    HL = out; HLDEL = null; hlApply(); saveHL(); showHlBar(''); SFX.click(); toast('Destaque removido.'); return; }
+  const sl = getSelection(); if(!sl || !sl.rangeCount || !root) return; const r = sl.getRangeAt(0);
+  root.querySelectorAll('p[data-pi]').forEach(p=>{ if(!r.intersectsNode(p)) return;
+    const a = p.contains(r.startContainer) ? offIn(p, r.startContainer, r.startOffset) : 0;
+    const b = p.contains(r.endContainer) ? offIn(p, r.endContainer, r.endOffset) : p.textContent.length;
+    if(b > a) HL.push([+p.dataset.pi, a, b]); });
+  sl.removeAllRanges(); hlApply(); saveHL(); showHlBar(''); SFX.right(); buzz(10);
+});
+document.addEventListener('click', e=>{ if($('#hlBar').dataset.mode === 'del' && !e.target.closest('mark.me,#hlBar')) showHlBar(''); });
 async function loadStrip(){
   const box = $('#tiraIm'); if(!box) return;
   try{
