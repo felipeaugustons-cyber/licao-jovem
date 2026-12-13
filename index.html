@@ -338,6 +338,14 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+.ltxt{margin:6px 0 14px;font-size:16px;line-height:1.6;color:var(--ink)}
+.ltxt h3{font:400 24px/1 'Bebas Neue',sans-serif;letter-spacing:.02em;margin:8px 0 8px;color:var(--c1)}
+.ltxt p{margin:0 0 12px}.ltxt p.li{padding-left:14px;border-left:3px solid color-mix(in srgb,var(--c1) 35%,transparent)}
+.ltxt .lmore{display:none}.ltxt.open .lmore{display:block;animation:fadeUp .35s}
+.lbox{background:color-mix(in srgb,var(--c1) 8%,#fff);border-radius:14px;padding:12px 14px;margin:6px 0 12px}
+.lbox b{display:block;margin-bottom:6px;color:var(--c1)}.lbox p{margin:0 0 6px}
+.lbtn{display:block;width:100%;background:none;border:0;color:var(--c1);font:700 15px Inter,sans-serif;padding:6px 0 2px;cursor:pointer}
+@media (min-width:768px){.ltxt{font-size:18px}.ltxt h3{font-size:30px}}
 /* ===== v3: tirinha, pódio com prêmios, outros prêmios ===== */
 .tira{padding:12px}.tira .im{position:relative;border-radius:12px;overflow:hidden;margin-top:10px;background:#e8f2fb;min-height:80px;display:grid;place-items:center}
 .tira img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
@@ -779,12 +787,35 @@ function challengeSplash(ch){
 let DAY = null, qi = 0;
 function fmtDate(iso){ const d=new Date(iso+'T12:00:00'); return `${WEEKDAYS[d.getDay()]}, ${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`; }
 let STRIP = {};
+/* lição do dia: texto do PDF, guardado criptografado e liberado só para quem entrou */
+async function loadLesson(k64){
+  const el = $('#ltext'); if(!el || !DAY) return;
+  try{
+    const buf = new Uint8Array(await (await fetch(`licao/${DAY.day}.bin`, {cache:'no-cache'})).arrayBuffer());
+    const key = await crypto.subtle.importKey('raw', Uint8Array.from(atob(k64), c=>c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
+    const L = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0,12)}, key, buf.slice(12))));
+    const P = t => /^(•|\d\. )/.test(t) ? `<p class="li">${esc(t.replace(/^•\s*/,''))}</p>` : `<p>${esc(t)}</p>`;
+    const show = L.kind==='sabado' ? L.paras.length : 2;
+    let h = L.heading ? `<h3>${esc(L.heading)}</h3>` : '';
+    h += L.paras.slice(0,show).map(P).join('');
+    let more = L.paras.slice(show).map(P).join('');
+    const box = (ic, t, items) => `<div class="lbox"><b>${ic} ${t}</b>${items.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`;
+    if(L.palavra) more += box('🧠','Rede semântica',[`Palavra-chave: ${L.palavra}. Escreva no seu caderno o que ela significa para você depois de hoje.`]);
+    if(L.pense) more += box('💭','Pense', L.pense);
+    if(L.reflita) more += box('💭','Comente', [L.reflita]);
+    if(L.discuta) more += box('🗣️','Discuta em classe', L.discuta);
+    if(L.mergulhe) more += box('🔍','Mergulhe fundo', [L.mergulhe]);
+    el.innerHTML = `<div class="ltxt">${h}${more ? `<div class="lmore">${more}</div><button class="lbtn" id="lmoreB">Continuar lendo ▾</button>` : ''}</div>`;
+    const b = $('#lmoreB'); if(b) b.onclick = ()=>{ SFX.click(); const o = el.querySelector('.ltxt').classList.toggle('open'); b.textContent = o ? 'Mostrar menos ▴' : 'Continuar lendo ▾'; if(!o) el.scrollIntoView({behavior:'smooth', block:'start'}); };
+  }catch(e){ el.innerHTML = ''; }
+}
 async function loadStrip(){
   const box = $('#tiraIm'); if(!box) return;
   try{
     const w = await rpc('get_week'); if(!w){ $('#tira').style.display='none'; return; }
     $('#tiraTag').textContent = `Tirinha da semana · Lição ${w.lesson_no}`;
     $('#keyTxt').textContent = w.key_text || '';
+    if(w.strip) loadLesson(w.strip.split('|')[1]);
     if(!w.strip){ box.style.display='none'; return; }
     if(!STRIP[w.week_start]){
       const [path, k64] = w.strip.split('|');
@@ -811,6 +842,7 @@ async function renderHoje(){
       <div class="title display">${esc(DAY.title)}</div>
       <div class="muted">${fmtDate(DAY.day)} · ${esc(DAY.lesson_title)}</div>
       <div class="refs">📖 ${esc(DAY.refs||'')}</div>
+      <div id="ltext"></div>
       <p class="muted" style="margin:0 0 14px">${wd===5 && DAY.bonus ? '⭐ Hoje tem pergunta bônus valendo 10 pontos!' : esc(DAY.hint||'')}</p>
       <button class="btn ${DAY.read?'done':''}" id="bRead">${DAY.read?'<span class="check">✓</span> Leitura concluída':'Concluí a leitura · +10'}</button>
       <a class="btn nolesson" href="https://sabbath-school.adventech.io/pt/2026-04-cq" target="_blank" rel="noopener">Estou sem lição! 🥹<span>Abrir a lição online</span></a>
