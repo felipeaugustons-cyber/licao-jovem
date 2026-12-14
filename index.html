@@ -426,6 +426,28 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 #arForge button{margin-top:16px;min-height:46px;padding:0 26px;border-radius:12px;font-weight:800;background:linear-gradient(180deg,#ffe08a,#e0a12a);color:#2b1d00;opacity:0;animation:arUp .6s 1.4s forwards}
 @keyframes arUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #arSparks{position:fixed;inset:0;pointer-events:none;z-index:61;width:100%;height:100%}
+/* revisão: deslizar entre os dias */
+.dpager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:flex-start;transition:height .25s;margin:0 -16px;overscroll-behavior-x:contain}
+.dpager::-webkit-scrollbar{display:none}
+.dpg{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:0 16px;box-sizing:border-box}
+.dnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:2px}.dnav::-webkit-scrollbar{display:none}
+.dnav button{flex:none;border:0;border-radius:999px;padding:7px 12px;font:700 13px Inter,sans-serif;background:#fff;color:var(--muted);box-shadow:0 1px 4px rgba(0,0,0,.08);cursor:pointer}
+.dnav button.r:before{content:'● ';color:#2f8a5b}.dnav button.m:before{content:'● ';color:#e0a12a}
+.dnav button.on{background:var(--c1);color:#fff}
+.swhint{text-align:center;font-size:12px;color:var(--muted);margin:-4px 0 10px}
+.card.rv{border-top:4px solid #42C7F5}
+.rvbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;font-weight:800;font-size:13px;color:var(--c1);margin-bottom:8px}
+.rvst{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}.rvst.ok{background:#e6f5ec;color:#2f8a5b}.rvst.no{background:#fff3dc;color:#9a6508}
+.rvnote{font-size:12.5px;color:var(--muted);background:#F5F6FA;border-radius:10px;padding:8px 10px;margin:8px 0 0}
+.rvswipe{text-align:center;font-size:12px;color:var(--muted);margin:4px 0 0}
+.card.prep{border:2px solid var(--gold);background:linear-gradient(180deg,#fffaf0,#fff)}
+.pday{border-top:1px solid #EEF0F6;padding:10px 0}.pday b{display:block;font-size:14px;margin-bottom:6px}
+.pday q{display:block;background:#fff6c9;border-left:4px solid #f5b83d;border-radius:6px;padding:6px 10px;margin:0 0 6px;font-size:14px;quotes:'“' '”'}
+.pnote{font-size:14px;margin:4px 0;white-space:pre-wrap}.pday .lbtn{text-align:left;padding:2px 0}
+.risk{color:#d63b2f!important;font-weight:800}
+.rwhy{display:block;font-size:12px;font-weight:600;color:#d63b2f;margin-top:2px}
+.card.apoio{border-left:5px solid #d63b2f}
+.arow{padding:8px 0;border-top:1px solid #EEF0F6}.arow:first-of-type{border-top:0}.arow small{display:block;color:var(--muted);font-size:12.5px}
 /* ===== v3: tirinha, pódio com prêmios, outros prêmios ===== */
 .tira{padding:12px}.tira .im{position:relative;border-radius:12px;overflow:hidden;margin-top:10px;background:#e8f2fb;min-height:80px;display:grid;place-items:center}
 .tira img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
@@ -689,9 +711,11 @@ function go(s){
 /* deslizar para o lado troca de aba */
 (()=>{ let x0=null, y0=0;
   const m = document.querySelector('#app main');
-  m.addEventListener('touchstart', e=>{ if(e.target.closest('input,textarea,select,.seg,.colors')){ x0=null; return; } x0=e.touches[0].clientX; y0=e.touches[0].clientY; }, {passive:true});
+  let inPg = false;
+  m.addEventListener('touchstart', e=>{ if(e.target.closest('input,textarea,select,.seg,.colors,.dnav')){ x0=null; return; }
+    inPg = !!e.target.closest('.dpager'); if(inPg && PGI < PAGES.length-1){ x0=null; return; } x0=e.touches[0].clientX; y0=e.touches[0].clientY; }, {passive:true});
   m.addEventListener('touchend', e=>{ if(x0==null) return; const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
-    if(Math.abs(dx)<70 || Math.abs(dx)<Math.abs(dy)*1.6 || FLOW) return;
+    if(Math.abs(dx)<70 || Math.abs(dx)<Math.abs(dy)*1.6 || FLOW || (inPg && dx>0)) return;
     const tabs = ORDER.filter(k=>k!=='lider' || (ME && ME.is_admin)), i = tabs.indexOf(current), n = i + (dx<0?1:-1);
     if(n>=0 && n<tabs.length){ SFX.click(); buzz(8); go(tabs[n]); } }, {passive:true});
 })();
@@ -879,87 +903,105 @@ function challengeSplash(ch){
 let DAY = null, qi = 0;
 function fmtDate(iso){ const d=new Date(iso+'T12:00:00'); return `${WEEKDAYS[d.getDay()]}, ${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`; }
 let STRIP = {};
-/* lição do dia: texto do PDF, guardado criptografado e liberado só para quem entrou */
-async function loadLesson(k64){
-  const el = $('#ltext'); if(!el || !DAY) return;
-  try{
-    const buf = new Uint8Array(await (await fetch(`licao/${DAY.day}.bin`, {cache:'no-cache'})).arrayBuffer());
-    const key = await crypto.subtle.importKey('raw', Uint8Array.from(atob(k64), c=>c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
-    const L = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0,12)}, key, buf.slice(12))));
-    /* mesmo visual da revista: seção, data, título com faixa, capitular, grifos e quadros */
-    const mk = t => esc(t).replace(/⟦/g,'<mark>').replace(/⟧/g,'</mark>');
-    const P = (t,i) => { if(/^[⟦]?(•|\d\. )/.test(t)) return `<p class="li" data-pi="${i}">${mk(t.replace(/^(⟦?)•\s*/,'$1'))}</p>`;
-      if(i===0 && L.kind!=='sabado'){ const m = t.match(/^(⟦?)(\S)/); if(m) return `<p class="dc" data-pi="${i}"><span class="cap">${esc(m[2])}</span>${mk(m[1] + t.slice(m[0].length))}</p>`; }
-      return `<p data-pi="${i}">${mk(t)}</p>`; };
-    const sec = (L.section||'').replace(/^com\s*/i,''), dt = new Date(DAY.day+'T12:00:00');
-    const date = `${['DOMINGO','SEGUNDA','TERÇA','QUARTA','QUINTA','SEXTA','SÁBADO'][dt.getDay()]}, ${dt.getDate()} DE ${['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'][dt.getMonth()]}`;
-    const top = `<div class="lp-top"><span class="lp-sec">${sec ? `<b>COM</b><i>${esc(sec)}</i>` : `<b>LIÇÃO</b><i>${DAY.lesson_no}</i>`}</span><span class="lp-date"><u></u>${date}</span></div>`;
-    const ttl = `<div class="lp-tt"><span class="hatch"></span><h3>${esc(L.heading || DAY.lesson_title || '')}</h3></div>`;
-    const show = L.kind==='sabado' ? L.paras.length : 2;
-    let h = top + ttl + (L.kind==='sabado' && L.keytext ? `<div class="lp-kt"><span>TEXTO-CHAVE</span><b>${esc(L.keytext)}</b></div>` : '') + L.paras.slice(0,show).map(P).join('');
-    let more = L.paras.slice(show).map((t,i)=>P(t,i+show)).join('');
-    const dark = (t, items, ic='') => `<div class="lp-box"><b>${t}${ic}</b>${items.map(x=>`<p>${mk(x)}</p>`).join('')}</div>`;
-    if(L.pense) more += dark('››› PENSE', L.pense, ' <span class="bulb">💡</span>');
-    if(L.discuta) more += dark('››› DISCUTA EM CLASSE', L.discuta);
-    if(L.reflita) more += `<div class="lp-q"><span class="ic">🧠</span><p>${mk(L.reflita)}</p></div>`;
-    if(L.palavra) more += `<div class="lp-rede"><span class="lp-sec"><b>REDE</b><i>SEMÂNTICA</i></span><p>Lembra da rede semântica? Com base no que vimos até aqui, agora é a sua vez de expressar o que faz sentido para você:</p><div class="kw">${esc(L.palavra)}</div></div>`;
-    if(L.mergulhe) more += dark('MERGULHE <span class="pl">+</span> FUNDO', [L.mergulhe.replace(/^Leia, de/,'Leia, de')]);
-    el.innerHTML = `<div class="ltxt">${h}${more ? `<div class="lmore">${more}</div><button class="lbtn" id="lmoreB">Continuar lendo ▾</button>` : ''}</div>
-      <p class="hlhint">🖍️ Selecione um trecho para destacar. Toque num destaque para tirar.</p>
-      <div class="notes"><label for="myNote">📝 Minhas anotações <small>só você vê</small></label><textarea id="myNote" maxlength="5000" placeholder="O que Deus falou com você na lição de hoje?"></textarea><span class="nst" id="nst"></span></div>`;
-    loadNotes();
-    const b = $('#lmoreB'); if(b) b.onclick = ()=>{ SFX.click(); const o = el.querySelector('.ltxt').classList.toggle('open'); b.textContent = o ? 'Mostrar menos ▴' : 'Continuar lendo ▾'; if(!o) el.scrollIntoView({behavior:'smooth', block:'start'}); };
-  }catch(e){ el.innerHTML = ''; }
+/* ===== LIÇÃO NO VISUAL DA REVISTA (hoje e dias anteriores) ===== */
+let WKEYS = null; const LCACHE = {};
+const addDays = (iso, n) => { const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+async function weekKeys(){ if(!WKEYS){ try{ WKEYS = await rpc('get_week_keys'); }catch(e){ WKEYS = []; } } return WKEYS; }
+async function fetchLesson(day){
+  if(LCACHE[day]) return LCACHE[day];
+  if(window.DEMO && DEMO.lesson) return (LCACHE[day] = DEMO.lesson(day));
+  const w = (await weekKeys()).find(x=>x.week_start === weekKey(day)); if(!w || !w.strip) return null;
+  const k64 = w.strip.split('|')[1];
+  const buf = new Uint8Array(await (await fetch(`licao/${day}.bin`, {cache:'no-cache'})).arrayBuffer());
+  const key = await crypto.subtle.importKey('raw', Uint8Array.from(atob(k64), c=>c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
+  return (LCACHE[day] = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0,12)}, key, buf.slice(12)))));
 }
-/* ===== DESTAQUES E ANOTAÇÕES DA LIÇÃO (de cada um, só ele vê) ===== */
-let HL = [], HLDEL = null, NT = null;
+const MONTHS = ['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+const WDU = ['DOMINGO','SEGUNDA','TERÇA','QUARTA','QUINTA','SEXTA','SÁBADO'];
+const plainPara = t => t.replace(/[⟦⟧]/g,'').replace(/^•\s*/,'');
+function lessonHTML(L, day, lessonNo, lessonTitle, notePh){
+  const mk = t => esc(t).replace(/⟦/g,'<mark>').replace(/⟧/g,'</mark>');
+  const P = (t,i) => { if(/^[⟦]?(•|\d\. )/.test(t)) return `<p class="li" data-pi="${i}">${mk(t.replace(/^(⟦?)•\s*/,'$1'))}</p>`;
+    if(i===0 && L.kind!=='sabado'){ const m = t.match(/^(⟦?)(\S)/); if(m) return `<p class="dc" data-pi="${i}"><span class="cap">${esc(m[2])}</span>${mk(m[1] + t.slice(m[0].length))}</p>`; }
+    return `<p data-pi="${i}">${mk(t)}</p>`; };
+  const sec = (L.section||'').replace(/^com\s*/i,''), dt = new Date(day+'T12:00:00');
+  const top = `<div class="lp-top"><span class="lp-sec">${sec ? `<b>COM</b><i>${esc(sec)}</i>` : `<b>LIÇÃO</b><i>${lessonNo}</i>`}</span><span class="lp-date"><u></u>${WDU[dt.getDay()]}, ${dt.getDate()} DE ${MONTHS[dt.getMonth()]}</span></div>`;
+  const ttl = `<div class="lp-tt"><span class="hatch"></span><h3>${esc(L.heading || lessonTitle || '')}</h3></div>`;
+  const show = L.kind==='sabado' ? L.paras.length : 2;
+  const h = top + ttl + (L.kind==='sabado' && L.keytext ? `<div class="lp-kt"><span>TEXTO-CHAVE</span><b>${esc(L.keytext)}</b></div>` : '') + L.paras.slice(0,show).map(P).join('');
+  let more = L.paras.slice(show).map((t,i)=>P(t,i+show)).join('');
+  const dark = (t, items, ic='') => `<div class="lp-box"><b>${t}${ic}</b>${items.map(x=>`<p>${mk(x)}</p>`).join('')}</div>`;
+  if(L.pense) more += dark('››› PENSE', L.pense, ' <span class="bulb">💡</span>');
+  if(L.discuta) more += dark('››› DISCUTA EM CLASSE', L.discuta);
+  if(L.reflita) more += `<div class="lp-q"><span class="ic">🧠</span><p>${mk(L.reflita)}</p></div>`;
+  if(L.palavra) more += `<div class="lp-rede"><span class="lp-sec"><b>REDE</b><i>SEMÂNTICA</i></span><p>Lembra da rede semântica? Com base no que vimos até aqui, agora é a sua vez de expressar o que faz sentido para você:</p><div class="kw">${esc(L.palavra)}</div></div>`;
+  if(L.mergulhe) more += dark('MERGULHE <span class="pl">+</span> FUNDO', [L.mergulhe]);
+  return `<div class="ltxt">${h}${more ? `<div class="lmore">${more}</div><button class="lbtn">Continuar lendo ▾</button>` : ''}</div>
+    <p class="hlhint">🖍️ Selecione um trecho para destacar. Toque num destaque para tirar.</p>
+    <div class="notes"><label>📝 Minhas anotações <small>só você vê</small></label><textarea maxlength="5000" placeholder="${esc(notePh || 'O que Deus falou com você na lição de hoje?')}"></textarea><span class="nst"></span></div>`;
+}
+/* monta a lição num bloco .lwrap[data-day] */
+async function mountLesson(wrap, day, lessonNo, lessonTitle, notePh){
+  if(!wrap || wrap.dataset.ok) return; wrap.dataset.ok = '1';
+  try{
+    const L = await fetchLesson(day); if(!L){ wrap.innerHTML = ''; return; }
+    wrap.innerHTML = lessonHTML(L, day, lessonNo, lessonTitle, notePh);
+    const b = wrap.querySelector('.lbtn'); if(b) b.onclick = ()=>{ SFX.click(); const o = wrap.querySelector('.ltxt').classList.toggle('open'); b.textContent = o ? 'Mostrar menos ▴' : 'Continuar lendo ▾'; fitPager(); if(!o) wrap.scrollIntoView({behavior:'smooth', block:'start'}); };
+    await loadNotes(wrap, day); fitPager();
+  }catch(e){ wrap.innerHTML = ''; }
+}
+
+/* ===== DESTAQUES E ANOTAÇÕES (de cada um, só ele vê) ===== */
+const NOTES = {}; let HLDEL = null, HLWRAP = null;
 const offIn = (p, node, off) => { const r = document.createRange(); r.setStart(p, 0); r.setEnd(node, off); return r.toString().length; };
 function wrapRange(p, a, b){
   const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n, t = 0; const segs = [];
   while(n = w.nextNode()){ const s0 = t, e = t + n.length; if(e > a && s0 < b) segs.push([n, Math.max(a,s0)-s0, Math.min(b,e)-s0]); t = e; }
   segs.reverse().forEach(([node,x,y])=>{ if(y<=x) return; const r = document.createRange(); r.setStart(node,x); r.setEnd(node,y); const m = document.createElement('mark'); m.className = 'me'; try{ r.surroundContents(m); }catch(e){} });
 }
-function hlApply(){
-  const root = $('#ltext'); if(!root) return;
-  root.querySelectorAll('mark.me').forEach(m=>{ const par = m.parentNode; while(m.firstChild) par.insertBefore(m.firstChild, m); par.removeChild(m); par.normalize(); });
-  const by = {}; HL.forEach(([pi,a,b])=>{ (by[pi] = by[pi] || []).push([a,b]); });
-  Object.entries(by).forEach(([pi,rs])=>{ const p = root.querySelector(`p[data-pi="${pi}"]`); if(!p) return;
-    rs.sort((x,y)=>x[0]-y[0]); const mg = []; rs.forEach(r=>{ const l = mg[mg.length-1]; if(l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else mg.push([...r]); });
-    mg.reverse().forEach(([a,b])=>wrapRange(p, a, b)); });
+const mergeR = rs => { rs = rs.slice().sort((x,y)=>x[0]-y[0]); const mg = []; rs.forEach(r=>{ const l = mg[mg.length-1]; if(l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else mg.push([...r]); }); return mg; };
+function hlApply(wrap){
+  const N = NOTES[wrap.dataset.day]; if(!N) return;
+  wrap.querySelectorAll('mark.me').forEach(m=>{ const par = m.parentNode; while(m.firstChild) par.insertBefore(m.firstChild, m); par.removeChild(m); par.normalize(); });
+  const by = {}; N.hl.forEach(([pi,a,b])=>{ (by[pi] = by[pi] || []).push([a,b]); });
+  Object.entries(by).forEach(([pi,rs])=>{ const p = wrap.querySelector(`p[data-pi="${pi}"]`); if(p) mergeR(rs).reverse().forEach(([a,b])=>wrapRange(p, a, b)); });
 }
-const saveHL = ()=> rpc('save_notes', {p_day:DAY.day, p_highlights:HL}).catch(e=>toast('Não consegui salvar o destaque.'));
-async function loadNotes(){
-  const ta = $('#myNote'); if(!ta) return;
-  try{ const n = await rpc('get_notes', {p_day:DAY.day}); HL = n.highlights || []; ta.value = n.note || ''; hlApply(); }catch(e){}
-  ta.oninput = ()=>{ $('#nst').textContent = 'Salvando…'; clearTimeout(NT); NT = setTimeout(async ()=>{ try{ await rpc('save_notes', {p_day:DAY.day, p_note:ta.value}); $('#nst').textContent = 'Salvo ✓'; }catch(e){ $('#nst').textContent = 'Não salvou. Tente de novo.'; } }, 900); };
-  $('#ltext').addEventListener('click', e=>{ const m = e.target.closest('mark.me'); if(!m) return; const p = m.closest('p[data-pi]'); if(!p) return;
-    const a = offIn(p, m, 0), b = a + m.textContent.length; HLDEL = [+p.dataset.pi, a, b]; showHlBar('del'); });
+const saveHL = day => rpc('save_notes', {p_day:day, p_highlights:NOTES[day].hl}).catch(e=>toast('Não consegui salvar o destaque.'));
+async function loadNotes(wrap, day){
+  const ta = wrap.querySelector('textarea'), st = wrap.querySelector('.nst');
+  if(!NOTES[day]){ try{ const n = await rpc('get_notes', {p_day:day}); NOTES[day] = {hl:n.highlights||[], note:n.note||''}; }catch(e){ NOTES[day] = {hl:[], note:''}; } }
+  ta.value = NOTES[day].note; hlApply(wrap);
+  let t = null;
+  ta.oninput = ()=>{ NOTES[day].note = ta.value; st.textContent = 'Salvando…'; clearTimeout(t); t = setTimeout(async ()=>{ try{ await rpc('save_notes', {p_day:day, p_note:ta.value}); st.textContent = 'Salvo ✓'; }catch(e){ st.textContent = 'Não salvou. Tente de novo.'; } }, 900); };
+  wrap.addEventListener('click', e=>{ const m = e.target.closest('mark.me'); if(!m) return; const p = m.closest('p[data-pi]'); if(!p) return;
+    const a = offIn(p, m, 0); HLDEL = [+p.dataset.pi, a, a + m.textContent.length]; HLWRAP = wrap; showHlBar('del'); });
 }
 function showHlBar(mode){ const bar = $('#hlBar'); bar.dataset.mode = mode || ''; bar.textContent = mode==='del' ? '✖ Tirar destaque' : '🖍️ Destacar'; bar.classList.toggle('on', !!mode); }
 document.body.insertAdjacentHTML('beforeend', '<button id="hlBar" type="button"></button>');
-document.addEventListener('selectionchange', ()=>{ const sl = getSelection(), root = $('#ltext');
-  let ok = false; if(sl && !sl.isCollapsed && sl.rangeCount && root){ const r = sl.getRangeAt(0); ok = root.contains(r.commonAncestorContainer) && r.toString().trim().length > 1; }
-  if(ok) showHlBar('add'); else if($('#hlBar').dataset.mode === 'add') showHlBar(''); });
+const selWrap = () => { const sl = getSelection(); if(!sl || sl.isCollapsed || !sl.rangeCount) return null; const r = sl.getRangeAt(0);
+  const n = r.commonAncestorContainer, el = n.nodeType === 1 ? n : n.parentElement; const w = el && el.closest('.lwrap'); return w && r.toString().trim().length > 1 ? w : null; };
+document.addEventListener('selectionchange', ()=>{ const w = selWrap(); if(w){ HLWRAP = w; showHlBar('add'); } else if($('#hlBar').dataset.mode === 'add') showHlBar(''); });
 $('#hlBar').addEventListener('pointerdown', e=>e.preventDefault());
-$('#hlBar').addEventListener('click', ()=>{ const bar = $('#hlBar'), root = $('#ltext');
+$('#hlBar').addEventListener('click', ()=>{ const bar = $('#hlBar'), wrap = HLWRAP; if(!wrap) return; const day = wrap.dataset.day, N = NOTES[day]; if(!N) return;
   if(bar.dataset.mode === 'del' && HLDEL){ const [pi,a,b] = HLDEL; const out = [];
-    HL.forEach(([q,x,y])=>{ if(q!==pi || y<=a || x>=b) out.push([q,x,y]); else { if(x<a) out.push([q,x,a]); if(y>b) out.push([q,b,y]); } });
-    HL = out; HLDEL = null; hlApply(); saveHL(); showHlBar(''); SFX.click(); toast('Destaque removido.'); return; }
-  const sl = getSelection(); if(!sl || !sl.rangeCount || !root) return; const r = sl.getRangeAt(0);
-  root.querySelectorAll('p[data-pi]').forEach(p=>{ if(!r.intersectsNode(p)) return;
+    N.hl.forEach(([q,x,y])=>{ if(q!==pi || y<=a || x>=b) out.push([q,x,y]); else { if(x<a) out.push([q,x,a]); if(y>b) out.push([q,b,y]); } });
+    N.hl = out; HLDEL = null; hlApply(wrap); saveHL(day); showHlBar(''); SFX.click(); toast('Destaque removido.'); return; }
+  const sl = getSelection(); if(!sl || !sl.rangeCount) return; const r = sl.getRangeAt(0);
+  wrap.querySelectorAll('p[data-pi]').forEach(p=>{ if(!r.intersectsNode(p)) return;
     const a = p.contains(r.startContainer) ? offIn(p, r.startContainer, r.startOffset) : 0;
     const b = p.contains(r.endContainer) ? offIn(p, r.endContainer, r.endOffset) : p.textContent.length;
-    if(b > a) HL.push([+p.dataset.pi, a, b]); });
-  sl.removeAllRanges(); hlApply(); saveHL(); showHlBar(''); SFX.right(); buzz(10);
+    if(b > a) N.hl.push([+p.dataset.pi, a, b]); });
+  sl.removeAllRanges(); hlApply(wrap); saveHL(day); showHlBar(''); SFX.right(); buzz(10);
 });
 document.addEventListener('click', e=>{ if($('#hlBar').dataset.mode === 'del' && !e.target.closest('mark.me,#hlBar')) showHlBar(''); });
+
 async function loadStrip(){
   const box = $('#tiraIm'); if(!box) return;
   try{
     const w = await rpc('get_week'); if(!w){ $('#tira').style.display='none'; return; }
     $('#tiraTag').textContent = `Tirinha da semana · Lição ${w.lesson_no}`;
     $('#keyTxt').textContent = w.key_text || '';
-    if(w.strip) loadLesson(w.strip.split('|')[1]);
+    if(window.DEMO && DEMO.strip){ box.innerHTML = DEMO.strip(); return; }
     if(!w.strip){ box.style.display='none'; return; }
     if(!STRIP[w.week_start]){
       const [path, k64] = w.strip.split('|');
@@ -971,6 +1013,27 @@ async function loadStrip(){
     if($('#tiraIm')) $('#tiraIm').innerHTML = `<img src="${STRIP[w.week_start]}" alt="Tirinha da lição da semana" draggable="false">`;
   }catch(e){ if($('#tiraIm')) $('#tiraIm').innerHTML = '<p class="muted small" style="padding:12px">Não consegui carregar a tirinha agora.</p>'; }
 }
+
+/* ===== HOJE: hoje à direita; deslizando para a direita aparecem os dias anteriores ===== */
+let PAGES = [], PGI = 0;
+function fitPager(){ const pg = $('#dpager'); if(!pg) return; const s = pg.children[PGI]; if(s) pg.style.height = s.offsetHeight + 'px'; }
+function setPage(i, smooth=true){ const pg = $('#dpager'); if(!pg) return; i = Math.max(0, Math.min(PAGES.length-1, i));
+  pg.scrollTo({left: pg.children[i].offsetLeft, behavior: smooth ? 'smooth' : 'auto'}); }
+function onPage(i){
+  if(i === PGI && $('#dpager').style.height) return; PGI = i; fitPager();
+  document.querySelectorAll('#dnav button').forEach((b,k)=>b.classList.toggle('on', k===i));
+  const ch = document.querySelector('#dnav button.on'); if(ch) ch.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'});
+  [i-1, i, i+1].forEach(k=>{ const d = PAGES[k]; if(d && d.past) loadPast(d); });
+  const top = $('#dpager').getBoundingClientRect().top; if(top < 0) scrollBy({top: top - 70, behavior:'smooth'});
+}
+async function loadPast(d){
+  const sec = document.querySelector(`.dpg[data-day="${d.day}"]`); if(!sec || sec.dataset.ok) return; sec.dataset.ok = '1';
+  let info = null; try{ info = await rpc('get_day', {p_day:d.day}); }catch(e){}
+  const hd = sec.querySelector('.rvinfo');
+  if(info) hd.innerHTML = `<span class="tag">Lição ${info.lesson_no} · ${esc(info.section)}</span><div class="title display">${esc(info.title)}</div><div class="refs">📖 ${esc(info.refs||'')}</div>`;
+  await mountLesson(sec.querySelector('.lwrap'), d.day, info ? info.lesson_no : '', info ? info.lesson_title : '', 'Suas anotações deste dia, para levar à classe de sábado');
+  fitPager();
+}
 async function renderHoje(){
   const el = $('#s-hoje');
   try{ DAY = await rpc('get_day'); }catch(e){ el.innerHTML=`<div class="card">${e.message}</div>`; return; }
@@ -979,23 +1042,69 @@ async function renderHoje(){
       <div class="keyt"><span>📖 TEXTO-CHAVE</span><p>Leia o texto bíblico desta semana:</p><b id="keyTxt"></b></div></div>`;
   if(!DAY){ el.innerHTML = tira + `<div class="card"><span class="tag">Sem estudo hoje</span><div class="title display">ATÉ AMANHÃ!</div><p class="muted">Ainda não há lição cadastrada para hoje. Fique de olho no ranking.</p></div>`; loadStrip(); return; }
   qi = DAY.questions.findIndex(q=>q.my_choice==null); if(qi<0) qi = DAY.questions.length;
-  const wd = new Date(DAY.day+'T12:00:00').getDay();
-  el.innerHTML = tira + `<div id="chal"></div>
+  const wd = new Date(DAY.day+'T12:00:00').getDay(), sat = wd === 6;
+  /* dias anteriores: a semana da lição atual; no sábado, a semana que terminou (para a classe) */
+  let prog = null; try{ prog = await rpc('my_progress'); }catch(e){}
+  const from = sat ? addDays(DAY.day, -7) : weekKey(DAY.day);
+  const known = new Map((prog ? prog.days : []).map(x=>[x.day, x]));
+  const past = []; for(let d = from; d < DAY.day; d = addDays(d, 1)) if(known.has(d)) past.push(d);
+  PAGES = past.map(d=>({day:d, past:true, info:known.get(d)})).concat([{day:DAY.day, past:false}]);
+  const short = d => { const x = new Date(d+'T12:00:00'); return `${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][x.getDay()]} ${x.getDate()}`; };
+  const stat = x => !x ? '' : x.read ? `<span class="rvst ok">✅ Estudado · ${x.correct} de ${x.total} acertos</span>` : `<span class="rvst no">⚠️ Não estudado neste dia · sem pontos</span>`;
+  const pastHTML = p => `<section class="dpg past" data-day="${p.day}"><div class="card rv">
+      <div class="rvbar"><span>📚 Revisão · ${fmtDate(p.day)}</span>${stat(p.info)}</div>
+      <div class="rvinfo"><div class="title display">…</div></div>
+      <p class="rvnote">Só leitura: o quiz e a leitura valeram até 23:59 deste dia. Destaques e anotações continuam valendo.</p>
+      <div class="lwrap" data-day="${p.day}"><p class="muted small">Carregando a lição…</p></div>
+      <p class="rvswipe">${p === PAGES[PAGES.length-2] ? 'Deslize para a esquerda para voltar a hoje ▸' : '◂ Deslize para a direita: dia anterior · para a esquerda: dia seguinte ▸'}</p></div></section>`;
+  el.innerHTML = (past.length ? `<div class="dnav" id="dnav">${PAGES.map((p,i)=>`<button data-i="${i}" class="${p.past ? (p.info && p.info.read ? 'r' : 'm') : 'hj'}">${p.past ? short(p.day) : 'Hoje'}</button>`).join('')}</div>` : '') +
+    `<div class="dpager" id="dpager">${PAGES.filter(p=>p.past).map(pastHTML).join('')}<section class="dpg today" data-day="${DAY.day}">
+    ${past.length ? `<p class="swhint">◂ Deslize para a direita para reler os dias anteriores</p>` : ''}
+    ${sat && past.length ? '<div class="card prep" id="prep"><span class="tag">⛪ Prepare-se para a classe</span><p class="muted small">Carregando seus destaques da semana…</p></div>' : ''}
+    ${tira}<div id="chal"></div>
     <div class="card">
       <span class="tag">Lição ${DAY.lesson_no} · ${DAY.section}</span>
       <div class="title display">${esc(DAY.title)}</div>
       <div class="muted">${fmtDate(DAY.day)} · ${esc(DAY.lesson_title)}</div>
       <div class="refs">📖 ${esc(DAY.refs||'')}</div>
-      <div id="ltext"></div>
+      <div class="lwrap" id="ltext" data-day="${DAY.day}"></div>
       <p class="muted" style="margin:0 0 14px">${wd===5 && DAY.bonus ? '⭐ Hoje tem pergunta bônus valendo 10 pontos!' : esc(DAY.hint||'')}</p>
       <button class="btn ${DAY.read?'done':''}" id="bRead">${DAY.read?'<span class="check">✓</span> Leitura concluída':'Concluí a leitura · +10'}</button>
       <a class="btn nolesson" href="https://sabbath-school.adventech.io/pt/2026-04-cq" target="_blank" rel="noopener">Estou sem lição! 🥹<span>Abrir a lição online</span></a>
       <p class="muted" style="font-size:12px;text-align:center;margin:10px 0 0">⏰ Vale até 23:59 de hoje</p>
     </div>
-    <div id="quiz"></div><div id="dialog"></div><div id="remind"></div>`;
+    <div id="quiz"></div><div id="dialog"></div><div id="remind"></div></section></div>`;
   $('#bRead').onclick = markRead;
-  loadStrip(); renderQuiz(); renderDialog(); renderRemind(); renderChallenge();
+  const pg = $('#dpager'); PGI = PAGES.length - 1; pg.scrollLeft = pg.scrollWidth;
+  let st = null; pg.addEventListener('scroll', ()=>{ clearTimeout(st); st = setTimeout(()=>onPage(Math.round(pg.scrollLeft / pg.clientWidth)), 90); }, {passive:true});
+  document.querySelectorAll('#dnav button').forEach(b=>b.onclick = ()=>{ SFX.click(); setPage(+b.dataset.i); });
+  if($('#dnav')) requestAnimationFrame(()=>{ const c = $('#dnav'); c.scrollLeft = c.scrollWidth; document.querySelectorAll('#dnav button')[PGI].classList.add('on'); });
+  new ResizeObserver(()=>fitPager()).observe(pg.children[PGI]);
+  pg.querySelectorAll('.dpg').forEach(s=>new ResizeObserver(()=>{ if(pg.children[PGI] === s) fitPager(); }).observe(s));
+  if(PAGES.length > 1) loadPast(PAGES[PAGES.length-2]);
+  mountLesson($('#ltext'), DAY.day, DAY.lesson_no, DAY.lesson_title);
+  loadStrip(); renderQuiz(); renderDialog(); renderRemind(); renderChallenge(); fitPager();
+  if(sat && past.length) buildPrep(past);
 }
+/* sábado: destaques, anotações e perguntas da semana num lugar só */
+async function buildPrep(days){
+  const box = $('#prep'); if(!box) return;
+  let notes = []; try{ notes = await rpc('get_notes_range', {p_from:days[0], p_to:days[days.length-1]}); }catch(e){}
+  notes.forEach(n=>{ NOTES[n.day] = NOTES[n.day] || {hl:n.highlights||[], note:n.note||''}; });
+  const parts = []; let disc = [];
+  for(const d of days){ let L = null; try{ L = await fetchLesson(d); }catch(e){} if(!L) continue;
+    if(L.discuta) disc = L.discuta;
+    const N = NOTES[d] || {hl:[], note:''}; const by = {}; N.hl.forEach(([pi,a,b])=>{ (by[pi] = by[pi] || []).push([a,b]); });
+    const quotes = Object.keys(by).sort((a,b)=>a-b).flatMap(pi=>mergeR(by[pi]).map(([a,b])=>plainPara(L.paras[pi]||'').slice(a,b).trim()).filter(Boolean));
+    if(quotes.length || (N.note||'').trim()) parts.push(`<div class="pday"><b>${fmtDate(d)} · ${esc(L.heading||'')}</b>${quotes.map(q=>`<q>${esc(q)}</q>`).join('')}${(N.note||'').trim() ? `<p class="pnote">📝 ${esc(N.note)}</p>` : ''}<button class="lbtn" data-go="${d}">Abrir este dia ▸</button></div>`);
+  }
+  box.innerHTML = `<span class="tag">⛪ Prepare-se para a classe</span><p class="muted small" style="margin:8px 0 4px">Tudo o que você destacou e anotou na semana, para comentar hoje na classe.</p>
+    ${parts.length ? parts.join('') : '<p class="muted">Você ainda não destacou nem anotou nada nesta semana. Deslize para a direita para reler os dias e marcar o que chamou sua atenção.</p>'}
+    ${disc.length ? `<div class="lp-box"><b>››› PERGUNTAS PARA A CLASSE</b>${disc.map(q=>`<p>${esc(q)}</p>`).join('')}</div>` : ''}`;
+  box.querySelectorAll('[data-go]').forEach(b=>b.onclick = ()=>{ SFX.click(); setPage(PAGES.findIndex(p=>p.day===b.dataset.go)); });
+  fitPager();
+}
+
 async function markRead(){
   if(DAY.read) return; const b=$('#bRead'); b.disabled=true;
   try{ await rpc('mark_read'); DAY.read=true; SFX.read(); buzz(15); floatPts('+10', b);
@@ -1201,11 +1310,17 @@ async function reviewDay(day){
 }
 
 /* ===== LÍDER ===== */
+let RISK = {};
 async function renderLider(){
   await loadPrizes();
   const el = $('#s-lider'); let ms; try{ ms = await rpc('admin_members'); }catch(e){ el.innerHTML=`<div class="card">${e.message}</div>`; return; }
   const readN = ms.filter(m=>m.read_today&&m.active).length, actN = ms.filter(m=>m.active).length;
+  RISK = {}; try{ (await rpc('admin_risk')).forEach(r=>{ if(r.risk) RISK[r.id] = r; }); }catch(e){}
+  const why = r => [r.absent ? `faltou ${r.missed} dos últimos ${r.possible} dias` : '', r.low ? `${r.points} pts, menos da metade da média (${r.avg})` : ''].filter(Boolean).join(' · ');
+  const rk = Object.values(RISK).sort((a,b)=>(b.missed-a.missed)||(a.points-b.points));
   el.innerHTML = `<div class="card"><span class="tag">Hoje</span><p style="margin:10px 0 0"><b>${readN} de ${actN}</b> já fizeram a leitura de hoje.</p></div>
+    <div class="card apoio"><b>⚠️ Precisam de apoio</b><p class="muted" style="margin:4px 0 8px">Quem faltou 3 ou mais dos últimos 7 dias, ou está com menos da metade da pontuação média do grupo. Os nomes ficam em vermelho na aba Líder. Só você vê.</p>
+      ${rk.length ? rk.map(r=>`<div class="arow"><span class="risk">${esc(r.name)}</span><small>${why(r)}</small></div>`).join('') : '<p class="muted">Ninguém em alerta agora. 🙌</p>'}</div>
     <div class="card"><b>Extrato de pontos</b><p class="muted" style="margin:4px 0 10px">De onde vem a pontuação de cada participante. Toque no nome para ver dia a dia.</p>
       <div class="seg" id="xseg"><div class="pill" id="xpill"></div><button data-k="week" class="${xScope==='week'?'on':''}">Semana</button><button data-k="quarter" class="${xScope==='quarter'?'on':''}">Trimestre</button></div>
       <div class="formula">Total = Leitura (10 por dia) + Quiz (10 por acerto) + Pergunta bônus de sexta (10) + Sequência (20 por semana com os 7 dias completos) + Presença (${ATT} por sábado na classe) + Desafio da semana (10, depois que você confirma)</div>
@@ -1215,7 +1330,7 @@ async function renderLider(){
       <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="nAdm" style="width:auto;margin:0"> É líder</label>
       <button class="btn" id="nAdd">Adicionar</button></div>
     <div class="card"><b>Participantes</b><p class="muted" style="margin:4px 0 6px">“Presente” dá +${ATT} pela classe deste sábado.</p>
-      ${ms.map(m=>`<div class="mrow" style="opacity:${m.active?1:.45}"><div class="nm">${esc(m.name)} ${m.is_admin?'<span class="chip">líder</span>':''}</div>
+      ${ms.map(m=>`<div class="mrow" style="opacity:${m.active?1:.45}"><div class="nm ${RISK[m.id]?'risk':''}">${esc(m.name)} ${m.is_admin?'<span class="chip">líder</span>':''}${RISK[m.id]?`<small class="rwhy">⚠️ ${why(RISK[m.id])}</small>`:''}</div>
         <span class="chip ${m.read_today?'ok':''}">${m.read_today?'leu hoje':'pendente'}</span>
         <button class="toggle ${m.present?'on':''}" data-p="${m.id}" data-v="${m.present}">Presente</button>
         <button class="toggle" data-pin="${m.id}" data-n="${esc(m.name)}">PIN</button></div>`).join('')}</div>`;
@@ -1252,7 +1367,7 @@ const total = b => b.leitura + b.quiz + (b.bonus||0) + b.sequencia + b.presenca 
 async function renderExtrato(){
   const box = $('#extrato'); if(!box) return;
   let rows; try{ rows = await rpc('admin_scores',{p_scope:xScope}); }catch(e){ box.innerHTML = e.message; return; }
-  box.innerHTML = `<p class="muted xhint">Toque no nome para ver o detalhe dos pontos.</p>` + rows.map(r=>`<div class="xrow"><button class="xhead"><span class="nm">${esc(r.name)}</span><span class="tot">${total(r.b)}</span><span class="arr">›</span></button>
+  box.innerHTML = `<p class="muted xhint">Toque no nome para ver o detalhe dos pontos.</p>` + rows.map(r=>`<div class="xrow"><button class="xhead"><span class="nm ${RISK[r.id]?'risk':''}">${RISK[r.id]?'⚠️ ':''}${esc(r.name)}</span><span class="tot">${total(r.b)}</span><span class="arr">›</span></button>
     ${partsHtml(r.b)}<div class="xdays">${daysHtml(r.b)}</div></div>`).join('');
   box.querySelectorAll('.xhead').forEach(h=>h.onclick=()=>{ SFX.click(); h.parentElement.classList.toggle('open'); });
 }
