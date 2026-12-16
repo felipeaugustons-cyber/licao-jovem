@@ -532,7 +532,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
   <nav id="nav">
     <button data-s="hoje"><span class="i">📖</span>Hoje</button>
     <button data-s="ranking"><span class="i">🏆</span>Ranking</button>
-    <button data-s="lider" id="navLider" style="display:none"><span class="i">⚙️</span>Líder</button>
+    <button data-s="lider" id="navLider" style="display:none"><span class="i">⚙️</span>Professor</button>
   </nav>
 </div>
 
@@ -641,7 +641,7 @@ $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal' || e.target.
 /* ===== API ===== */
 const ERR = {texto_longo:'Texto muito longo.', sem_dracmas:'Dracmas insuficientes para esta peça.', ja_tem:'Você já tem esta peça.', peca_invalida:'Peça inválida.', login_invalido:'Nome ou PIN incorretos.', sessao_invalida:'Sua sessão expirou. Entre de novo.', fora_do_prazo:'O prazo deste dia acabou (00:00 às 23:59).',
   leia_primeiro:'Marque a leitura antes do quiz.', ja_respondida:'Você já respondeu esta pergunta.', sem_estudo_hoje:'Não há estudo cadastrado para hoje.',
-  pin_invalido:'O PIN precisa ter 4 números.', pin_igual:'O novo PIN precisa ser diferente do provisório.', sem_desafio:'Não há desafio ativo.', desafio_incompleto:'Preencha o título e a descrição.', foto_invalida:'Foto muito grande ou em formato inválido.', resposta_curta:'Escreva um pouco mais.', sem_dialogo_hoje:'Hoje não tem Diálogo Aberto.', ja_respondida_por_alguem:'Alguém já respondeu: não dá para mudar a resposta certa.', pergunta_invalida:'Preencha as 4 opções.', sem_permissao:'Só líderes podem fazer isso.'};
+  pin_invalido:'O PIN precisa ter 4 números.', pin_igual:'O novo PIN precisa ser diferente do provisório.', sem_desafio:'Não há desafio ativo.', desafio_incompleto:'Preencha o título e a descrição.', foto_invalida:'Foto muito grande ou em formato inválido.', resposta_curta:'Escreva um pouco mais.', sem_dialogo_hoje:'Hoje não tem Diálogo Aberto.', ja_respondida_por_alguem:'Alguém já respondeu: não dá para mudar a resposta certa.', pergunta_invalida:'Preencha as 4 opções.', sem_permissao:'Só professores podem fazer isso.'};
 async function rpc(fn, args={}){
   const { data, error } = await sb.rpc(fn, token ? {p_token: token, ...args} : args);
   if(error){ const k = Object.keys(ERR).find(k => (error.message||'').includes(k));
@@ -660,7 +660,7 @@ function setLMode(m, msg){
   $('.pinrow').style.display = m === 'forced' ? 'none' : '';
   $('#lgo').textContent = ch ? 'Salvar novo PIN' : 'Entrar';
   $('#lchg').textContent = ch ? '← Voltar para entrar' : '🔑 Alterar senha';
-  $('#lmsg').textContent = msg || (m === 'change' ? 'Digite seu nome, o PIN atual (ou o provisório que o líder enviou) e crie o novo PIN.' : 'Entre com seu nome e seu PIN de 4 dígitos.');
+  $('#lmsg').textContent = msg || (m === 'change' ? 'Digite seu nome, o PIN atual (ou o provisório que o professor enviou) e crie o novo PIN.' : 'Entre com seu nome e seu PIN de 4 dígitos.');
   $('#np1').value = $('#np2').value = ''; $('#lerr').textContent = '';
 }
 $('#lchg').onclick = ()=>{ SFX.click(); setLMode(LMODE === 'login' ? 'change' : 'login'); if(LMODE === 'login') OLDPIN = ''; };
@@ -695,7 +695,7 @@ $('#snd').onclick = ()=>{ soundOn=!soundOn; store.set('lj_sound',soundOn?'on':'o
 
 /* ===== NAVEGAÇÃO ===== */
 const ORDER = ['hoje','ranking','lider'];
-const TITLES = {hoje:'HOJE',ranking:'RANKING',lider:'LÍDER'};
+const TITLES = {hoje:'HOJE',ranking:'RANKING',lider:'PROFESSOR'};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{ SFX.click(); buzz(8); go(b.dataset.s); });
 function wipeFx(){ parts = []; if(raf){ cancelAnimationFrame(raf); raf = null; } g2.setTransform(1,0,0,1,0,0); g2.clearRect(0,0,fx.width,fx.height); if(window.Journey) Journey.wipe(); }
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && !FLOW) wipeFx(); });
@@ -855,7 +855,7 @@ async function renderChallenge(){
   const el = $('#chal'); if(!el) return;
   try{ CH = await rpc('get_challenge'); }catch(e){ return; }
   if(!CH){ el.innerHTML = ''; return; }
-  const st = CH.status==='confirmado' ? `✅ Confirmado pelo líder: +${CH.points} pontos!` : CH.status==='pendente' ? '⏳ Sua pontuação está em análise.' : CH.status==='recusado' ? '⚠️ O líder não encontrou a menção. Fale com ele.' : '';
+  const st = CH.status==='confirmado' ? `✅ Confirmado pelo professor: +${CH.points} pontos!` : CH.status==='pendente' ? '⏳ Sua pontuação está em análise.' : CH.status==='recusado' ? '⚠️ O professor não encontrou a menção. Fale com ele.' : '';
   el.innerHTML = `<div class="card chal"><span class="tag">⚡ Desafio da semana · +${CH.points} pts</span><h3>${esc(CH.title)}</h3>
     <p class="hl">${esc(CH.headline)}</p><div class="bd">${esc(CH.body)}</div>
     ${CH.status==='confirmado' ? '' : `<button class="btn" id="chBtn">${CH.status?'Atualizar envio':'Cumpri o desafio!'}</button>`}
@@ -868,9 +868,9 @@ function challengeSheet(){
   SFX.click();
   openSheet(`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">⚡ ${esc(CH.title)}</b>
       <button class="iconbtn" data-close style="background:#E6E7F0;color:var(--ink)">✕</button></div>
-    <p class="muted">Escreva seu @ do Instagram. O líder confere a menção no story e libera os pontos.</p>
+    <p class="muted">Escreva seu @ do Instagram. O professor confere a menção no story e libera os pontos.</p>
     <textarea id="chNote" maxlength="500" placeholder="Seu @ do Instagram (ex.: @meuperfil)">${esc(CH.note||'')}</textarea>
-    <button class="btn" id="chSend">Enviar para o líder</button>`);
+    <button class="btn" id="chSend">Enviar para o professor</button>`);
   $('#chSend').onclick = async ()=>{ try{ await rpc('submit_challenge',{p_note:$('#chNote').value});
     $('#modal').classList.remove('show'); SFX.fanfare(); confetti(160); buzz([30,40,30]); toast('Desafio enviado! ⚡ Sua pontuação está em análise.'); renderChallenge();
     if(channel) channel.send({type:'broadcast', event:'update', payload:{}}); }catch(e){ toast(e.message); } };
@@ -1177,7 +1177,7 @@ function renderDialog(){
   const done = !!DAY.my_reflection;
   el.innerHTML = `<div class="card"><span class="tag">💬 Diálogo Aberto</span>
     <p style="font-weight:700;font-size:16px;margin:10px 0">${esc(DAY.dialog_question)}</p>
-    ${DAY.is_today ? `<textarea id="rfTxt" maxlength="1000" placeholder="Escreva sua resposta (o líder pode usar na classe)">${esc(DAY.my_reflection||'')}</textarea>
+    ${DAY.is_today ? `<textarea id="rfTxt" maxlength="1000" placeholder="Escreva sua resposta (o professor pode usar na classe)">${esc(DAY.my_reflection||'')}</textarea>
       <button class="btn ${done?'ghost':''}" id="rfSave">${done?'Atualizar resposta':'Enviar resposta'}</button>`
       : `<p class="muted">${done?esc(DAY.my_reflection):'Sem resposta.'}</p>`}
     <p class="muted small" style="margin:8px 0 0">Vale para a conquista 💬 Voz da comunidade.</p></div>`;
@@ -1230,7 +1230,7 @@ function drawOthers(){
   box.innerHTML = `<span class="tag">🏆 Outros prêmios e bônus</span>` +
     PRIZES.slice(3).map(p=>`<div class="oprz"><span class="e">${esc(p[0])}</span><div><b>${esc(p[1])}</b><div class="muted">${esc(p[2])}</div></div></div>`).join('') +
     `<div class="oprz"><span class="e">⛪</span><div><b>Presença no sábado</b><div class="muted">+${ATT} pontos para quem estiver na classe</div></div></div>
-     <div class="oprz"><span class="e">⚡</span><div><b>Desafio da semana realizado</b><div class="muted">+10 pontos, depois que o líder confirma</div></div></div>`;
+     <div class="oprz"><span class="e">⚡</span><div><b>Desafio da semana realizado</b><div class="muted">+10 pontos, depois que o professor confirma</div></div></div>`;
 }
 /* ===== ARMARIA: dracmas e a Armadura de Deus ===== */
 let ARM = null, ARMFRESH = null;
@@ -1319,7 +1319,7 @@ async function renderLider(){
   const why = r => [r.absent ? `faltou ${r.missed} dos últimos ${r.possible} dias` : '', r.low ? `${r.points} pts, menos da metade da média (${r.avg})` : ''].filter(Boolean).join(' · ');
   const rk = Object.values(RISK).sort((a,b)=>(b.missed-a.missed)||(a.points-b.points));
   el.innerHTML = `<div class="card"><span class="tag">Hoje</span><p style="margin:10px 0 0"><b>${readN} de ${actN}</b> já fizeram a leitura de hoje.</p></div>
-    <div class="card apoio"><b>⚠️ Precisam de apoio</b><p class="muted" style="margin:4px 0 8px">Quem faltou 3 ou mais dos últimos 7 dias, ou está com menos da metade da pontuação média do grupo. Os nomes ficam em vermelho na aba Líder. Só você vê.</p>
+    <div class="card apoio"><b>⚠️ Precisam de apoio</b><p class="muted" style="margin:4px 0 8px">Quem faltou 3 ou mais dos últimos 7 dias, ou está com menos da metade da pontuação média do grupo. Os nomes ficam em vermelho nesta aba. Só você vê.</p>
       ${rk.length ? rk.map(r=>`<div class="arow"><span class="risk">${esc(r.name)}</span><small>${why(r)}</small></div>`).join('') : '<p class="muted">Ninguém em alerta agora. 🙌</p>'}</div>
     <div class="card"><b>Extrato de pontos</b><p class="muted" style="margin:4px 0 10px">De onde vem a pontuação de cada participante. Toque no nome para ver dia a dia.</p>
       <div class="seg" id="xseg"><div class="pill" id="xpill"></div><button data-k="week" class="${xScope==='week'?'on':''}">Semana</button><button data-k="quarter" class="${xScope==='quarter'?'on':''}">Trimestre</button></div>
@@ -1327,10 +1327,11 @@ async function renderLider(){
       <div id="extrato"><p class="muted">Carregando…</p></div></div>
     <div class="card"><b>Adicionar jovem</b><p class="muted" style="margin:4px 0 12px">Passe o nome e o PIN para a pessoa entrar.</p>
       <input id="nName" placeholder="Nome"><input id="nPin" placeholder="PIN provisório (4 números)" inputmode="numeric" maxlength="4"><p class="muted small" style="margin:2px 0 8px">É provisório: no primeiro acesso o jovem cria o PIN definitivo dele.</p>
-      <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="nAdm" style="width:auto;margin:0"> É líder</label>
+      <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="nAdm" style="width:auto;margin:0"> É professor(a)</label>
+      <select id="nTit" style="margin-bottom:12px"><option>Professor</option><option>Professora</option></select>
       <button class="btn" id="nAdd">Adicionar</button></div>
     <div class="card"><b>Participantes</b><p class="muted" style="margin:4px 0 6px">“Presente” dá +${ATT} pela classe deste sábado.</p>
-      ${ms.map(m=>`<div class="mrow" style="opacity:${m.active?1:.45}"><div class="nm ${RISK[m.id]?'risk':''}">${esc(m.name)} ${m.is_admin?'<span class="chip">líder</span>':''}${RISK[m.id]?`<small class="rwhy">⚠️ ${why(RISK[m.id])}</small>`:''}</div>
+      ${ms.map(m=>`<div class="mrow" style="opacity:${m.active?1:.45}"><div class="nm ${RISK[m.id]?'risk':''}">${esc(m.name)} ${m.is_admin?`<span class="chip">${(m.title||'Professor').toLowerCase()}</span>`:''}${RISK[m.id]?`<small class="rwhy">⚠️ ${why(RISK[m.id])}</small>`:''}</div>
         <span class="chip ${m.read_today?'ok':''}">${m.read_today?'leu hoje':'pendente'}</span>
         <button class="toggle ${m.present?'on':''}" data-p="${m.id}" data-v="${m.present}">Presente</button>
         <button class="toggle" data-pin="${m.id}" data-n="${esc(m.name)}">PIN</button></div>`).join('')}</div>`;
@@ -1339,7 +1340,7 @@ async function renderLider(){
     el.querySelectorAll('#xseg button').forEach(x=>x.classList.toggle('on',x===b));
     $('#xpill').style.transform = xScope==='week'?'translateX(0)':'translateX(100%)'; renderExtrato(); });
   renderExtrato();
-  $('#nAdd').onclick = async ()=>{ try{ await rpc('admin_add_member',{p_name:$('#nName').value, p_pin:$('#nPin').value, p_admin:$('#nAdm').checked});
+  $('#nAdd').onclick = async ()=>{ try{ await rpc('admin_add_member',{p_name:$('#nName').value, p_pin:$('#nPin').value, p_admin:$('#nAdm').checked, p_title:$('#nTit').value});
       SFX.right(); toast('Jovem adicionado! Envie o PIN provisório para ele.'); renderLider(); }catch(e){ SFX.wrong(); toast(e.message); } };
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{ try{ await rpc('admin_attendance',{p_member:b.dataset.p, p_present:b.dataset.v!=='true'}); SFX.click(); afterAction(); renderLider(); }catch(e){ toast(e.message); } });
   el.insertAdjacentHTML('beforeend', leaderExtras());
@@ -1435,7 +1436,7 @@ async function bindLeaderExtras(){
   bindReset();
   // desafio
   const MODEL = {headline:'Você tem coragem de mostrar ao mundo que estuda a Palavra?', title:'Lição nos Stories',
-    body:'1. Tire uma foto sua com a lição do dia aberta (revista ou app).\n2. Poste nos stories do Instagram marcando a Sociedade Ebenézer.\n3. Volte aqui, toque em “Cumpri o desafio” e escreva seu @.\n\nO líder confere o story e libera os pontos.', points:10};
+    body:'1. Tire uma foto sua com a lição do dia aberta (revista ou app).\n2. Poste nos stories do Instagram marcando a Sociedade Ebenézer.\n3. Volte aqui, toque em “Cumpri o desafio” e escreva seu @.\n\nO professor confere o story e libera os pontos.', points:10};
   const loadCh = async ()=>{ let c = null; try{ c = await rpc('admin_challenge_get',{p_day:$('#chDay').value}); }catch(e){}
     const v = c || MODEL; $('#chHead').value = v.headline; $('#chTitle').value = v.title; $('#chBody').value = v.body; $('#chPts').value = v.points;
     $('#chInfo').textContent = c ? 'Desafio já salvo para essa data. Edite e salve de novo para alterar.' : 'Nenhum desafio nessa data: o modelo abaixo foi carregado para você editar.'; };
@@ -1520,6 +1521,7 @@ async function boot(){
   paintMe(); $('#meAv').onclick = photoSheet;
   if(!ME.avatar && !store.get('lj_photo_hint')){ store.set('lj_photo_hint','1'); setTimeout(()=>toast('Toque no círculo do topo para colocar sua foto 📸'), 2500); }
   $('#navLider').style.display = ME.is_admin ? '' : 'none';
+  const TT = ME.title || 'Professor'; $('#navLider').innerHTML = `<span class="i">⚙️</span>${TT}`; TITLES.lider = TT.toUpperCase();
   $('#snd').textContent = soundOn ? '🔊' : '🔇';
   subscribe(); initSW(); loadPrizes(); await refreshStats(false); go('hoje');
 }
