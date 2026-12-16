@@ -1331,8 +1331,8 @@ async function renderLider(){
       <select id="nTit" style="margin-bottom:12px"><option>Professor</option><option>Professora</option></select>
       <select id="nGen" style="margin-bottom:12px"><option value="m">Guerreiro (masculino)</option><option value="f">Guerreira (feminino)</option></select>
       <button class="btn" id="nAdd">Adicionar</button></div>
-    <div class="card"><b>Participantes</b><p class="muted" style="margin:4px 0 6px">“Presente” dá +${ATT} pela classe deste sábado.</p>
-      ${ms.map(m=>`<div class="mrow" style="opacity:${m.active?1:.45}"><div class="nm ${RISK[m.id]?'risk':''}">${esc(m.name)} ${m.is_admin?`<span class="chip">${(m.title||'Professor').toLowerCase()}</span>`:''}${RISK[m.id]?`<small class="rwhy">⚠️ ${why(RISK[m.id])}</small>`:''}</div>
+    <div class="card"><b>Participantes</b><p class="muted" style="margin:4px 0 6px">“Presente” dá +${ATT} pela classe deste sábado. 🔔 = notificação ativada (${ms.filter(m=>m.push>0).length} de ${ms.filter(m=>m.active).length}).</p>
+      ${ms.map(m=>`<div class="mrow" style="opacity:${m.active?1:.45}"><div class="nm ${RISK[m.id]?'risk':''}">${esc(m.name)}${m.push>0?' <span title="Notificação ativada">🔔</span>':''} ${m.is_admin?`<span class="chip">${(m.title||'Professor').toLowerCase()}</span>`:''}${RISK[m.id]?`<small class="rwhy">⚠️ ${why(RISK[m.id])}</small>`:''}</div>
         <span class="chip ${m.read_today?'ok':''}">${m.read_today?'leu hoje':'pendente'}</span>
         <button class="toggle ${m.present?'on':''}" data-p="${m.id}" data-v="${m.present}">Presente</button>
         <button class="toggle" data-gen="${m.id}" data-g="${m.gender||'m'}" title="Guerreiro ou guerreira">${m.gender==='f'?'♀':'♂'}</button>
