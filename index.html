@@ -1329,22 +1329,25 @@ async function renderLider(){
       <input id="nName" placeholder="Nome"><input id="nPin" placeholder="PIN provisório (4 números)" inputmode="numeric" maxlength="4"><p class="muted small" style="margin:2px 0 8px">É provisório: no primeiro acesso o jovem cria o PIN definitivo dele.</p>
       <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="nAdm" style="width:auto;margin:0"> É professor(a)</label>
       <select id="nTit" style="margin-bottom:12px"><option>Professor</option><option>Professora</option></select>
+      <select id="nGen" style="margin-bottom:12px"><option value="m">Guerreiro (masculino)</option><option value="f">Guerreira (feminino)</option></select>
       <button class="btn" id="nAdd">Adicionar</button></div>
     <div class="card"><b>Participantes</b><p class="muted" style="margin:4px 0 6px">“Presente” dá +${ATT} pela classe deste sábado.</p>
       ${ms.map(m=>`<div class="mrow" style="opacity:${m.active?1:.45}"><div class="nm ${RISK[m.id]?'risk':''}">${esc(m.name)} ${m.is_admin?`<span class="chip">${(m.title||'Professor').toLowerCase()}</span>`:''}${RISK[m.id]?`<small class="rwhy">⚠️ ${why(RISK[m.id])}</small>`:''}</div>
         <span class="chip ${m.read_today?'ok':''}">${m.read_today?'leu hoje':'pendente'}</span>
         <button class="toggle ${m.present?'on':''}" data-p="${m.id}" data-v="${m.present}">Presente</button>
+        <button class="toggle" data-gen="${m.id}" data-g="${m.gender||'m'}" title="Guerreiro ou guerreira">${m.gender==='f'?'♀':'♂'}</button>
         <button class="toggle" data-pin="${m.id}" data-n="${esc(m.name)}">PIN</button></div>`).join('')}</div>`;
   $('#xpill').style.transform = xScope==='week'?'translateX(0)':'translateX(100%)';
   el.querySelectorAll('#xseg button').forEach(b=>b.onclick=()=>{ SFX.click(); xScope=b.dataset.k;
     el.querySelectorAll('#xseg button').forEach(x=>x.classList.toggle('on',x===b));
     $('#xpill').style.transform = xScope==='week'?'translateX(0)':'translateX(100%)'; renderExtrato(); });
   renderExtrato();
-  $('#nAdd').onclick = async ()=>{ try{ await rpc('admin_add_member',{p_name:$('#nName').value, p_pin:$('#nPin').value, p_admin:$('#nAdm').checked, p_title:$('#nTit').value});
+  $('#nAdd').onclick = async ()=>{ try{ await rpc('admin_add_member',{p_name:$('#nName').value, p_pin:$('#nPin').value, p_admin:$('#nAdm').checked, p_title:$('#nTit').value}); await rpc('admin_set_gender_by_name',{p_name:$('#nName').value, p_gender:$('#nGen').value});
       SFX.right(); toast('Jovem adicionado! Envie o PIN provisório para ele.'); renderLider(); }catch(e){ SFX.wrong(); toast(e.message); } };
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{ try{ await rpc('admin_attendance',{p_member:b.dataset.p, p_present:b.dataset.v!=='true'}); SFX.click(); afterAction(); renderLider(); }catch(e){ toast(e.message); } });
   el.insertAdjacentHTML('beforeend', leaderExtras());
   bindLeaderExtras();
+  el.querySelectorAll('[data-gen]').forEach(b=>b.onclick=async()=>{ const g = b.dataset.g==='f' ? 'm' : 'f'; try{ await rpc('admin_set_gender',{p_member:b.dataset.gen, p_gender:g}); SFX.click(); toast(g==='f' ? 'Agora com a guerreira.' : 'Agora com o guerreiro.'); if(b.dataset.gen===ME.id){ ME.gender = g; Armor.setFem(g==='f'); } renderLider(); }catch(e){ toast(e.message); } });
   el.querySelectorAll('[data-pin]').forEach(b=>b.onclick=async()=>{ const p = prompt(`PIN provisório de 4 números para ${b.dataset.n} (ele cria o definitivo ao entrar):`); if(!p) return;
     try{ await rpc('admin_set_pin',{p_member:b.dataset.pin, p_pin:p}); toast('PIN provisório definido. Envie para o jovem.'); }catch(e){ toast(e.message); } });
 }
@@ -1521,6 +1524,7 @@ async function boot(){
   paintMe(); $('#meAv').onclick = photoSheet;
   if(!ME.avatar && !store.get('lj_photo_hint')){ store.set('lj_photo_hint','1'); setTimeout(()=>toast('Toque no círculo do topo para colocar sua foto 📸'), 2500); }
   $('#navLider').style.display = ME.is_admin ? '' : 'none';
+  if(window.Armor) Armor.setFem(ME.gender === 'f');
   const TT = ME.title || 'Professor'; $('#navLider').innerHTML = `<span class="i">⚙️</span>${TT}`; TITLES.lider = TT.toUpperCase();
   $('#snd').textContent = soundOn ? '🔊' : '🔇';
   subscribe(); initSW(); loadPrizes(); await refreshStats(false); go('hoje');

@@ -53,13 +53,15 @@ const limb = (pts) => { /* membro afinado: lista de [x,y,largura] */
     L.push([p[0]-dy*p[2]/2, p[1]+dx*p[2]/2]); R.push([p[0]+dy*p[2]/2, p[1]-dx*p[2]/2]); });
   const e = pts[pts.length-1], st = pts[0];
   return `M${L.map(p=>p.join(' ')).join(' L')} A${e[2]/2} ${e[2]/2} 0 0 0 ${R[R.length-1].join(' ')} L${R.reverse().map(p=>p.join(' ')).join(' L')} A${st[2]/2} ${st[2]/2} 0 0 0 ${L[0].join(' ')}Z`; };
-const soldier = (own, gold) => {
+const soldier = (own, gold, fem) => {
   const has = k => gold || own.has(k);
   const MET = gold ? 'gGold' : 'gBronze', STL = gold ? 'gGold' : 'gSteel', IRN = gold ? 'gGold' : 'gIron', RV = gold ? 'gRivetG' : 'gRivet';
   const shield = has('escudo'), sword = has('espada');
-  const armR = limb([[82,116,23],[72,170,17],[69,216,12]]);
-  const armL = shield ? limb([[158,116,23],[172,166,17],[164,204,12]]) : limb([[158,116,23],[168,170,17],[171,216,12]]);
-  const legA = (x1,x2,x3) => limb([[x1,204,27],[x2,264,18],[x3,318,12]]);
+  const aw = fem ? [19,14,10] : [23,17,12], lw = fem ? [23,16,11] : [27,18,12];
+  const armR = limb([[fem?84:82,116,aw[0]],[fem?74:72,170,aw[1]],[69,216,aw[2]]]);
+  const armL = shield ? limb([[fem?156:158,116,aw[0]],[172,166,aw[1]],[164,204,aw[2]]]) : limb([[fem?156:158,116,aw[0]],[fem?166:168,170,aw[1]],[171,216,aw[2]]]);
+  const legA = (x1,x2,x3) => limb([[x1,204,lw[0]],[x2,264,lw[1]],[x3,318,lw[2]]]);
+  const HAIR = '#2e1a0e';
   const foot = (x,s) => `<path d="M${x-7} 316c-2 8 ${s<0?-14:2} 14 ${s<0?-22:20} 14h${s<0?28:-6}c2-6 0-12-4-16z" fill="url(#gSkinS)" stroke="#8a5434" stroke-width="1.2"/>`;
   const sandal = (x,s) => `<path d="M${x+(s<0?-26:-8)} 330h${s<0?34:32}l2 4h-${s<0?38:36}z" fill="#3a1f0d"/>` +
     [0,1,2,3,4,5].map(i=>`<path d="M${x-8} ${312-i*9}l16 6M${x+8} ${312-i*9}l-16 6" stroke="url(#gLeather)" stroke-width="2.6" stroke-linecap="round"/>`).join('') +
@@ -74,15 +76,19 @@ const soldier = (own, gold) => {
   ${gold ? `<path d="M80 110c-22 70-26 150-18 214h116c8-64 4-144-18-214z" fill="url(#gRed)"/><path d="M96 130c-8 60-10 120-6 190M144 130c8 60 10 120 6 190M120 124v196" stroke="rgba(0,0,0,.25)" stroke-width="3" fill="none"/>` : ''}
   <g class="lg">${leg('lg1',104,98,96,-1)}${leg('lg2',136,142,144,1)}</g>
   <g class="bd">
+    ${fem ? `<path d="M93 58c-8 34-8 62 0 84c10 6 44 6 54 0c8-22 8-50 0-84c-6-30-48-30-54 0z" fill="${HAIR}"/>${has('capacete') ? `<path d="M142 66c18 8 24 40 14 78" stroke="${HAIR}" stroke-width="12" fill="none" stroke-linecap="round"/>${[0,1,2,3,4].map(i=>`<path d="M${148+i*1.6} ${82+i*12}l8 4" stroke="#5a3a22" stroke-width="2"/>`).join('')}` : ''}` : ''}
     <!-- túnica -->
-    <path d="M84 108c12-8 60-8 72 0l6 30c-4 30-6 52-4 62l6 34c-26 8-66 8-92 0l6-34c2-10 0-32-4-62z" fill="url(#gTunic)" stroke="#4e120c" stroke-width="1.6"/>
-    <path d="M98 206l-4 26M112 208l-1 28M128 208l1 28M142 206l4 26" stroke="rgba(0,0,0,.28)" stroke-width="2" fill="none"/>
+    ${fem ? `<path d="M86 108c12-8 56-8 68 0l6 30c-4 30-8 50-6 62l12 54c-30 9-80 9-110 0l12-54c2-12-2-32-6-62z" fill="url(#gTunic)" stroke="#4e120c" stroke-width="1.6"/>
+      <path d="M100 206l-8 46M113 208l-3 48M127 208l3 48M140 206l8 46" stroke="rgba(0,0,0,.28)" stroke-width="2" fill="none"/>`
+    : `<path d="M84 108c12-8 60-8 72 0l6 30c-4 30-6 52-4 62l6 34c-26 8-66 8-92 0l6-34c2-10 0-32-4-62z" fill="url(#gTunic)" stroke="#4e120c" stroke-width="1.6"/>
+    <path d="M98 206l-4 26M112 208l-1 28M128 208l1 28M142 206l4 26" stroke="rgba(0,0,0,.28)" stroke-width="2" fill="none"/>`}
     <!-- braços -->
     <path d="${armR}" fill="url(#gSkinS)" stroke="#8a5434" stroke-width="1.2"/><path d="M78 124c-4 14-6 26-6 38" stroke="rgba(255,235,210,.4)" stroke-width="4" fill="none" stroke-linecap="round"/>
     <path d="${armL}" fill="url(#gSkinS)" stroke="#8a5434" stroke-width="1.2"/>
     <path d="M70 112c4-6 16-8 22-2l-4 20c-8-2-14-6-18-18zM170 112c-4-6-16-8-22-2l4 20c8-2 14-6 18-18z" fill="url(#gTunic)" stroke="#4e120c" stroke-width="1.2"/>
     ${has('couraca') ? `<g filter="url(#fSh)"><path d="M86 104c14-8 54-8 68 0l4 34c-2 30-8 48-12 60h-52c-4-12-10-30-12-60z" fill="url(#${MET})" stroke="#3a2208" stroke-width="2"/>
-      <path d="M96 130c8 12 20 12 23 2M144 130c-8 12-20 12-23 2M120 136v54M106 158c8 3 20 3 28 0M108 174c7 3 17 3 24 0" stroke="rgba(50,25,5,.55)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      ${fem ? `<path d="M120 112v80M100 170c12 7 28 7 40 0M96 120c8 6 16 8 24 8s16-2 24-8" stroke="rgba(50,25,5,.45)" stroke-width="2" fill="none" stroke-linecap="round"/>${[0,1,2,3,4].map(i=>`<circle cx="${104+i*8}" cy="186" r="1.8" fill="url(#gRivetG)"/>`).join('')}`
+      : `<path d="M96 130c8 12 20 12 23 2M144 130c-8 12-20 12-23 2M120 136v54M106 158c8 3 20 3 28 0M108 174c7 3 17 3 24 0" stroke="rgba(50,25,5,.55)" stroke-width="2.2" fill="none" stroke-linecap="round"/>`}
       <path d="M94 112c6 10 10 30 8 56" stroke="rgba(255,255,255,.45)" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="120" cy="104" rx="14" ry="4" fill="rgba(0,0,0,.45)"/>
       ${[0,1,2].map(i=>`<path d="M${66+i*2} ${108+i*7}c6-12 22-14 28-6l-2 7c-8-4-18-2-26-1z" fill="url(#${MET})" stroke="#3a2208" stroke-width="1.3"/><path d="M${174-i*2} ${108+i*7}c-6-12-22-14-28-6l2 7c8-4 18-2 26-1z" fill="url(#${MET})" stroke="#3a2208" stroke-width="1.3"/>`).join('')}</g>` : ''}
     ${has('cinto') ? `<g filter="url(#fSh)"><path d="M88 192c20 6 44 6 64 0v14c-20 6-44 6-64 0z" fill="url(#gLeather)" stroke="#1f1005" stroke-width="1.5"/>
@@ -93,12 +99,13 @@ const soldier = (own, gold) => {
     <path d="M110 84h20v22c-6 4-14 4-20 0z" fill="url(#gSkinS)" stroke="#8a5434" stroke-width="1.2"/><path d="M110 92c6 4 14 4 20 0" stroke="rgba(90,45,20,.45)" stroke-width="3" fill="none"/>
     <ellipse cx="100" cy="66" rx="4.5" ry="7" fill="#d9a07a" stroke="#8a5434"/><ellipse cx="140" cy="66" rx="4.5" ry="7" fill="#d9a07a" stroke="#8a5434"/>
     <path d="M101 52c0-24 38-24 38 0v18c0 14-9 24-19 25c-10-1-19-11-19-25z" fill="url(#gFace)" stroke="#8a5434" stroke-width="1.3"/>
-    <path d="M103 74c2 12 9 20 17 21c8-1 15-9 17-21c-4 10-10 15-17 15s-13-5-17-15z" fill="rgba(110,60,30,.25)"/>
-    ${has('capacete') ? '' : `<path d="M98 58c-3-30 47-32 44 0c-2-10-8-15-12-16c-2 4-10 5-14 2c-4 4-12 4-14-2c-2 4-4 10-4 16z" fill="#24160c"/><path d="M104 44c4-4 10-6 14-6M122 38c6 0 12 3 15 8" stroke="#3d2716" stroke-width="2" fill="none"/>`}
-    <path d="M106 56c4-3 9-3 12 0M122 56c3-3 8-3 12 0" stroke="#24160c" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${fem ? '' : `<path d="M103 74c2 12 9 20 17 21c8-1 15-9 17-21c-4 10-10 15-17 15s-13-5-17-15z" fill="rgba(110,60,30,.25)"/>`}
+    ${has('capacete') ? '' : fem ? `<path d="M96 64c-5-36 52-40 48 0c-6-16-20-20-32-15c-6 6-12 10-16 15z" fill="${HAIR}"/><path d="M97 60c-3 16-1 30 4 40M143 60c3 16 1 30-4 40" stroke="${HAIR}" stroke-width="7" fill="none" stroke-linecap="round"/>` : `<path d="M98 58c-3-30 47-32 44 0c-2-10-8-15-12-16c-2 4-10 5-14 2c-4 4-12 4-14-2c-2 4-4 10-4 16z" fill="#24160c"/><path d="M104 44c4-4 10-6 14-6M122 38c6 0 12 3 15 8" stroke="#3d2716" stroke-width="2" fill="none"/>`}
+    <path d="M106 56c4-3 9-3 12 0M122 56c3-3 8-3 12 0" stroke="#24160c" stroke-width="${fem?1.8:3}" fill="none" stroke-linecap="round"/>
+    ${fem ? `<path d="M107 61l-2-2M110 60l-1-2.4M116 60l1-2.4M124 60l-1-2.4M130 60l1-2.4M133 61l2-2" stroke="#24160c" stroke-width="1.2" stroke-linecap="round"/><ellipse cx="108" cy="74" rx="4" ry="2.4" fill="rgba(230,120,110,.25)"/><ellipse cx="132" cy="74" rx="4" ry="2.4" fill="rgba(230,120,110,.25)"/>` : ''}
     <ellipse cx="112" cy="63" rx="4.2" ry="2.5" fill="#fff"/><ellipse cx="128" cy="63" rx="4.2" ry="2.5" fill="#fff"/><circle cx="112.5" cy="63" r="1.9" fill="#3b2412"/><circle cx="127.5" cy="63" r="1.9" fill="#3b2412"/>
     <path d="M120 62c0 6-1 10-4 13c2 2 6 2 8 0" stroke="#9a5f3a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <path d="M112 84c5 2 11 2 16 0" stroke="#7a3d26" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    ${fem ? `<path d="M113 83c4-2 10-2 14 0c-3 4-11 4-14 0z" fill="#b5544a" stroke="#8a3a30" stroke-width="1"/>` : `<path d="M112 84c5 2 11 2 16 0" stroke="#7a3d26" stroke-width="2.2" fill="none" stroke-linecap="round"/>`}
     ${has('capacete') ? `<g filter="url(#fSh)">
       <path d="M94 74c-8-16-4-30 2-36" fill="none" stroke="url(#${STL})" stroke-width="7"/><path d="M146 74c8-16 4-30-2-36" fill="none" stroke="url(#${STL})" stroke-width="7"/>
       <path d="M98 56c-2-32 46-34 44 0z" fill="url(#${STL})" stroke="#252a30" stroke-width="2"/><path d="M96 54h48v6h-48z" fill="url(#${MET})" stroke="#3a2208" stroke-width="1.2"/>
@@ -137,11 +144,13 @@ const ANCHOR = {cinto:[120,200], calcado:[120,312], couraca:[120,140], escudo:[1
 const frameSVG = (k, layer) => `<svg class="${layer}${k==='completa'&&layer==='fr'?' glow':''}" viewBox="-16 -26 272 272" aria-hidden="true">${FR[k][layer==='bk'?0:1]}</svg>`;
 const wrap = (avHtml, k, size) => !k || !FR[k] ? avHtml : `<span class="frw" style="--s:${size}px">${frameSVG(k,'bk')}${avHtml}${frameSVG(k,'fr')}</span>`;
 /* guerreiro: em escala própria, com brilho na peça nova */
-const warrior = (own, gold, fresh) => { const set = new Set(own||[]); let s = soldier(set, gold);
+let FEM = false;
+const warrior = (own, gold, fresh, fem) => { const set = new Set(own||[]); let s = soldier(set, gold, fem === undefined ? FEM : fem);
   if(fresh){ const a = ANCHOR[fresh] || ANCHOR.completa;
     s = s.replace('</svg>', `<g class="pcfx" style="transform-origin:${a[0]}px ${a[1]}px"><circle cx="${a[0]}" cy="${a[1]}" r="26" fill="none" stroke="#ffe08a" stroke-width="5"/>${[0,1,2,3,4,5].map(i=>{const t=i/6*Math.PI*2;return `<path d="M${a[0]+34*Math.cos(t)} ${a[1]+34*Math.sin(t)}l4 -10l4 10l10 4l-10 4l-4 10l-4 -10l-10 -4z" fill="#fff6d0"/>`;}).join('')}</g></svg>`).replace('<svg ', '<svg class="morph" '); }
   return s; };
-const title = n => TITLES[Math.max(0,Math.min(6,n))];
+const TITLESF = ['Recruta','Soldada','Soldada','Guerreira','Guerreira','Capitã','Guerreira de Cristo'];
+const title = n => (FEM ? TITLESF : TITLES)[Math.max(0,Math.min(6,n))];
 
 /* forja: tela de revelação da peça */
 document.body.insertAdjacentHTML('beforeend', `<div id="arForge" role="dialog" aria-label="Nova peça da armadura"><div class="box"><div class="duo"><div class="fa" id="arFa"></div><div class="fs" id="arFs"></div></div><div class="k" id="arFk"></div><h2 id="arFh"></h2><p id="arFp"></p><button id="arFok">Continuar</button></div></div><canvas id="arSparks"></canvas>`);
@@ -160,10 +169,10 @@ const forge = (k, own, gold, photoHtml) => new Promise(ok=>{
   document.getElementById('arFs').innerHTML = warrior(own, gold, k);
   document.getElementById('arFk').textContent = full ? 'LENDÁRIA · ARMADURA COMPLETA' : `${RAR[it.r][0].toUpperCase()} · ${it.v}`;
   document.getElementById('arFh').textContent = full ? 'Armadura de Deus' : it.n;
-  document.getElementById('arFp').textContent = full ? 'Você vestiu toda a armadura: agora é um Soldado de Cristo (2 Timóteo 2:3). O troféu fica para sempre no quadro de conquistas.' : `${it.d} Já está na sua foto e no seu guerreiro da jornada.`;
+  document.getElementById('arFp').textContent = full ? (FEM ? 'Você vestiu toda a armadura: agora é uma Guerreira de Cristo (2 Timóteo 2:3).' : 'Você vestiu toda a armadura: agora é um Soldado de Cristo (2 Timóteo 2:3).') + ' O troféu fica para sempre no quadro de conquistas.' : `${it.d} Já está na sua foto e no seu guerreiro da jornada.`;
   const f = document.getElementById('arForge'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); clang(); setTimeout(sparks, 700);
   document.getElementById('arFok').onclick = ()=>{ f.classList.remove('on'); ok(); };
 });
 const tone2 = tone;
-return {PIECES, RAR, title, wrap, warrior, forge, coin, tone:tone2, rivet};
+return {PIECES, RAR, title, wrap, warrior, forge, coin, tone:tone2, rivet, setFem: v => { FEM = !!v; }, get fem(){ return FEM; }};
 })();
