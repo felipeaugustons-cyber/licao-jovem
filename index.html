@@ -437,7 +437,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 .swhint{text-align:center;font-size:12px;color:var(--muted);margin:-4px 0 10px}
 .card.rv{border-top:4px solid #42C7F5}
 .rvbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;font-weight:800;font-size:13px;color:var(--c1);margin-bottom:8px}
-.rvst{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}.rvst.ok{background:#e6f5ec;color:#2f8a5b}.rvst.no{background:#fff3dc;color:#9a6508}
+.rvst{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#eef0f6;color:var(--muted)}.rvst.ok{background:#e6f5ec;color:#2f8a5b}.rvst.no{background:#fff3dc;color:#9a6508}
 .rvnote{font-size:12.5px;color:var(--muted);background:#F5F6FA;border-radius:10px;padding:8px 10px;margin:8px 0 0}
 .rvswipe{text-align:center;font-size:12px;color:var(--muted);margin:4px 0 0}
 .card.prep{border:2px solid var(--gold);background:linear-gradient(180deg,#fffaf0,#fff)}
@@ -1050,14 +1050,14 @@ async function renderHoje(){
   const past = []; for(let d = from; d < DAY.day; d = addDays(d, 1)) if(known.has(d)) past.push(d);
   PAGES = past.map(d=>({day:d, past:true, info:known.get(d)})).concat([{day:DAY.day, past:false}]);
   const short = d => { const x = new Date(d+'T12:00:00'); return `${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][x.getDay()]} ${x.getDate()}`; };
-  const stat = x => !x ? '' : x.read ? `<span class="rvst ok">✅ Estudado · ${x.correct} de ${x.total} acertos</span>` : `<span class="rvst no">⚠️ Não estudado neste dia · sem pontos</span>`;
+  const stat = x => !x ? '' : (x.pre && !x.read) ? `<span class="rvst">🕊️ Antes do seu início · só leitura</span>` : x.read ? `<span class="rvst ok">✅ Estudado · ${x.correct} de ${x.total} acertos</span>` : `<span class="rvst no">⚠️ Não estudado neste dia · sem pontos</span>`;
   const pastHTML = p => `<section class="dpg past" data-day="${p.day}"><div class="card rv">
       <div class="rvbar"><span>📚 Revisão · ${fmtDate(p.day)}</span>${stat(p.info)}</div>
       <div class="rvinfo"><div class="title display">…</div></div>
       <p class="rvnote">Só leitura: o quiz e a leitura valeram até 23:59 deste dia. Destaques e anotações continuam valendo.</p>
       <div class="lwrap" data-day="${p.day}"><p class="muted small">Carregando a lição…</p></div>
       <p class="rvswipe">${p === PAGES[PAGES.length-2] ? 'Deslize para a esquerda para voltar a hoje ▸' : '◂ Deslize para a direita: dia anterior · para a esquerda: dia seguinte ▸'}</p></div></section>`;
-  el.innerHTML = (past.length ? `<div class="dnav" id="dnav">${PAGES.map((p,i)=>`<button data-i="${i}" class="${p.past ? (p.info && p.info.read ? 'r' : 'm') : 'hj'}">${p.past ? short(p.day) : 'Hoje'}</button>`).join('')}</div>` : '') +
+  el.innerHTML = (past.length ? `<div class="dnav" id="dnav">${PAGES.map((p,i)=>`<button data-i="${i}" class="${p.past ? (p.info && p.info.read ? 'r' : (p.info && p.info.pre ? '' : 'm')) : 'hj'}">${p.past ? short(p.day) : 'Hoje'}</button>`).join('')}</div>` : '') +
     `<div class="dpager" id="dpager">${PAGES.filter(p=>p.past).map(pastHTML).join('')}<section class="dpg today" data-day="${DAY.day}">
     ${past.length ? `<p class="swhint">◂ Deslize para a direita para reler os dias anteriores</p>` : ''}
     ${sat && past.length ? '<div class="card prep" id="prep"><span class="tag">⛪ Prepare-se para a classe</span><p class="muted small">Carregando seus destaques da semana…</p></div>' : ''}

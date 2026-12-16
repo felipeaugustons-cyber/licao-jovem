@@ -110,7 +110,7 @@ function render(){
   svg.querySelectorAll('.trail-new').forEach(p=>p.style.setProperty('--len',p.getTotalLength()));
   svg.querySelectorAll('.node').forEach(n=>n.onclick=()=>{const i=+n.dataset.i;toast(`Lição ${Math.floor(i/7)+1} · ${DAYS[i%7]}: ${i<done?{p:'dia perfeito ★',f:'dia vencido',x:'dia perdido'}[RES[i]]:'dia de hoje'}`)});
   const dist=Object.values(RES).filter(r=>r!=='x').length; document.getElementById('totD').textContent=dist;
-  const ws = keepFog>0 ? done-7 : Math.floor(done/7)*7; let wk=0; for(let i=ws;i<done;i++) if(RES[i]&&RES[i]!=='x') wk++;
+  const ws = keepFog>0 ? done-7 : Math.floor(done/7)*7; let wk=0; for(let i=ws;i<done;i++) if(RES[i]&&RES[i]!=='x'&&RES[i]!=='s') wk++;
   document.getElementById('distN').textContent = wk+'/7'; document.getElementById('wkFill').style.width = (wk/7*100)+'%';
   document.getElementById('distDot').style.left = (wk/7*100)+'%'; document.getElementById('sunI').classList.toggle('full', wk===7);
 }
@@ -265,7 +265,7 @@ function churchScene(n){ return new Promise(async ok=>{
   sv.classList.add('clap'); clapSound(); [523,659,784,1047].forEach((f,i)=>tone(f,.2+i*.12,.8,'triangle',.06));
   const r=sv.getBoundingClientRect(); burst(r.left+r.width*.82, r.top+r.height*.62, 120, ['#F5B83D','#fff','#ff7aa8','#83C4BC']); buzz?.([30,40,30]);
   document.getElementById('chT').textContent='Bem-vindo à nossa classe de jovens! 👏';
-  const wsC=n*7; let full=0; for(let j=wsC;j<wsC+7;j++) if(RES[j]&&RES[j]!=='x') full++;
+  const wsC=n*7; let full=0; for(let j=wsC;j<wsC+7;j++) if(RES[j]&&RES[j]!=='x'&&RES[j]!=='s') full++;
   document.getElementById('chP').textContent= full===7 ? 'Você estudou todos os 7 dias e ganhou um presente! 🎁 Todos comemoram a sua chegada.' : 'Todos comemoram a sua chegada. Mais uma semana com Deus, mais longe da escuridão!';
   if(full===7){ sv.insertAdjacentHTML('beforeend', `<g transform="translate(180,120)"><g style="animation:pop .8s cubic-bezier(.2,1.8,.4,1) .6s both;transform-box:fill-box;transform-origin:center"><text text-anchor="middle" font-size="46">🎁</text></g></g>`); setTimeout(()=>{ const r=sv.getBoundingClientRect(); burst(r.left+r.width/2, r.top+r.height*.35, 120, ['#F5B83D','#fff','#ff7aa8']); [1047,1319,1568,2093].forEach((f,i)=>tone(f,i*.08,.5,'sine',.05)); },900); }
   await wait(1800); btn.classList.add('on');
@@ -344,13 +344,13 @@ function lampRelight(){ if(!LAMPWEAK) return; LAMPWEAK=false; svg.classList.remo
 /* medalhas reais: calculadas pelo progresso */
 let MEDAL_AT={};
 function medalsAt(i){ const out=[]; if(!RES[i]||RES[i]==='x') return out;
-  let st=0; for(let j=i;j>=0&&RES[j]&&RES[j]!=='x';j--) st++;
+  let st=0; for(let j=i;j>=0&&RES[j]&&RES[j]!=='x'&&RES[j]!=='s';j--) st++;
   if(st===3) out.push(['🔥','Em chamas: 3 dias seguidos']);
   if(st===7) out.push(['🗓️','7 dias seguidos']);
   if(st===14) out.push(['💪','14 dias seguidos']);
   const ws=Math.floor(i/7)*7; let pf=0; for(let j=ws;j<=i;j++) if(RES[j]==='p') pf++;
   if(RES[i]==='p' && pf===3) out.push(['🎯','3 dias perfeitos na semana']);
-  if(i%7===6){ let ok=0; for(let j=ws;j<=i;j++) if(RES[j]&&RES[j]!=='x') ok++; if(ok===7) out.push(['🎁','Presente: estudou os 7 dias!']); }
+  if(i%7===6){ let ok=0; for(let j=ws;j<=i;j++) if(RES[j]&&RES[j]!=='x'&&RES[j]!=='s') ok++; if(ok===7) out.push(['🎁','Presente: estudou os 7 dias!']); }
   return out; }
 function recomputeMedals(){ MEDAL_AT={}; for(let i=0;i<done;i++){ const m=medalsAt(i); if(m.length) MEDAL_AT[i]=m; } }
 function medalPop(md){ return new Promise(ok=>{ const d=document.createElement('div');
@@ -393,7 +393,7 @@ async function play(o){
   NW=Math.max(1,LESSONS.length); ND=NW*7; TOT=NW*(H+GAP)+40;
   svg.setAttribute('viewBox',`-6 -30 ${W+12} ${NW*(H+GAP)+30}`); buildSeq();
   for(const k in RES) delete RES[k]; missed=0;
-  o.days.forEach((d,i)=>{ if(i<o.todayIdx){ RES[i]=d.read?(d.total>0&&d.correct>=d.total?'p':'f'):'x'; if(RES[i]==='x') missed++; } });
+  o.days.forEach((d,i)=>{ if(i<o.todayIdx){ RES[i]=d.read?(d.total>0&&d.correct>=d.total?'p':'f'):(d.pre?'s':'x'); if(RES[i]==='x') missed++; } });
   done=Math.min(o.todayIdx,ND-1); HP=null; DIR=1; AIM=null; keepFog=-1; justBuilt=-1; busy=false;
   RETURNING = done>0 && RES[done-1]==='x'; LAMPWEAK=RETURNING; svg.classList.remove('failing'); svg.classList.toggle('weak',LAMPWEAK);
   BONUSQ=o.bonus||null; ANSWER=o.answerBonus||null;
