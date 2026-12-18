@@ -58,6 +58,7 @@ main{padding:18px 16px calc(96px + env(safe-area-inset-bottom));max-width:560px;
 .screen{display:none}
 .screen.active{display:block;animation:slideIn .38s cubic-bezier(.2,.8,.2,1)}
 .screen.back{animation:slideBack .38s cubic-bezier(.2,.8,.2,1)}
+#s-hoje::after,#s-ranking::after,#s-lider::after{content:'Criado por Felipe Siqueira';display:block;text-align:center;font-size:11px;letter-spacing:.04em;opacity:.4;padding:22px 0 6px}
 @keyframes slideIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
 @keyframes slideBack{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 
