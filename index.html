@@ -463,6 +463,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 .podium2:empty,.podz:empty{display:none}
 .podium2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin:6px 0 16px}
 .pd{text-align:center;animation:fadeUp .5s both;min-width:0}
+.pdavs{display:flex;justify-content:center;flex-wrap:wrap;gap:2px}.pd.tie .pdavs .ava{width:40px;height:40px;font-size:16px;border-width:2px;margin:0 auto 4px}.pd.tie .nm{white-space:normal;font-size:12px;line-height:1.25}
 .pd .ava{width:56px;height:56px;margin:0 auto 6px;font-size:22px;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.18)}
 .pd.me .ava{border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,184,61,.5),0 6px 16px rgba(0,0,0,.2)}
 .pd .nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pd .pp{font:400 22px 'Bebas Neue',sans-serif;color:var(--c1)}
@@ -733,7 +734,7 @@ async function refreshStats(celebrate=false){
     const [rk, pr] = await Promise.all([rpc('ranking',{p_scope:'quarter'}), rpc('my_progress')]);
     const i = rk.findIndex(r=>r.is_me), mine = rk[i];
     countUp($('#sWeek'), mine ? mine.points : 0);
-    const pos = i>=0 ? i+1 : null;
+    const pos = i>=0 ? (mine.pos || i+1) : null;
     $('#sPos').textContent = pos ? pos+'º' : '–';
     $('#sStreak').textContent = pr.streak + (pr.streak>=3?'🔥':'');
     // A subida de posição só é anunciada no fim do dia (depois das 3 perguntas e da jornada).
@@ -1313,17 +1314,23 @@ async function drawRanking(){
   const list = $('#rlist'); if(!list) return;
   await ensureAvatars(rk); drawOthers();
   const myI = rk.findIndex(r=>r.is_me), mine = rk[myI];
-  $('#qpill').textContent = `Trimestre: ${mine?mine.points:0} pts · ${myI>=0?myI+1+'º':'–'}`;
-  const show = rk.some(r=>r.points>0), top = show ? rk.slice(0,3) : [], order = [1,0,2];
-  const prize = i => PRIZES[i] ? `<small>🎁 Prêmio</small>${esc(PRIZES[i][2])}` : '';
-  $('#podium').innerHTML = show ? order.map(i=>{ const r = top[i]; if(!r) return '<div></div>';
-    return `<div class="pd p${i+1} ${r.is_me?'me':''}">${r.frame && window.Armor ? Armor.wrap(avatar(r.id, r.name), r.frame, innerWidth>=768?132:104) : avatar(r.id, r.name)}<div class="nm">${esc(r.name)}</div><div class="pp">${r.points} pts</div>
-      <div class="pbar"><div class="md">${['🥇','🥈','🥉'][i]}</div><div class="pl">${i+1}º lugar</div></div></div>`; }).join('') : '';
-  $('#podz').innerHTML = show ? order.map(i=>top[i]&&prize(i)?`<div class="pz">${prize(i)}</div>`:'<div></div>').join('') : '';
-  const rest = show ? rk.slice(3) : rk, off = show ? 3 : 0, third = rk[2] ? rk[2].points : 0;
+  rk.forEach((r,k)=>{ if(!r.pos) r.pos = k+1; });
+  $('#qpill').textContent = `Trimestre: ${mine?mine.points:0} pts · ${myI>=0?mine.pos+'º':'–'}`;
+  // empate total (pontos, dias e acertos) = mesma posição; o pódio pode ter mais de uma pessoa por degrau
+  const show = rk.some(r=>r.points>0), onPod = r => show && r.points > 0 && r.pos <= 3, order = [1,0,2];
+  const grp = [1,2,3].map(p=>rk.filter(r=>onPod(r) && r.pos===p));
+  const prize = i => PRIZES[i] ? `<small>🎁 Prêmio${grp[i].length>1?' (cada)':''}</small>${esc(PRIZES[i][2])}` : '';
+  const big = innerWidth>=768;
+  $('#podium').innerHTML = show ? order.map(i=>{ const g = grp[i]; if(!g.length) return '<div></div>';
+    const one = g.length===1, sz = one ? (big?132:104) : (big?78:56);
+    const avs = g.map(r=>`<div class="pdv ${r.is_me?'me':''}">${r.frame && window.Armor ? Armor.wrap(avatar(r.id, r.name), r.frame, sz) : avatar(r.id, r.name)}</div>`).join('');
+    return `<div class="pd p${i+1} ${g.some(r=>r.is_me)?'me':''} ${one?'':'tie'}"><div class="pdavs">${avs}</div><div class="nm">${g.map(r=>esc(r.name)).join(' · ')}</div><div class="pp">${g[0].points} pts</div>
+      <div class="pbar"><div class="md">${['🥇','🥈','🥉'][i]}</div><div class="pl">${i+1}º lugar${one?'':'<br><small>empate</small>'}</div></div></div>`; }).join('') : '';
+  $('#podz').innerHTML = show ? order.map(i=>grp[i].length&&prize(i)?`<div class="pz">${prize(i)}</div>`:'<div></div>').join('') : '';
+  const podN = rk.filter(onPod), rest = show ? rk.filter(r=>!onPod(r)) : rk, third = podN.length ? podN[podN.length-1].points : 0;
   const before = {}; list.querySelectorAll('li').forEach(li=>before[li.dataset.id]=li.getBoundingClientRect().top);
-  list.innerHTML = rest.map((r,j)=>{ const tag = r.is_me && show && rk.length>3 ? `Faltam ${third-r.points+1} pts para o pódio` : '';
-    return `<li data-id="${r.id}" class="${r.is_me?'me':''}"><div class="pos">${j+off+1}</div>${r.frame && window.Armor ? Armor.wrap(avatar(r.id, r.name), r.frame, 64) : avatar(r.id, r.name)}
+  list.innerHTML = rest.map((r,j)=>{ const tag = r.is_me && show && podN.length && r.points <= third ? `Faltam ${third-r.points+1} pts para o pódio` : '';
+    return `<li data-id="${r.id}" class="${r.is_me?'me':''}"><div class="pos">${r.pos}</div>${r.frame && window.Armor ? Armor.wrap(avatar(r.id, r.name), r.frame, 64) : avatar(r.id, r.name)}
     <div class="nm">${esc(r.name)}${r.is_me?' (você)':''}<span class="bd">${esc(r.badges||'')}</span>${tag?`<span class="tg">${tag}</span>`:`<small>${r.days_done} ${r.days_done===1?'dia completo':'dias completos'}</small>`}</div>
     <div class="pts">${r.points}</div></li>`; }).join('');
   list.querySelectorAll('li').forEach((li,i)=>{ const b = before[li.dataset.id];
