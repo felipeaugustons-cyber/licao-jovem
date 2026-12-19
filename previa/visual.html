@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prévia · visual realista</title><meta name="robots" content="noindex">
+<style>
+:root{--g:#ffd76a}
+*{box-sizing:border-box}body{margin:0;background:#0d0b1f;color:#fff;font:15px/1.45 system-ui,-apple-system,sans-serif}
+h1{font:800 22px system-ui;margin:22px 18px 4px}p.s{margin:0 18px 18px;color:#bcb6e0;font-size:14px}
+h2{font:800 13px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--g);margin:26px 18px 10px}
+.phone{position:relative;margin:0 auto;width:min(92vw,380px);aspect-ratio:9/16;border-radius:28px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);border:3px solid #2b2650}
+.bg{position:absolute;inset:0;background:#111 center/cover no-repeat}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,transparent 35%,rgba(5,4,15,.75) 100%)}
+.top{position:absolute;left:0;right:0;top:0;padding:14px 16px;background:linear-gradient(#0d0b1fdd,transparent)}
+.top b{font:800 12px system-ui;letter-spacing:.12em;color:var(--g)}.top div{font:800 17px system-ui}
+.hero{position:absolute;left:50%;bottom:9%;width:34%;transform:translateX(-50%);aspect-ratio:9/16;background:center/cover no-repeat;
+  -webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 72%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 72%);
+  filter:drop-shadow(0 0 18px rgba(255,200,90,.5))}
+.lamp{position:absolute;left:50%;bottom:6%;width:60%;height:22%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 60%,rgba(255,200,90,.45),transparent 65%);mix-blend-mode:screen;animation:fl 2.4s ease-in-out infinite}
+@keyframes fl{50%{opacity:.7}}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 14px}
+.card{background:#1b1838;border:1px solid #2f2a5c;border-radius:18px;padding:10px;text-align:center}
+.card .lb{font:800 11px system-ui;letter-spacing:.12em;color:#bcb6e0;margin-bottom:6px}
+.card .im{width:100%;aspect-ratio:9/16;border-radius:12px;background:#0e0c24 center/cover no-repeat}
+.card.new{border-color:#c9a23f;box-shadow:0 0 0 1px #c9a23f55}.card.new .lb{color:var(--g)}
+.card svg{width:100%;height:auto}
+.full{margin:0 14px;border-radius:18px;overflow:hidden;border:1px solid #2f2a5c}.full img{display:block;width:100%}
+.note{margin:22px 18px 40px;padding:14px;border-radius:14px;background:#1b1838;color:#d9d4ff;font-size:14px}
+</style></head><body>
+<h1>Prévia · visual realista</h1>
+<p class="s">Teste com imagens geradas por IA. Nada disso está no app ainda.</p>
+
+<h2>1 · Jornada</h2>
+<div class="phone">
+  <div class="bg" style="background-image:url(https://asset.imagine.art/processed/b142fbaf-e2d5-40e9-a120-9a32ac6db144)"></div>
+  <div class="vig"></div><div class="lamp"></div>
+  <div class="hero" style="background-image:url(https://asset.imagine.art/processed/2f875784-d71b-499e-8463-06a129fabcfe)"></div>
+  <div class="top"><b>LIÇÃO 1 · CRISTO</b><div>Sua jornada da semana</div></div>
+</div>
+
+<h2>2 · Guerreiro · antes e depois</h2>
+<div class="cmp">
+  <div class="card"><div class="lb">ATUAL</div><div id="m0"></div></div>
+  <div class="card new"><div class="lb">NOVO</div><div class="im" style="background-image:url(https://asset.imagine.art/processed/5b3e9c84-e9f3-452d-85f2-61bb4e6a49ff)"></div></div>
+</div>
+
+<h2>3 · Guerreira · antes e depois</h2>
+<div class="cmp">
+  <div class="card"><div class="lb">ATUAL</div><div id="f0"></div></div>
+  <div class="card new"><div class="lb">NOVA</div><div class="im" style="background-image:url(https://asset.imagine.art/processed/2f875784-d71b-499e-8463-06a129fabcfe)"></div></div>
+</div>
+
+<h2>Cenário completo</h2>
+<div class="full"><img src="https://asset.imagine.art/processed/b142fbaf-e2d5-40e9-a120-9a32ac6db144" alt="Cenário da jornada"></div>
+
+<div class="note">Esta é só a armadura completa. Se aprovar o estilo, eu gero as outras fases (da recruta até a armadura de Deus) mantendo o mesmo rosto, e encaixo o caminho e os dias da jornada em cima do cenário.</div>
+<script src="../armor.js"></script>
+<script>const A=['cinto','calcado','couraca','escudo','capacete','espada'];
+document.getElementById('m0').innerHTML=Armor.warrior(A,true,null,false);document.getElementById('f0').innerHTML=Armor.warrior(A,true,null,true);</script>
+</body></html>
