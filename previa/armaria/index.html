@@ -31,7 +31,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 </style></head><body><div class="tag">PRÉVIA</div>
 <div class="card">
   <div class="hd"><span class="t">⚔️ ARMARIA</span><span class="b">🪙 <span id="bal">900</span> dracmas</span></div>
-  <div class="stage" id="st"><img id="iA" class="cur" src="m0.jpg" alt=""><img id="iB" class="hide" alt=""><video id="tv" playsinline muted preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .3s"></video><div class="flash"></div><canvas id="cv"></canvas></div>
+  <div class="stage" id="st"><img id="iA" class="cur" src="m0.jpg" alt=""><img id="iB" class="hide" alt=""><video id="tv" playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .3s"></video><div class="flash"></div><canvas id="cv"></canvas></div>
   <div class="ttl"><div class="k" id="k">0 DE 6 PEÇAS</div><div class="h" id="h">RECRUTA</div><p id="p">Forje as peças em ordem para vestir a Armadura de Deus.</p></div>
   <div class="bar6"><i id="bar"></i></div>
   <div class="aps" id="aps"></div>
@@ -56,8 +56,8 @@ function forge(i){ if(busy||i!==n) return; if(TV[i]) return forgeVid(i); busy=tr
   nxt.src=`m${n+1}.jpg`; [196,262,330,392].forEach((f,j)=>tone(f,j*.16,.45,.12)); st.classList.remove('forge'); void st.offsetWidth; st.classList.add('forge'); sparks();
   setTimeout(()=>{ nxt.classList.remove('hide'); cur.classList.add('hide'); cur.classList.remove('cur'); nxt.classList.add('cur'); [523,659,784].forEach((f,j)=>tone(f,j*.1,.8,.14)); },650);
   setTimeout(()=>{ st.classList.remove('forge'); bal-=P[i][2]; n++; busy=false; draw(); if(n===6){ sparks(); [523,659,784,1047].forEach((f,j)=>tone(f,j*.12,1,.16)); } },1500); }
-function forgeVid(i){ busy=true; draw(); const v=$('tv'), st=$('st'); v.src=TV[i]; v.currentTime=0; [196,262,330,392].forEach((f,j)=>tone(f,j*.16,.45,.1));
-  v.play().then(()=>{ if(i===5){ st.classList.remove('forge'); void st.offsetWidth; st.classList.add('forge'); sparks(); setTimeout(()=>st.classList.remove('forge'),1500); } v.style.opacity=1; }).catch(()=>{ busy=false; TV[i]=null; forge(i); });
+function forgeVid(i){ busy=true; draw(); const v=$('tv'), st=$('st'); v.src=TV[i]; v.currentTime=0; v.muted=false; [196,262,330,392].forEach((f,j)=>tone(f,j*.16,.45,.1));
+  v.play().then(()=>{ if(i===5){ st.classList.remove('forge'); void st.offsetWidth; st.classList.add('forge'); sparks(); setTimeout(()=>st.classList.remove('forge'),1500); } v.style.opacity=1; }).catch(()=>{ v.muted=true; v.play().then(()=>{ v.style.opacity=1; }).catch(()=>{ busy=false; TV[i]=null; forge(i); }); });
   v.onended=()=>{ const cur=document.querySelector('.stage img.cur'), nxt=document.querySelector('.stage img:not(.cur)'); nxt.src=`m${n+1}.jpg`;
     nxt.classList.remove('hide'); cur.classList.add('hide'); cur.classList.remove('cur'); nxt.classList.add('cur'); v.style.opacity=0;
     [523,659,784].forEach((f,j)=>tone(f,j*.1,.8,.14)); sparks(); bal-=P[i][2]; n++; busy=false; draw(); }; }

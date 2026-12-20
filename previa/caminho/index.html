@@ -48,7 +48,7 @@
 .fx{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 60%,rgba(255,220,130,.55),transparent 55%);opacity:0;transition:opacity .4s}.fx.on{animation:fxp 1.4s}
 @keyframes fxp{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 </style></head><body>
-<div id="st"><img id="po" alt=""><video id="v" playsinline muted preload="auto"></video><div class="grad"></div><div class="fx" id="fx"></div>
+<div id="st"><img id="po" alt=""><video id="v" playsinline preload="auto"></video><div class="grad"></div><div class="fx" id="fx"></div>
   <div class="top"><div class="pl">LIÇÃO 1 · ESTRADA PARA JERUSALÉM</div><div class="tt" id="tt">Sábado</div><div style="font-size:11px;color:#ddd;margin-top:2px">Toque num dia para ver a cena dele</div><div class="days" id="days"></div></div>
   <button id="go">▶ Caminhar o dia de hoje</button><div id="ld">Carregando a caminhada…</div><div class="wip" id="wip">vídeo próprio deste dia em produção · usando a caminhada padrão</div>
   <img id="pc" alt=""><div id="rw"></div><div id="tz"></div>
@@ -80,8 +80,8 @@ function reward(){ const d=miss?MISS:DAYS[cur], n=miss?null:DAYS[cur+1];
   const pc=$('#pc'); pc.classList.remove('on'); if(d.piece){ pc.src=d.piece; } else pc.removeAttribute('src');
   $('#fx').classList.remove('on'); void $('#fx').offsetWidth; $('#fx').classList.add('on');
   requestAnimationFrame(()=>{ if(d.piece) $('#pc').classList.add('on'); $('#rw').classList.add('on'); $('#tz').classList.add('on'); }); }
-$('#go').onclick=()=>{ $('#go').style.display='none'; $('#ld').style.display='block'; v.currentTime=0;
-  v.play().then(()=>{ $('#ld').style.display='none'; v.classList.add('on'); }).catch(()=>{ $('#ld').textContent='Toque de novo para assistir.'; $('#go').style.display=''; }); };
+$('#go').onclick=()=>{ $('#go').style.display='none'; $('#ld').style.display='block'; v.currentTime=0; v.muted=false;
+  v.play().then(()=>{ $('#ld').style.display='none'; v.classList.add('on'); }).catch(()=>{ v.muted=true; v.play().then(()=>{ $('#ld').style.display='none'; v.classList.add('on'); }).catch(()=>{ $('#ld').textContent='Toque de novo para assistir.'; $('#go').style.display=''; }); }); };
 v.onended=()=>{ won=true; chips(); reward(); };
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('sel',x===b)); g=b.dataset.g; load(); });
 $('#ms').onclick=()=>{ v.pause(); miss=true; load(); };
@@ -91,6 +91,6 @@ if(Q.get('g')){ g=Q.get('g'); document.querySelectorAll('[data-g]').forEach(x=>x
 if(Q.get('d')) cur=+Q.get('d');
 if(Q.get('miss')) miss=true;
 load();
-if(Q.get('auto')){ document.querySelector('.bar').style.display='none'; document.querySelectorAll('.d').forEach(c=>c.style.pointerEvents='none'); const hint=document.querySelector('.tt+div'); if(hint) hint.style.display='none'; const go=$('#go'); go.click();
+if(Q.get('auto')){ document.querySelector('.bar').style.display='none'; document.querySelectorAll('.d').forEach(c=>c.style.pointerEvents='none'); const hint=document.querySelector('.tt+div'); if(hint) hint.style.display='none';
   v.addEventListener('ended',()=>{ setTimeout(()=>{ const b=document.createElement('button'); b.textContent='Continuar ▸'; b.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);border:0;border-radius:14px;padding:13px 26px;font:800 15px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600;z-index:20'; b.onclick=()=>parent.postMessage('caminho-done','*'); document.getElementById('st').appendChild(b); },1800); }); }
 </script></body></html>

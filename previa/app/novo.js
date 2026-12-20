@@ -13,7 +13,7 @@ const css=document.createElement('style'); css.textContent=`
 #nvF button{margin-top:12px;border:0;border-radius:14px;padding:12px 24px;font:800 14px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600}
 #nvJ{position:fixed;inset:0;z-index:8999;border:0;width:100%;height:100%;display:none;background:#000}#nvJ.on{display:block}`;
 document.head.appendChild(css);
-const box=document.createElement('div'); box.id='nvF'; box.innerHTML='<div class="st"><video playsinline muted></video><img alt=""></div><div class="tx"><div class="k"></div><div class="h"></div><button>Continuar</button></div>'; document.body.appendChild(box);
+const box=document.createElement('div'); box.id='nvF'; box.innerHTML='<div class="st"><video playsinline></video><img alt=""></div><div class="tx"><div class="k"></div><div class="h"></div><button>Continuar</button></div>'; document.body.appendChild(box);
 const fr=document.createElement('iframe'); fr.id='nvJ'; fr.allow='autoplay'; document.body.appendChild(fr);
 const origW=A.warrior;
 A.warrior=(own,gold,fresh,fem)=>{ const f = fem===undefined ? A.fem : fem; if(f) return origW(own,gold,fresh,fem);
@@ -26,7 +26,7 @@ A.forge=(k,own,gold,photo)=>{ if(A.fem) return origF(k,own,gold,photo);
     const k2 = n===6?'espada':k; tx.querySelector('.k').textContent = n===6?'LENDÁRIA · ARMADURA DE DEUS':'PEÇA FORJADA · '+n+' DE 6';
     tx.querySelector('.h').textContent = n===6?'SOLDADO DE CRISTO':NM[k2]||'';
     const fin=()=>{ im.classList.add('on'); tx.classList.add('on'); };
-    v.onended=fin; v.play().catch(fin);
+    v.onended=fin; v.muted=false; v.play().catch(()=>{ v.muted=true; v.play().catch(fin); });
     tx.querySelector('button').onclick=()=>{ box.classList.remove('on'); v.pause(); ok(); }; }); };
 /* jornada: cena do dia em vídeo */
 J.play=(o)=>new Promise(res=>{ const d=new Date(((o.days[o.todayIdx]||{}).day||'2027-01-12')+'T12:00:00'); const wd=(d.getDay()+1)%7; /* sáb=0 */
