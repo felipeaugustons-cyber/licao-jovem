@@ -7,49 +7,53 @@
 .card{background:linear-gradient(#1d1940,#15122e);border:1px solid #352f66;border-radius:22px;padding:14px;max-width:480px;margin:0 auto}
 .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .hd .t{font:800 12px system-ui;letter-spacing:.14em;color:#ffd76a}.hd .b{font:800 14px system-ui}
-.stage{position:relative;width:100%;aspect-ratio:9/16;max-height:62vh;margin:0 auto;border-radius:16px;overflow:hidden;background:#0d1530}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.2s ease,filter 1.2s ease}
-#b{opacity:0}.stage.done #b{opacity:1}.stage.done #a{opacity:0}
+.stage{position:relative;width:100%;aspect-ratio:9/16;max-height:58vh;margin:0 auto;border-radius:16px;overflow:hidden;background:#0d1530}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1s ease,filter .7s ease}
+.stage img.hide{opacity:0}
 .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff7d6,#ffd76a 30%,rgba(255,200,90,0) 70%);opacity:0;pointer-events:none}
-.stage.forge .flash{animation:fl 1.6s ease-out}@keyframes fl{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
-.stage.forge #a{filter:brightness(1.8) saturate(1.3)}
+.stage.forge .flash{animation:fl 1.5s ease-out}@keyframes fl{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.stage.forge img.cur{filter:brightness(1.8) saturate(1.3)}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ttl{text-align:center;margin-top:12px}
 .ttl .k{font:800 11px system-ui;letter-spacing:.2em;color:#bcb6e0}
 .ttl .h{font:400 34px/1 'Bebas Neue',sans-serif;letter-spacing:.04em;margin-top:4px}
 .ttl .h.gold{background:linear-gradient(#fff3c4,#ffd76a 50%,#c9871f);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(255,200,90,.5))}
-.ttl p{font-size:13px;color:#cfc9f0;margin-top:6px}
-.bar6{height:8px;border-radius:8px;background:#2a2550;margin:12px 0 4px;overflow:hidden}.bar6 i{display:block;height:100%;width:83%;background:linear-gradient(90deg,#c9871f,#ffd76a);transition:width 1.2s}
-.done-st .bar6 i{width:100%}
-.pc{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border-radius:16px;background:#221d48;border:1px solid #c9a23f}
-.pc img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,200,90,.6))}
-.pc .tx{flex:1}.pc b{display:block;font-size:15px}.pc small{color:#bcb6e0;font-size:12px}
-.rar{display:inline-block;font:800 9px system-ui;letter-spacing:.14em;color:#ffd76a;border:1px solid #ffd76a;border-radius:6px;padding:2px 6px;margin-bottom:4px}
-button.fj{border:0;border-radius:14px;padding:12px 14px;font:800 14px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600;box-shadow:0 6px 18px rgba(255,190,80,.35)}
-button.fj:disabled{opacity:.6}
-.again{display:none;margin:14px auto 0;border:0;background:#2b2656;color:#fff;font:700 13px system-ui;padding:10px 16px;border-radius:12px}
-.done-st .again{display:block}
+.ttl p{font-size:13px;color:#cfc9f0;margin-top:6px;min-height:34px}
+.bar6{height:8px;border-radius:8px;background:#2a2550;margin:12px 0 4px;overflow:hidden}.bar6 i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9871f,#ffd76a);transition:width 1s}
+.aps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.ap{background:#221d48;border:1px solid #352f66;border-radius:14px;padding:8px 6px;text-align:center}
+.ap img{width:100%;height:58px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(255,200,90,.5))}
+.ap b{display:block;font-size:11px;margin:4px 0}
+.ap button{width:100%;border:0;border-radius:10px;padding:8px 4px;font:800 11px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600}
+.ap.own{border-color:#c9a23f}.ap.own button{background:#2f2a5c;color:#ffd76a}
+.ap.lock{opacity:.5}.ap.lock img{filter:grayscale(1) brightness(.6)}.ap.lock button{background:#2b2656;color:#aaa}
+.again{display:block;margin:14px auto 0;border:0;background:#2b2656;color:#fff;font:700 13px system-ui;padding:10px 16px;border-radius:12px}
 </style></head><body><div class="tag">PRÉVIA</div>
-<div class="card" id="card">
-  <div class="hd"><span class="t">⚔️ ARMARIA</span><span class="b">🪙 <span id="bal">230</span> dracmas</span></div>
-  <div class="stage" id="st"><img id="a" src="fase5_m.jpg" alt=""><img id="b" src="https://asset.imagine.art/processed/5b3e9c84-e9f3-452d-85f2-61bb4e6a49ff" alt=""><div class="flash"></div><canvas id="cv"></canvas></div>
-  <div class="ttl"><div class="k" id="k">5 DE 6 PEÇAS</div><div class="h" id="h">CAPITÃO</div><p id="p">Falta só uma peça para a Armadura de Deus.</p></div>
-  <div class="bar6"><i></i></div>
-  <div class="pc" id="pc"><img src="../caminho/media/espada.webp" alt=""><div class="tx"><span class="rar">LENDÁRIA</span><b>Espada do Espírito</b><small>Efésios 6:17 · completa a armadura</small></div><button class="fj" id="fj">🪙 200 · Forjar</button></div>
-  <button class="again" id="ag">↺ Ver de novo</button>
+<div class="card">
+  <div class="hd"><span class="t">⚔️ ARMARIA</span><span class="b">🪙 <span id="bal">900</span> dracmas</span></div>
+  <div class="stage" id="st"><img id="iA" class="cur" src="m0.jpg" alt=""><img id="iB" class="hide" alt=""><div class="flash"></div><canvas id="cv"></canvas></div>
+  <div class="ttl"><div class="k" id="k">0 DE 6 PEÇAS</div><div class="h" id="h">RECRUTA</div><p id="p">Forje as peças em ordem para vestir a Armadura de Deus.</p></div>
+  <div class="bar6"><i id="bar"></i></div>
+  <div class="aps" id="aps"></div>
+  <button class="again" onclick="location.reload()">↺ Recomeçar</button>
 </div>
 <script>
-const st=document.getElementById('st'),cv=document.getElementById('cv'),cx=cv.getContext('2d');let P=[];
-function sparks(){ const r=st.getBoundingClientRect(); cv.width=r.width*devicePixelRatio; cv.height=r.height*devicePixelRatio;
-  for(let i=0;i<140;i++){ const a=Math.random()*Math.PI*2,s=2+Math.random()*7; P.push({x:cv.width/2,y:cv.height*.45,vx:Math.cos(a)*s*devicePixelRatio,vy:Math.sin(a)*s*devicePixelRatio-3,l:60+Math.random()*50,c:Math.random()<.5?'#fff3c4':'#ffc54a'}); }
-  (function loop(){ cx.clearRect(0,0,cv.width,cv.height); P=P.filter(p=>p.l>0); P.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.12*devicePixelRatio; p.l--; cx.globalAlpha=Math.min(1,p.l/40); cx.fillStyle=p.c; cx.beginPath(); cx.arc(p.x,p.y,2.2*devicePixelRatio,0,7); cx.fill(); }); if(P.length) requestAnimationFrame(loop); })(); }
-function tone(f,t,d,v=.18){ try{ const A=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)()); const o=A.createOscillator(),g=A.createGain(); o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(0,A.currentTime+t); g.gain.linearRampToValueAtTime(v,A.currentTime+t+.02); g.gain.exponentialRampToValueAtTime(.001,A.currentTime+t+d); o.connect(g).connect(A.destination); o.start(A.currentTime+t); o.stop(A.currentTime+t+d+.05);}catch(e){} }
-document.getElementById('fj').onclick=e=>{ const b=e.target; b.disabled=true; b.textContent='Forjando…';
-  [196,262,330,392].forEach((f,i)=>tone(f,i*.18,.5,.12)); st.classList.add('forge'); sparks();
-  setTimeout(()=>{ st.classList.add('done'); [523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.9,.16)); },700);
-  setTimeout(()=>{ document.getElementById('card').classList.add('done-st'); document.getElementById('bal').textContent='30';
-    document.getElementById('k').textContent='6 DE 6 PEÇAS · LENDÁRIA'; const h=document.getElementById('h'); h.textContent='SOLDADO DE CRISTO'; h.classList.add('gold');
-    document.getElementById('p').textContent='Você vestiu toda a Armadura de Deus! 🛡️ Ela fica para sempre no quadro de conquistas.';
-    b.textContent='✓ Forjada'; sparks(); },1500); };
-document.getElementById('ag').onclick=()=>location.reload();
+const P=[['cinto','Cinto da Verdade',100],['calcado','Calçado da Paz',120],['couraca','Couraça da Justiça',140],['escudo','Escudo da Fé',160],['capacete','Capacete da Salvação',180],['espada','Espada do Espírito',200]];
+const T=['RECRUTA','SOLDADO','SOLDADO','GUERREIRO','GUERREIRO','CAPITÃO','SOLDADO DE CRISTO'];
+const MSG=['Forje as peças em ordem para vestir a Armadura de Deus.','“Cingidos com a verdade.” · Ef 6:14','“Calçados com a prontidão do evangelho da paz.” · Ef 6:15','“Vestidos da couraça da justiça.” · Ef 6:14','“Tomando o escudo da fé.” · Ef 6:16','“Tomem o capacete da salvação.” · Ef 6:17','Você vestiu toda a Armadura de Deus! 🛡️ Ela fica para sempre no quadro de conquistas.'];
+let n=0,bal=900,busy=false;const $=s=>document.getElementById(s);
+for(let i=0;i<=6;i++){ const im=new Image(); im.src=`m${i}.jpg`; }
+function draw(){ $('aps').innerHTML=P.map(([k,nm,pr],i)=>`<div class="ap ${i<n?'own':i===n?'':'lock'}"><img src="../caminho/media/${k}.webp" alt=""><b>${nm}</b><button data-i="${i}" ${i!==n||busy?'disabled':''}>${i<n?'✓ Forjada':i===n?'🪙 '+pr+' · Forjar':'🔒 '+pr}</button></div>`).join('');
+  document.querySelectorAll('.ap button[data-i]').forEach(b=>b.onclick=()=>forge(+b.dataset.i));
+  $('k').textContent=`${n} DE 6 PEÇAS${n===6?' · LENDÁRIA':''}`; const h=$('h'); h.textContent=T[n]; h.classList.toggle('gold',n===6); $('p').textContent=MSG[n]; $('bar').style.width=(n/6*100)+'%'; $('bal').textContent=bal; }
+const cv=$('cv'),cx=cv.getContext('2d');let S=[];
+function sparks(){ const r=$('st').getBoundingClientRect(),d=devicePixelRatio; cv.width=r.width*d; cv.height=r.height*d;
+  for(let i=0;i<120;i++){ const a=Math.random()*Math.PI*2,s=2+Math.random()*7; S.push({x:cv.width/2,y:cv.height*.45,vx:Math.cos(a)*s*d,vy:Math.sin(a)*s*d-3,l:60+Math.random()*50,c:Math.random()<.5?'#fff3c4':'#ffc54a'}); }
+  (function loop(){ cx.clearRect(0,0,cv.width,cv.height); S=S.filter(p=>p.l>0); S.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.12*d; p.l--; cx.globalAlpha=Math.min(1,p.l/40); cx.fillStyle=p.c; cx.beginPath(); cx.arc(p.x,p.y,2.2*d,0,7); cx.fill(); }); if(S.length) requestAnimationFrame(loop); })(); }
+function tone(f,t,dd,v){ try{ const A=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)()); const o=A.createOscillator(),g=A.createGain(); o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(0,A.currentTime+t); g.gain.linearRampToValueAtTime(v,A.currentTime+t+.02); g.gain.exponentialRampToValueAtTime(.001,A.currentTime+t+dd); o.connect(g).connect(A.destination); o.start(A.currentTime+t); o.stop(A.currentTime+t+dd+.05);}catch(e){} }
+function forge(i){ if(busy||i!==n) return; busy=true; draw(); const st=$('st'), cur=document.querySelector('.stage img.cur'), nxt=document.querySelector('.stage img:not(.cur)');
+  nxt.src=`m${n+1}.jpg`; [196,262,330,392].forEach((f,j)=>tone(f,j*.16,.45,.12)); st.classList.remove('forge'); void st.offsetWidth; st.classList.add('forge'); sparks();
+  setTimeout(()=>{ nxt.classList.remove('hide'); cur.classList.add('hide'); cur.classList.remove('cur'); nxt.classList.add('cur'); [523,659,784].forEach((f,j)=>tone(f,j*.1,.8,.14)); },650);
+  setTimeout(()=>{ st.classList.remove('forge'); bal-=P[i][2]; n++; busy=false; draw(); if(n===6){ sparks(); [523,659,784,1047].forEach((f,j)=>tone(f,j*.12,1,.16)); } },1500); }
+draw();
 </script></body></html>
