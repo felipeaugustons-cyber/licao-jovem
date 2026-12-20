@@ -57,7 +57,7 @@ function forge(i){ if(busy||i!==n) return; if(TV[i]) return forgeVid(i); busy=tr
   setTimeout(()=>{ nxt.classList.remove('hide'); cur.classList.add('hide'); cur.classList.remove('cur'); nxt.classList.add('cur'); [523,659,784].forEach((f,j)=>tone(f,j*.1,.8,.14)); },650);
   setTimeout(()=>{ st.classList.remove('forge'); bal-=P[i][2]; n++; busy=false; draw(); if(n===6){ sparks(); [523,659,784,1047].forEach((f,j)=>tone(f,j*.12,1,.16)); } },1500); }
 function forgeVid(i){ busy=true; draw(); const v=$('tv'), st=$('st'); v.src=TV[i]; v.currentTime=0; v.muted=false; [196,262,330,392].forEach((f,j)=>tone(f,j*.16,.45,.1));
-  v.play().then(()=>{ if(i===5){ st.classList.remove('forge'); void st.offsetWidth; st.classList.add('forge'); sparks(); setTimeout(()=>st.classList.remove('forge'),1500); } v.style.opacity=1; }).catch(()=>{ v.muted=true; v.play().then(()=>{ v.style.opacity=1; }).catch(()=>{ busy=false; TV[i]=null; forge(i); }); });
+  v.play().then(()=>{ v.style.opacity=1; }).catch(()=>{ v.muted=true; v.play().then(()=>{ v.style.opacity=1; }).catch(()=>{ busy=false; TV[i]=null; forge(i); }); });
   v.onended=()=>{ const cur=document.querySelector('.stage img.cur'), nxt=document.querySelector('.stage img:not(.cur)'); nxt.src=`m${n+1}.jpg`;
     nxt.classList.remove('hide'); cur.classList.add('hide'); cur.classList.remove('cur'); nxt.classList.add('cur'); v.style.opacity=0;
     [523,659,784].forEach((f,j)=>tone(f,j*.1,.8,.14)); sparks(); bal-=P[i][2]; n++; busy=false; draw(); }; }
