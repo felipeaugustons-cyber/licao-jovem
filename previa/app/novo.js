@@ -16,16 +16,19 @@ document.head.appendChild(css);
 const box=document.createElement('div'); box.id='nvF'; box.innerHTML='<div class="st"><video playsinline></video><img alt=""></div><div class="tx"><div class="k"></div><div class="h"></div><button>Continuar</button></div>'; document.body.appendChild(box);
 const fr=document.createElement('iframe'); fr.id='nvJ'; fr.allow='autoplay'; document.body.appendChild(fr);
 const origW=A.warrior;
-A.warrior=(own,gold,fresh,fem)=>{ const f = fem===undefined ? A.fem : fem; if(f) return origW(own,gold,fresh,fem);
-  return `<img class="rwimg" src="../armaria/m${nOf(own)}.jpg" alt="">`; };
+A.warrior=(own,gold,fresh,fem)=>{ const f = fem===undefined ? A.fem : fem;
+  return `<img class="rwimg" src="../armaria/${f?'f':'m'}${nOf(own)}.jpg" alt="">`; };
 const NM={cinto:'Cinto da Verdade',calcado:'Calçado da Paz',couraca:'Couraça da Justiça',escudo:'Escudo da Fé',capacete:'Capacete da Salvação',espada:'Espada do Espírito'};
 const origF=A.forge;
-A.forge=(k,own,gold,photo)=>{ if(A.fem) return origF(k,own,gold,photo);
-  return new Promise(ok=>{ const n=nOf(own), v=box.querySelector('video'), im=box.querySelector('img'), tx=box.querySelector('.tx');
-    im.classList.remove('on'); tx.classList.remove('on'); im.src=`../armaria/m${n}.jpg`; v.src=`../armaria/t${n-1}_m.mp4`; box.classList.add('on');
+A.forge=(k,own,gold,photo)=>{
+  return new Promise(ok=>{ const n=nOf(own), F=A.fem, v=box.querySelector('video'), im=box.querySelector('img'), tx=box.querySelector('.tx');
+    im.classList.remove('on'); tx.classList.remove('on'); im.src=`../armaria/${F?'f':'m'}${n}.jpg`; box.classList.add('on');
+    if(F){ v.removeAttribute('src'); v.load(); box.querySelector('.st').style.background='radial-gradient(circle,#fff3c4,#ffd76a 30%,#0b1128 70%)'; setTimeout(()=>{ im.classList.add('on'); tx.classList.add('on'); box.querySelector('.st').style.background='#0b1128'; },900); }
+    else v.src=`../armaria/t${n-1}_m.mp4`;
     const k2 = n===6?'espada':k; tx.querySelector('.k').textContent = n===6?'LENDÁRIA · ARMADURA DE DEUS':'PEÇA FORJADA · '+n+' DE 6';
-    tx.querySelector('.h').textContent = n===6?'SOLDADO DE CRISTO':NM[k2]||'';
+    tx.querySelector('.h').textContent = n===6?(F?'GUERREIRA DE CRISTO':'SOLDADO DE CRISTO'):NM[k2]||'';
     const fin=()=>{ im.classList.add('on'); tx.classList.add('on'); };
+    if(F) { tx.querySelector('button').onclick=()=>{ box.classList.remove('on'); ok(); }; return; }
     v.onended=fin; v.muted=false; v.play().catch(()=>{ v.muted=true; v.play().catch(fin); });
     tx.querySelector('button').onclick=()=>{ box.classList.remove('on'); v.pause(); ok(); }; }); };
 /* jornada: cena do dia em vídeo */
