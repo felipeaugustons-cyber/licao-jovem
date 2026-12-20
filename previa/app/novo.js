@@ -6,8 +6,8 @@ const nOf=own=>{ const s=new Set(own||[]); return ORDER.filter(k=>s.has(k)).leng
 const css=document.createElement('style'); css.textContent=`
 .rwimg{display:block;width:100%;max-width:240px;margin:0 auto;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #nvF{position:fixed;inset:0;z-index:9000;background:#05040e;display:none;flex-direction:column;align-items:center;justify-content:center}
-#nvF.on{display:flex}#nvF .st{position:relative;width:min(92vw,420px);aspect-ratio:9/16;max-height:72vh;border-radius:18px;overflow:hidden}
-#nvF video,#nvF img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#nvF img{opacity:0;transition:opacity .6s}#nvF img.on{opacity:1}
+#nvF.on{display:flex}#nvF .st{position:relative;height:min(70vh,calc(88vw * 16 / 9));aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#0b1128}
+#nvF video,#nvF img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain}#nvF img{opacity:0;transition:opacity .6s}#nvF img.on{opacity:1}
 #nvF .tx{text-align:center;margin-top:14px;color:#fff;opacity:0;transition:.6s}#nvF .tx.on{opacity:1}
 #nvF .k{font:800 11px system-ui;letter-spacing:.2em;color:#ffd76a}#nvF .h{font:400 34px/1 'Bebas Neue',sans-serif;margin-top:4px}
 #nvF button{margin-top:12px;border:0;border-radius:14px;padding:12px 24px;font:800 14px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600}

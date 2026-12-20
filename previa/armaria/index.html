@@ -7,8 +7,8 @@
 .card{background:linear-gradient(#1d1940,#15122e);border:1px solid #352f66;border-radius:22px;padding:14px;max-width:480px;margin:0 auto}
 .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .hd .t{font:800 12px system-ui;letter-spacing:.14em;color:#ffd76a}.hd .b{font:800 14px system-ui}
-.stage{position:relative;width:100%;aspect-ratio:9/16;max-height:58vh;margin:0 auto;border-radius:16px;overflow:hidden;background:#0d1530}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1s ease,filter .7s ease}
+.stage{position:relative;height:min(58vh,calc(86vw * 16 / 9));aspect-ratio:9/16;margin:0 auto;border-radius:16px;overflow:hidden;background:#0d1530}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity 1s ease,filter .7s ease}
 .stage img.hide{opacity:0}
 .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff7d6,#ffd76a 30%,rgba(255,200,90,0) 70%);opacity:0;pointer-events:none}
 .stage.forge .flash{animation:fl 1.5s ease-out}@keyframes fl{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
@@ -31,7 +31,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 </style></head><body><div class="tag">PRÉVIA</div>
 <div class="card">
   <div class="hd"><span class="t">⚔️ ARMARIA</span><span class="b">🪙 <span id="bal">900</span> dracmas</span></div>
-  <div class="stage" id="st"><img id="iA" class="cur" src="m0.jpg" alt=""><img id="iB" class="hide" alt=""><video id="tv" playsinline muted preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s"></video><div class="flash"></div><canvas id="cv"></canvas></div>
+  <div class="stage" id="st"><img id="iA" class="cur" src="m0.jpg" alt=""><img id="iB" class="hide" alt=""><video id="tv" playsinline muted preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .3s"></video><div class="flash"></div><canvas id="cv"></canvas></div>
   <div class="ttl"><div class="k" id="k">0 DE 6 PEÇAS</div><div class="h" id="h">RECRUTA</div><p id="p">Forje as peças em ordem para vestir a Armadura de Deus.</p></div>
   <div class="bar6"><i id="bar"></i></div>
   <div class="aps" id="aps"></div>
