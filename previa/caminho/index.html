@@ -4,7 +4,7 @@
 @font-face{font-family:'Bebas Neue';src:url(../jornada/bebas-neue-latin-400-normal.woff2)}
 *{box-sizing:border-box;margin:0}html,body{height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,sans-serif;overflow:hidden}
 #st{position:fixed;inset:0}
-#st img,#st video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#st #po,#st video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #st video{opacity:0;transition:opacity .5s}#st video.on{opacity:1}
 .grad{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.7),transparent 24%,transparent 62%,rgba(0,0,0,.85))}
 .top{z-index:5;position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 12px) 14px 0}
@@ -20,8 +20,13 @@
 #go{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font:800 16px system-ui;border:0;border-radius:40px;padding:16px 24px;background:rgba(0,0,0,.55);color:#fff;box-shadow:0 0 0 2px rgba(255,215,106,.85);backdrop-filter:blur(4px);white-space:nowrap}
 #ld{position:absolute;left:0;right:0;top:60%;text-align:center;font-size:13px;color:#ddd;display:none}
 /* recompensa */
-#rw{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 118px);text-align:center;opacity:0;transform:translateY(20px) scale(.96);transition:.7s cubic-bezier(.2,1.2,.3,1);pointer-events:none}
+#rw{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 112px);text-align:center;opacity:0;transform:translateY(20px) scale(.96);transition:.7s cubic-bezier(.2,1.2,.3,1);pointer-events:none}
 #rw.on{opacity:1;transform:none}
+#pc{position:absolute;left:50%;top:27%;height:30vh;max-width:70%;object-fit:contain;transform:translate(-50%,40%) scale(.15);opacity:0;filter:drop-shadow(0 0 26px rgba(255,200,90,.6));transition:transform 1.1s cubic-bezier(.2,1.3,.3,1),opacity .5s;pointer-events:none}
+#pc:not([src]){display:none}
+#pc.on{transform:translate(-50%,0) scale(1);opacity:1}
+@keyframes pfl{50%{transform:translateY(-8px)}}
+#rw .coins{font-size:40px;letter-spacing:-6px;filter:drop-shadow(0 0 14px rgba(255,210,100,.9))}
 #rw .em{font-size:54px;filter:drop-shadow(0 0 18px rgba(255,210,100,.9))}
 #rw .k{font:800 11px system-ui;letter-spacing:.22em;color:#ffd76a;margin-top:4px}
 #rw .h{font:400 32px/1 'Bebas Neue',sans-serif;letter-spacing:.03em;margin-top:4px;text-shadow:0 2px 12px #000}
@@ -46,7 +51,7 @@
 <div id="st"><img id="po" alt=""><video id="v" playsinline muted preload="auto"></video><div class="grad"></div><div class="fx" id="fx"></div>
   <div class="top"><div class="pl">LIÇÃO 1 · ESTRADA PARA JERUSALÉM</div><div class="tt" id="tt">Sábado</div><div style="font-size:11px;color:#ddd;margin-top:2px">Toque num dia para ver a cena dele</div><div class="days" id="days"></div></div>
   <button id="go">▶ Caminhar o dia de hoje</button><div id="ld">Carregando a caminhada…</div><div class="wip" id="wip">vídeo próprio deste dia em produção · usando a caminhada padrão</div>
-  <div id="rw"></div><div id="tz"></div>
+  <img id="pc" alt=""><div id="rw"></div><div id="tz"></div>
   <div class="bar"><button data-g="m" class="sel">Guerreiro</button><button data-g="f">Guerreira</button><button id="re">↺ Repetir</button></div>
   <div class="tag">PRÉVIA</div></div>
 <script>
@@ -56,23 +61,24 @@ const WALK={m:IA+'88a88c20-36e6-4c98-8db7-f18ffd7c0066',f:IA+'e9fb8282-a757-4aad
 const DAYS=[
  {k:'Sáb',ic:'🪔',vid:{m:IA+'ab528426-8cd1-425c-96f6-27ddbaaa7138',f:IA+'8727352d-9dc9-45ff-accf-3d6ccc3d1cb6'},kk:'1º PRÊMIO DA SEMANA',h:'A LÂMPADA FOI ACESA',p:'“Lâmpada para os meus pés é a tua palavra.” · Sl 119:105'},
  {k:'Dom',ic:'📜',vid:{m:IA+'efc26ec7-bad1-48f1-be32-058e2d4b747c',f:IA+'64d50a13-3438-4433-b6f5-9a1f7739ff17'},kk:'PROMESSA ENCONTRADA',h:'UM PAPIRO NA ESTRADA',pap:'Não temas, porque eu sou contigo; não te assombres, porque eu sou o teu Deus.',ref:'Isaías 41:10'},
- {k:'Seg',ic:'🛡️',kk:'PEÇA DA ARMADURA',h:'CINTO DA VERDADE',p:'Ela está te esperando na Armaria · forje com 100 dracmas'},
+ {k:'Seg',ic:'🛡️',vid:{m:'media/bau_m.mp4',f:'media/bau_f.mp4'},piece:'media/couraca.webp',kk:'PEÇA DA ARMADURA',h:'COURAÇA DA JUSTIÇA',p:'Ela está te esperando na Armaria · forje com 140 dracmas'},
  {k:'Ter',ic:'💧',kk:'PAUSA NA FONTE',h:'ÁGUA VIVA',p:'“Quem beber da água que eu lhe der nunca mais terá sede.” · Jo 4:14'},
  {k:'Qua',ic:'⚔️',kk:'OBSTÁCULO VENCIDO',h:'O DESAFIO DA SEMANA',p:'O caminho está livre: o desafio de hoje já está liberado'},
- {k:'Qui',ic:'🪖',kk:'PEÇA DA ARMADURA',h:'CALÇADO DA PAZ',p:'Ela está te esperando na Armaria · forje com 120 dracmas'},
- {k:'Sex',ic:'🧰',kk:'O BAÚ DA SEXTA',h:'PERGUNTA BÔNUS',p:'Ao longe, as luzes da sinagoga já brilham…'},
+ {k:'Qui',ic:'🪖',vid:{m:'media/bau_m.mp4',f:'media/bau_f.mp4'},piece:'media/escudo.webp',kk:'PEÇA DA ARMADURA',h:'ESCUDO DA FÉ',p:'Ele está te esperando na Armaria · forje com 160 dracmas'},
+ {k:'Sex',ic:'🧰',vid:{m:'media/bau_m.mp4',f:'media/bau_f.mp4'},coins:1,kk:'O BAÚ DA SEXTA',h:'PERGUNTA BÔNUS',p:'Responda e ganhe +10 pontos · amanhã é dia de classe!'},
  {k:'Classe',ic:'🕍',cls:1,kk:'SÁBADO NA CLASSE',h:'SEJA BEM-VINDO!',p:'Jesus te recebe na sinagoga · presença confirmada +30'}];
 let g='m',cur=0,won=false;const $=s=>document.querySelector(s),v=$('#v');
 function chips(){ $('#days').innerHTML=DAYS.map((d,i)=>`<button type="button" class="d ${d.cls?'cls':''} ${i<cur||(won&&i===cur)?'ok':i===cur?'now':''} ${i>cur?'lock':''}" data-i="${i}"><i>${i>cur?'❓':d.ic}</i>${d.k}</button>`).join('');
   document.querySelectorAll('.d').forEach(c=>c.addEventListener('click',()=>{ v.pause(); cur=+c.dataset.i; load(); })); }
-function load(){ won=false; const d=DAYS[cur]; $('#tt').textContent=d.cls?'Sábado na classe':['Sábado','Domingo','Segunda','Terça','Quarta','Quinta','Sexta'][cur]; chips();
+function load(){ won=false; $('#pc').classList.remove('on'); const d=DAYS[cur]; $('#tt').textContent=d.cls?'Sábado na classe':['Sábado','Domingo','Segunda','Terça','Quarta','Quinta','Sexta'][cur]; chips();
   $('#po').src=PO[g]; v.classList.remove('on'); const own=d.vid&&d.vid[g]; v.src=own||WALK[g]; v.load(); $('#wip').style.display=own?'none':'block';
   $('#rw').classList.remove('on'); $('#tz').classList.remove('on'); $('#go').style.display=''; $('#go').textContent=d.cls?'▶ Entrar na sinagoga':'▶ Caminhar o dia de hoje'; }
 function reward(){ const d=DAYS[cur], n=DAYS[cur+1];
-  $('#rw').innerHTML=`<div class="em">${d.ic}</div><div class="k">${d.kk}</div><div class="h">${d.h}</div>${d.pap?`<div class="papiro">“${d.pap}”<b>${d.ref}</b></div>`:`<div class="p">${d.p}</div>`}`;
+  $('#rw').innerHTML=`${d.piece?'':d.coins?`<div class="coins">${'🪙'.repeat(5)}</div>`:`<div class="em">${d.ic}</div>`}<div class="k">${d.kk}</div><div class="h">${d.h}</div>${d.pap?`<div class="papiro">“${d.pap}”<b>${d.ref}</b></div>`:`<div class="p">${d.p}</div>`}`;
   $('#tz').innerHTML=n?`<div><span class="q">?</span>Amanhã na estrada: algo brilha lá na frente…</div>`:`<div><span class="q">✦</span>Próxima semana: um novo trecho até Jerusalém</div>`;
+  const pc=$('#pc'); pc.classList.remove('on'); if(d.piece){ pc.src=d.piece; } else pc.removeAttribute('src');
   $('#fx').classList.remove('on'); void $('#fx').offsetWidth; $('#fx').classList.add('on');
-  requestAnimationFrame(()=>{ $('#rw').classList.add('on'); $('#tz').classList.add('on'); }); }
+  requestAnimationFrame(()=>{ if(d.piece) $('#pc').classList.add('on'); $('#rw').classList.add('on'); $('#tz').classList.add('on'); }); }
 $('#go').onclick=()=>{ $('#go').style.display='none'; $('#ld').style.display='block'; v.currentTime=0;
   v.play().then(()=>{ $('#ld').style.display='none'; v.classList.add('on'); }).catch(()=>{ $('#ld').textContent='Toque de novo para assistir.'; $('#go').style.display=''; }); };
 v.onended=()=>{ won=true; chips(); reward(); };
