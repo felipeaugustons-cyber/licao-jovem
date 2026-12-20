@@ -2,6 +2,7 @@
 (()=>{
 const ORDER=['cinto','calcado','couraca','escudo','capacete','espada'];
 const A=window.Armor, J=window.Journey;
+const VIDF=[2];
 const nOf=own=>{ const s=new Set(own||[]); return ORDER.filter(k=>s.has(k)).length; };
 const css=document.createElement('style'); css.textContent=`
 .rwimg{display:block;width:100%;max-width:240px;margin:0 auto;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
@@ -23,12 +24,13 @@ const origF=A.forge;
 A.forge=(k,own,gold,photo)=>{
   return new Promise(ok=>{ const n=nOf(own), F=A.fem, v=box.querySelector('video'), im=box.querySelector('img'), tx=box.querySelector('.tx');
     im.classList.remove('on'); tx.classList.remove('on'); im.src=`../armaria/${F?'f':'m'}${n}.jpg`; box.classList.add('on');
-    if(F){ v.removeAttribute('src'); v.load(); box.querySelector('.st').style.background='radial-gradient(circle,#fff3c4,#ffd76a 30%,#0b1128 70%)'; setTimeout(()=>{ im.classList.add('on'); tx.classList.add('on'); box.querySelector('.st').style.background='#0b1128'; },900); }
-    else v.src=`../armaria/t${n-1}_m.mp4`;
+    const useV = !F || VIDF.includes(n-1);
+    if(!useV){ v.removeAttribute('src'); v.load(); box.querySelector('.st').style.background='radial-gradient(circle,#fff3c4,#ffd76a 30%,#0b1128 70%)'; setTimeout(()=>{ im.classList.add('on'); tx.classList.add('on'); box.querySelector('.st').style.background='#0b1128'; },900); }
+    else v.src=`../armaria/t${n-1}_${F?'f':'m'}.mp4`;
     const k2 = n===6?'espada':k; tx.querySelector('.k').textContent = n===6?'LENDÁRIA · ARMADURA DE DEUS':'PEÇA FORJADA · '+n+' DE 6';
     tx.querySelector('.h').textContent = n===6?(F?'GUERREIRA DE CRISTO':'SOLDADO DE CRISTO'):NM[k2]||'';
     const fin=()=>{ im.classList.add('on'); tx.classList.add('on'); };
-    if(F) { tx.querySelector('button').onclick=()=>{ box.classList.remove('on'); ok(); }; return; }
+    if(!useV) { tx.querySelector('button').onclick=()=>{ box.classList.remove('on'); ok(); }; return; }
     v.onended=fin; v.muted=false; v.play().catch(()=>{ v.muted=true; v.play().catch(fin); });
     tx.querySelector('button').onclick=()=>{ box.classList.remove('on'); v.pause(); ok(); }; }); };
 /* jornada: cena do dia em vídeo */
