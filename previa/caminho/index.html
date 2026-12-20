@@ -52,7 +52,7 @@
   <div class="top"><div class="pl">LIÇÃO 1 · ESTRADA PARA JERUSALÉM</div><div class="tt" id="tt">Sábado</div><div style="font-size:11px;color:#ddd;margin-top:2px">Toque num dia para ver a cena dele</div><div class="days" id="days"></div></div>
   <button id="go">▶ Caminhar o dia de hoje</button><div id="ld">Carregando a caminhada…</div><div class="wip" id="wip">vídeo próprio deste dia em produção · usando a caminhada padrão</div>
   <img id="pc" alt=""><div id="rw"></div><div id="tz"></div>
-  <div class="bar"><button data-g="m" class="sel">Guerreiro</button><button data-g="f">Guerreira</button><button id="re">↺ Repetir</button></div>
+  <div class="bar"><button data-g="m" class="sel">Guerreiro</button><button data-g="f">Guerreira</button><button id="ms">🕯️ Dia perdido</button><button id="re">↺ Repetir</button></div>
   <div class="tag">PRÉVIA</div></div>
 <script>
 const IA='https://asset.imagine.art/processed/';
@@ -67,15 +67,16 @@ const DAYS=[
  {k:'Qui',ic:'🪖',vid:{m:'media/bau_m.mp4',f:'media/bau_f.mp4'},piece:'media/calcado.webp',kk:'PEÇA DA ARMADURA',h:'CALÇADO DA PAZ',p:'Ele está te esperando na Armaria · forje com 120 dracmas'},
  {k:'Sex',ic:'🧰',vid:{m:'media/bau_m.mp4',f:'media/bau_f.mp4'},coins:1,kk:'O BAÚ DA SEXTA',h:'PERGUNTA BÔNUS',p:'Responda e ganhe +10 pontos · amanhã é dia de classe!'},
  {k:'Classe',ic:'🕍',cls:1,poster:{m:'media/sinagoga_m.jpg',f:'media/sinagoga_f.jpg'},vid:{m:'media/classe_m.mp4',f:'media/classe_f.mp4'},kk:'SÁBADO NA CLASSE',h:'SEJA BEM-VINDO!',p:'Jesus te recebe na sinagoga · presença confirmada +30'}];
-let g='m',cur=0,won=false;const $=s=>document.querySelector(s),v=$('#v');
+const MISS={k:'Falta',ic:'🕯️',miss:1,vid:{m:'media/perdido_m.mp4',f:'media/perdido_f.mp4'},kk:'UM DIA SEM ESTUDO',h:'A TOCHA SE APAGOU',p:'Mas a luz lá na frente continua acesa. Estude hoje e reacenda a sua tocha!'};
+let g='m',cur=0,won=false,miss=false;const $=s=>document.querySelector(s),v=$('#v');
 function chips(){ $('#days').innerHTML=DAYS.map((d,i)=>`<button type="button" class="d ${d.cls?'cls':''} ${i<cur||(won&&i===cur)?'ok':i===cur?'now':''} ${i>cur?'lock':''}" data-i="${i}"><i>${i>cur?'❓':d.ic}</i>${d.k}</button>`).join('');
-  document.querySelectorAll('.d').forEach(c=>c.addEventListener('click',()=>{ v.pause(); cur=+c.dataset.i; load(); })); }
-function load(){ won=false; $('#pc').classList.remove('on'); const d=DAYS[cur]; $('#tt').textContent=d.cls?'Sábado na classe':['Sábado','Domingo','Segunda','Terça','Quarta','Quinta','Sexta'][cur]; chips();
+  document.querySelectorAll('.d').forEach(c=>c.addEventListener('click',()=>{ v.pause(); miss=false; cur=+c.dataset.i; load(); })); }
+function load(){ won=false; const d0=miss?MISS:DAYS[cur]; $('#pc').classList.remove('on'); const d=d0; $('#tt').textContent=d.miss?'Dia perdido':d.cls?'Sábado na classe':['Sábado','Domingo','Segunda','Terça','Quarta','Quinta','Sexta'][cur]; chips();
   $('#po').src=(d.poster&&d.poster[g])||PO[g]; v.classList.remove('on'); const own=d.vid&&d.vid[g]; v.src=own||WALK[g]; v.load(); $('#wip').style.display=own?'none':'block';
-  $('#rw').classList.remove('on'); $('#tz').classList.remove('on'); $('#go').style.display=''; $('#go').textContent=d.cls?'▶ Entrar na sinagoga':'▶ Caminhar o dia de hoje'; }
-function reward(){ const d=DAYS[cur], n=DAYS[cur+1];
+  $('#rw').classList.remove('on'); $('#tz').classList.remove('on'); $('#go').style.display=''; $('#go').textContent=d.miss?'▶ Ver o dia perdido':d.cls?'▶ Entrar na sinagoga':'▶ Caminhar o dia de hoje'; }
+function reward(){ const d=miss?MISS:DAYS[cur], n=miss?null:DAYS[cur+1];
   $('#rw').innerHTML=`${d.piece?'':d.coins?`<div class="coins">${'🪙'.repeat(5)}</div>`:`<div class="em">${d.ic}</div>`}<div class="k">${d.kk}</div><div class="h">${d.h}</div>${d.pap?`<div class="papiro">“${d.pap}”<b>${d.ref}</b></div>`:`<div class="p">${d.p}</div>`}`;
-  $('#tz').innerHTML=n?`<div><span class="q">?</span>Amanhã na estrada: algo brilha lá na frente…</div>`:`<div><span class="q">✦</span>Próxima semana: um novo trecho até Jerusalém</div>`;
+  $('#tz').innerHTML=miss?`<div><span class="q">🔥</span>Volte amanhã: a tocha reacende quando você estuda</div>`:n?`<div><span class="q">?</span>Amanhã na estrada: algo brilha lá na frente…</div>`:`<div><span class="q">✦</span>Próxima semana: um novo trecho até Jerusalém</div>`;
   const pc=$('#pc'); pc.classList.remove('on'); if(d.piece){ pc.src=d.piece; } else pc.removeAttribute('src');
   $('#fx').classList.remove('on'); void $('#fx').offsetWidth; $('#fx').classList.add('on');
   requestAnimationFrame(()=>{ if(d.piece) $('#pc').classList.add('on'); $('#rw').classList.add('on'); $('#tz').classList.add('on'); }); }
@@ -83,6 +84,7 @@ $('#go').onclick=()=>{ $('#go').style.display='none'; $('#ld').style.display='bl
   v.play().then(()=>{ $('#ld').style.display='none'; v.classList.add('on'); }).catch(()=>{ $('#ld').textContent='Toque de novo para assistir.'; $('#go').style.display=''; }); };
 v.onended=()=>{ won=true; chips(); reward(); };
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('sel',x===b)); g=b.dataset.g; load(); });
+$('#ms').onclick=()=>{ v.pause(); miss=true; load(); };
 $('#re').onclick=()=>{ load(); $('#go').click(); };
 load();
 </script></body></html>
