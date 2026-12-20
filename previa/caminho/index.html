@@ -86,5 +86,11 @@ v.onended=()=>{ won=true; chips(); reward(); };
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('sel',x===b)); g=b.dataset.g; load(); });
 $('#ms').onclick=()=>{ v.pause(); miss=true; load(); };
 $('#re').onclick=()=>{ load(); $('#go').click(); };
+const Q=new URLSearchParams(location.search);
+if(Q.get('g')){ g=Q.get('g'); document.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('sel',x.dataset.g===g)); }
+if(Q.get('d')) cur=+Q.get('d');
+if(Q.get('miss')) miss=true;
 load();
+if(Q.get('auto')){ document.querySelector('.bar').style.display='none'; document.querySelectorAll('.d').forEach(c=>c.style.pointerEvents='none'); const hint=document.querySelector('.tt+div'); if(hint) hint.style.display='none'; const go=$('#go'); go.click();
+  v.addEventListener('ended',()=>{ setTimeout(()=>{ const b=document.createElement('button'); b.textContent='Continuar ▸'; b.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);border:0;border-radius:14px;padding:13px 26px;font:800 15px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600;z-index:20'; b.onclick=()=>parent.postMessage('caminho-done','*'); document.getElementById('st').appendChild(b); },1800); }); }
 </script></body></html>

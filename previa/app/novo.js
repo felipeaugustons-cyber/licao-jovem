@@ -1,0 +1,36 @@
+/* Prévia: jornada em vídeo + Armaria realista (guerreiro) */
+(()=>{
+const ORDER=['cinto','calcado','couraca','escudo','capacete','espada'];
+const A=window.Armor, J=window.Journey;
+const nOf=own=>{ const s=new Set(own||[]); return ORDER.filter(k=>s.has(k)).length; };
+const css=document.createElement('style'); css.textContent=`
+.rwimg{display:block;width:100%;max-width:240px;margin:0 auto;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#nvF{position:fixed;inset:0;z-index:9000;background:#05040e;display:none;flex-direction:column;align-items:center;justify-content:center}
+#nvF.on{display:flex}#nvF .st{position:relative;width:min(92vw,420px);aspect-ratio:9/16;max-height:72vh;border-radius:18px;overflow:hidden}
+#nvF video,#nvF img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#nvF img{opacity:0;transition:opacity .6s}#nvF img.on{opacity:1}
+#nvF .tx{text-align:center;margin-top:14px;color:#fff;opacity:0;transition:.6s}#nvF .tx.on{opacity:1}
+#nvF .k{font:800 11px system-ui;letter-spacing:.2em;color:#ffd76a}#nvF .h{font:400 34px/1 'Bebas Neue',sans-serif;margin-top:4px}
+#nvF button{margin-top:12px;border:0;border-radius:14px;padding:12px 24px;font:800 14px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600}
+#nvJ{position:fixed;inset:0;z-index:8999;border:0;width:100%;height:100%;display:none;background:#000}#nvJ.on{display:block}`;
+document.head.appendChild(css);
+const box=document.createElement('div'); box.id='nvF'; box.innerHTML='<div class="st"><video playsinline muted></video><img alt=""></div><div class="tx"><div class="k"></div><div class="h"></div><button>Continuar</button></div>'; document.body.appendChild(box);
+const fr=document.createElement('iframe'); fr.id='nvJ'; fr.allow='autoplay'; document.body.appendChild(fr);
+const origW=A.warrior;
+A.warrior=(own,gold,fresh,fem)=>{ const f = fem===undefined ? A.fem : fem; if(f) return origW(own,gold,fresh,fem);
+  return `<img class="rwimg" src="../armaria/m${nOf(own)}.jpg" alt="">`; };
+const NM={cinto:'Cinto da Verdade',calcado:'Calçado da Paz',couraca:'Couraça da Justiça',escudo:'Escudo da Fé',capacete:'Capacete da Salvação',espada:'Espada do Espírito'};
+const origF=A.forge;
+A.forge=(k,own,gold,photo)=>{ if(A.fem) return origF(k,own,gold,photo);
+  return new Promise(ok=>{ const n=nOf(own), v=box.querySelector('video'), im=box.querySelector('img'), tx=box.querySelector('.tx');
+    im.classList.remove('on'); tx.classList.remove('on'); im.src=`../armaria/m${n}.jpg`; v.src=`../armaria/t${n-1}_m.mp4`; box.classList.add('on');
+    const k2 = n===6?'espada':k; tx.querySelector('.k').textContent = n===6?'LENDÁRIA · ARMADURA DE DEUS':'PEÇA FORJADA · '+n+' DE 6';
+    tx.querySelector('.h').textContent = n===6?'SOLDADO DE CRISTO':NM[k2]||'';
+    const fin=()=>{ im.classList.add('on'); tx.classList.add('on'); };
+    v.onended=fin; v.play().catch(fin);
+    tx.querySelector('button').onclick=()=>{ box.classList.remove('on'); v.pause(); ok(); }; }); };
+/* jornada: cena do dia em vídeo */
+J.play=(o)=>new Promise(res=>{ const d=new Date(((o.days[o.todayIdx]||{}).day||'2027-01-12')+'T12:00:00'); const wd=(d.getDay()+1)%7; /* sáb=0 */
+  fr.src=`../caminho/index.html?auto=1&g=${A.fem?'f':'m'}&d=${wd}`; fr.classList.add('on');
+  const h=e=>{ if(e.data==='caminho-done'){ window.removeEventListener('message',h); fr.classList.remove('on'); res(); } }; window.addEventListener('message',h); });
+const oc=J.close; J.close=()=>{ fr.classList.remove('on'); fr.src='about:blank'; oc&&oc(); };
+})();
