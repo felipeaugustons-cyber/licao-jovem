@@ -2,7 +2,7 @@
 (()=>{
 const ORDER=['cinto','calcado','couraca','escudo','capacete','espada'];
 const A=window.Armor, J=window.Journey;
-const VIDF=[0,1,2,3];
+const VIDF=[0,1,2,3,4,5];
 const nOf=own=>{ const s=new Set(own||[]); return ORDER.filter(k=>s.has(k)).length; };
 const css=document.createElement('style'); css.textContent=`
 .rwimg{display:block;width:100%;max-width:240px;margin:0 auto;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
