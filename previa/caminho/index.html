@@ -72,7 +72,7 @@ let g='m',cur=0,won=false,miss=false;const $=s=>document.querySelector(s),v=$('#
 function chips(){ $('#days').innerHTML=DAYS.map((d,i)=>`<button type="button" class="d ${d.cls?'cls':''} ${i<cur||(won&&i===cur)?'ok':i===cur?'now':''} ${i>cur?'lock':''}" data-i="${i}"><i>${i>cur?'❓':d.ic}</i>${d.k}</button>`).join('');
   document.querySelectorAll('.d').forEach(c=>c.addEventListener('click',()=>{ v.pause(); miss=false; cur=+c.dataset.i; load(); })); }
 function load(){ won=false; const d0=miss?MISS:DAYS[cur]; $('#pc').classList.remove('on'); const d=d0; $('#tt').textContent=d.miss?'Dia perdido':d.cls?'Sábado na classe':['Sábado','Domingo','Segunda','Terça','Quarta','Quinta','Sexta'][cur]; chips();
-  $('#po').src=(d.poster&&d.poster[g])||PO[g]; v.classList.remove('on'); const own=d.vid&&d.vid[g]; v.src=own||WALK[g]; v.load(); $('#wip').style.display=own?'none':'block';
+  const vs=(d.vid&&d.vid[g])||WALK[g]; $('#po').src=vs.replace('media/','poster/').replace('.mp4','.jpg'); v.classList.remove('on'); v.poster=$('#po').src; const own=d.vid&&d.vid[g]; v.src=own||WALK[g]; v.load(); $('#wip').style.display=own?'none':'block';
   $('#rw').classList.remove('on'); $('#tz').classList.remove('on'); $('#go').style.display=''; $('#go').textContent=d.miss?'▶ Ver o dia perdido':d.cls?'▶ Entrar na sinagoga':'▶ Caminhar o dia de hoje'; }
 function reward(){ const d=miss?MISS:DAYS[cur], n=miss?null:DAYS[cur+1];
   $('#rw').innerHTML=`${d.piece?'':d.coins?`<div class="coins">${'🪙'.repeat(5)}</div>`:`<div class="em">${d.ic}</div>`}<div class="k">${d.kk}</div><div class="h">${d.h}</div>${d.pap?`<div class="papiro">“${d.pap}”<b>${d.ref}</b></div>`:`<div class="p">${d.p}</div>`}`;
