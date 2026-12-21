@@ -34,8 +34,12 @@ A.forge=(k,own,gold,photo)=>{
     v.onended=fin; v.muted=false; v.play().catch(()=>{ v.muted=true; v.play().catch(fin); });
     tx.querySelector('button').onclick=()=>{ box.classList.remove('on'); v.pause(); ok(); }; }); };
 /* jornada: cena do dia em vídeo */
-J.play=(o)=>new Promise(res=>{ const d=new Date(((o.days[o.todayIdx]||{}).day||'2027-01-12')+'T12:00:00'); const wd=(d.getDay()+1)%7; /* sáb=0 */
-  fr.src=`../caminho/index.html?auto=1&g=${A.fem?'f':'m'}&d=${wd}`; fr.classList.add('on');
-  const h=e=>{ if(e.data==='caminho-done'){ window.removeEventListener('message',h); fr.classList.remove('on'); res(); } }; window.addEventListener('message',h); });
+const HP=new URLSearchParams(location.hash.slice(1));
+const scene=q=>new Promise(res=>{ fr.src=`../caminho/index.html?auto=1&g=${A.fem?'f':'m'}&${q}`; fr.classList.add('on');
+  const h=e=>{ if(e.data==='caminho-done'){ window.removeEventListener('message',h); res(); } }; window.addEventListener('message',h); });
+J.play=async(o)=>{ const d=new Date(((o.days[o.todayIdx]||{}).day||'2027-01-12')+'T12:00:00'); let wd=(d.getDay()+1)%7; /* sáb=0 */
+  if(HP.has('d')) wd=+HP.get('d');
+  if(HP.get('miss')) await scene('miss=1');
+  await scene('d='+wd); fr.classList.remove('on'); };
 const oc=J.close; J.close=()=>{ fr.classList.remove('on'); fr.src='about:blank'; oc&&oc(); };
 })();

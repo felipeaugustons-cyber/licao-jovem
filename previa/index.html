@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Prévia completa · Lição Jovem</title>
+<style>
+@font-face{font-family:'Bebas Neue';src:url(app/bebas-neue-latin-400-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{background:radial-gradient(120% 70% at 50% 0,#2a2350,#0e0b22 60%);color:#fff;font-family:system-ui,-apple-system,sans-serif;min-height:100vh;padding:calc(env(safe-area-inset-top) + 18px) 16px 40px}
+h1{font:400 38px/1 'Bebas Neue',sans-serif;letter-spacing:.04em;text-align:center}h1 b{color:#ffd76a;font-weight:400}
+.sub{text-align:center;color:#bcb6e0;font-size:13px;margin:6px 0 18px}
+.g{display:flex;gap:8px;justify-content:center;margin-bottom:18px}.g button{flex:1;max-width:170px;border:2px solid #352f66;background:#1d1940;color:#fff;font:800 14px system-ui;padding:12px;border-radius:14px}.g button.sel{border-color:#ffd76a;background:#3a2f12;color:#ffd76a}
+h2{font:800 12px system-ui;letter-spacing:.16em;color:#ffd76a;margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+a.b{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;background:#1d1940;border:1px solid #352f66;border-radius:14px;padding:12px}
+a.b i{font-style:normal;font-size:22px}a.b b{display:block;font-size:14px}a.b small{color:#bcb6e0;font-size:11px}
+a.w{grid-column:1/-1}
+.note{margin-top:22px;background:#1d1940;border-radius:14px;padding:12px;font-size:12px;color:#cfc9f0;line-height:1.5}
+</style></head><body>
+<h1>LIÇÃO <b>JOVEM</b> · PRÉVIA</h1><p class="sub">1º trimestre 2027 · dados de exemplo · nada aqui muda o app do grupo</p>
+<div class="g"><button data-g="m" class="sel">🛡️ Guerreiro</button><button data-g="f">🛡️ Guerreira</button></div>
+<h2>📖 O DIA COMPLETO NO APP</h2>
+<div class="grid" id="dias"></div>
+<h2>⚔️ ARMARIA</h2>
+<div class="grid" id="arm"></div>
+<p class="note">Nos dias, faça o fluxo como aluno: <b>Concluí a leitura</b> → quiz (respostas: <b>Três mil · Chuva temporã · A jovens e idosos</b>) → a cena da jornada abre em tela cheia → <b>Continuar</b> → pódio e ranking. Na Armaria, desça até o fim da aba Ranking e forje as peças em ordem. Deixe o celular fora do silencioso para ouvir os vídeos.</p>
+<script>
+const D=[['🪔','Sábado','Lâmpada · 1º prêmio'],['📜','Domingo','Papiro · promessa'],['🧰','Segunda','Baú · Cinto da Verdade'],['💧','Terça','Fonte · água viva'],['⚔️','Quarta','Rocha · desafio'],['🧰','Quinta','Baú · Calçado da Paz'],['🧰','Sexta','Baú · pergunta bônus'],['🕍','Sábado na classe','Chegada à sinagoga']];
+let g='m';
+function draw(){
+  document.getElementById('dias').innerHTML=D.map((d,i)=>`<a class="b" href="app/index.html#cena=dia&v=${Date.now()%1e6}&g=${g}&d=${i}"><i>${d[0]}</i><span><b>${d[1]}</b><small>${d[2]}</small></span></a>`).join('')+
+   `<a class="b w" href="app/index.html#cena=dia&v=${Date.now()%1e6}&g=${g}&d=3&miss=1"><i>🕯️</i><span><b>Voltando depois de faltar</b><small>Tocha apagada → depois a cena do dia</small></span></a>`;
+  document.getElementById('arm').innerHTML=
+   `<a class="b" href="app/index.html#v=1&g=${g}&arm="><i>🔰</i><span><b>Começar do zero</b><small>${g==='f'?'Recruta':'Recruta'} · forjar as 6 peças</small></span></a>`+
+   `<a class="b" href="app/index.html#v=1&g=${g}&arm=cinto,calcado,couraca,escudo,capacete"><i>🏆</i><span><b>Peça lendária</b><small>Forjar a Espada do Espírito</small></span></a>`+
+   `<a class="b w" href="armaria/index.html?g=${g}"><i>🛡️</i><span><b>Armaria em tela própria</b><small>Ver a evolução completa, peça por peça</small></span></a>`;
+}
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('sel',x===b)); g=b.dataset.g; draw(); });
+draw();
+</script></body></html>
