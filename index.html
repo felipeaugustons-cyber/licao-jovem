@@ -1275,9 +1275,10 @@ async function drawArmory(){
   try{ ARM = await rpc('my_armory'); }catch(e){ return; }
   ME.armory = ARM; paintMe();
   const own = new Set(ARM.own), n = own.size, A = Armor;
-  const piece = it => { const has = own.has(it.k), can = ARM.balance >= it.p, R = A.RAR[it.r], using = ARM.frame === it.k;
+  const nextK = window.NOVO && NOVO.on() ? (A.PIECES.find(p=>!own.has(p.k))||{}).k : null;
+  const piece = it => { const has = own.has(it.k), can = ARM.balance >= it.p && (!nextK || it.k === nextK), R = A.RAR[it.r], using = ARM.frame === it.k;
     const b = has ? `<button class="${using?'on':'use'}" data-use="${it.k}">${using?'✓ Usando':'Usar moldura'}</button>`
-      : `<button data-buy="${it.k}" ${can?'':'disabled'}>${A.coin()} ${it.p} · ${can?'Forjar':'faltam '+(it.p-ARM.balance)}</button>`;
+      : `<button data-buy="${it.k}" ${can?'':'disabled'}>${nextK && it.k!==nextK?'🔒 '+it.p:A.coin()+' '+it.p+' · '+(can?'Forjar':'faltam '+(it.p-ARM.balance))}</button>`;
     return `<div class="ap ${has||can?'':'lock'}"><span class="rar" style="color:${R[1]};border-color:${R[1]}">${R[0]}</span><div class="pv">${A.wrap(meAvatarHtml(), it.k, 110)}</div><b>${esc(it.n)}</b><small>${it.v}</small>${b}</div>`; };
   box.innerHTML = `<div class="ahead"><span class="tag">⚔️ Armaria</span><span class="bal">${A.coin()} <b>${ARM.balance}</b> dracmas</span></div>
     <div class="awar"><div class="wv" id="warV">${A.warrior(ARM.own, ARM.full, ARMFRESH)}</div><div><div class="rkt">${A.title(n).toUpperCase()}</div><div class="muted">${n} de 6 peças · ${ARM.earned} de 1.000 dracmas ganhas no trimestre</div>
@@ -1577,6 +1578,6 @@ async function boot(){
   setTimeout(async ()=>{ hideSplash(); if(token){ await boot(); if(!ME) logout(); } else { $('#login').classList.add('show'); } }, 1300);
 })();
 </script>
-<script src="journey.js"></script>
+<script src="journey.js"></script><script src="novo.js"></script>
 </body>
 </html>

@@ -87,6 +87,25 @@ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ document.queryS
 $('#ms').onclick=()=>{ v.pause(); miss=true; load(); };
 $('#re').onclick=()=>{ load(); $('#go').click(); };
 const Q=new URLSearchParams(location.search);
+/* peça e promessa da semana (vêm do app) */
+{ const PC={cinto:['CINTO DA VERDADE',100],calcado:['CALÇADO DA PAZ',120],couraca:['COURAÇA DA JUSTIÇA',140],escudo:['ESCUDO DA FÉ',160],capacete:['CAPACETE DA SALVAÇÃO',180],espada:['ESPADA DO ESPÍRITO',200]};
+  [[2,'pc1'],[5,'pc2']].forEach(([i,q])=>{ const k=Q.get(q); if(k===null) return; const d=DAYS[i];
+    if(PC[k]){ d.piece='media/'+k+'.webp'; d.h=PC[k][0]; d.p='Ela está te esperando na Armaria · forje com '+PC[k][1]+' dracmas'; }
+    else { delete d.piece; d.coins=1; d.kk='TESOURO DA ESTRADA'; d.h='ARMADURA COMPLETA!'; d.p='Você já forjou todas as peças · continue firme até a Nova Jerusalém'; } });
+  const PR=[['Não temas, porque eu sou contigo; não te assombres, porque eu sou o teu Deus.','Isaías 41:10'],
+   ['Tudo posso naquele que me fortalece.','Filipenses 4:13'],
+   ['O Senhor é o meu pastor; nada me faltará.','Salmos 23:1'],
+   ['Sê forte e corajoso; não temas, porque o Senhor teu Deus é contigo por onde quer que andares.','Josué 1:9'],
+   ['Entrega o teu caminho ao Senhor, confia nele, e o mais ele fará.','Salmos 37:5'],
+   ['Eis que estou convosco todos os dias, até a consumação dos séculos.','Mateus 28:20'],
+   ['Os que esperam no Senhor renovam as suas forças; sobem com asas como águias.','Isaías 40:31'],
+   ['Lança sobre o Senhor o teu cuidado, e ele te susterá.','Salmos 55:22'],
+   ['Deus é o nosso refúgio e fortaleza, socorro bem presente na angústia.','Salmos 46:1'],
+   ['Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.','Mateus 11:28'],
+   ['Sabemos que todas as coisas contribuem juntamente para o bem daqueles que amam a Deus.','Romanos 8:28'],
+   ['O Senhor é a minha luz e a minha salvação; a quem temerei?','Salmos 27:1'],
+   ['Eu vos dou a paz, a minha paz vos dou; não se turbe o vosso coração.','João 14:27']];
+  const w=+(Q.get('w')||0); if(Q.has('w')){ const p=PR[w%PR.length]; DAYS[1].pap=p[0]; DAYS[1].ref=p[1]; } }
 if(Q.get('g')){ g=Q.get('g'); document.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('sel',x.dataset.g===g)); }
 if(Q.get('d')) cur=+Q.get('d');
 if(Q.get('miss')) miss=true;
