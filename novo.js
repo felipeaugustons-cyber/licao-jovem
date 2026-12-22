@@ -77,6 +77,7 @@ const oc=J.close; J.close=()=>{ if(!NOVO.on()) return oc&&oc(); fr.classList.rem
 (()=>{ let busy=false;
   const check = async () => {
     if(busy || !window.NOVO || !NOVO.on() || document.visibilityState!=='visible') return;
+    if(document.getElementById('nvW')){ setTimeout(check, 3000); return; }
     try{ if(typeof FLOW!=='undefined' && FLOW) return; }catch(e){}
     busy=true;
     try{
@@ -97,4 +98,28 @@ const oc=J.close; J.close=()=>{ if(!NOVO.on()) return oc&&oc(); fr.classList.rem
   const start = () => { try{ if(ME && document.getElementById('app').style.display==='block'){ setTimeout(check, 2500); return; } }catch(e){} setTimeout(start, 800); };
   start();
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') setTimeout(check, 1500); });
+})();
+
+/* Boas-vindas do novo trimestre: aparece uma vez, na primeira abertura */
+(()=>{ const KEY='lj_bemvindo_2027q1';
+  const css=document.createElement('style'); css.textContent=`#nvW{position:fixed;inset:0;z-index:9500;background:#000;display:flex;flex-direction:column;justify-content:flex-end;opacity:0;transition:opacity .8s}
+#nvW.on{opacity:1}#nvW video,#nvW img.po{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#nvW .gr{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.55),transparent 26%,transparent 55%,rgba(0,0,0,.85))}
+#nvW .tp{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 34px);text-align:center;color:#fff;padding:0 18px;text-shadow:0 2px 16px #000;opacity:0;transform:translateY(-10px);transition:1.2s .6s}
+#nvW.on .tp{opacity:1;transform:none}
+#nvW .k{font:800 11px system-ui;letter-spacing:.3em;color:#ffd76a}#nvW .h{font:400 40px/1 'Bebas Neue',sans-serif;letter-spacing:.03em;margin-top:8px}
+#nvW .s{font:italic 500 15px Georgia,serif;color:#f5ecd8;margin-top:10px}
+#nvW .bt{position:relative;margin:0 22px calc(env(safe-area-inset-bottom) + 26px);text-align:center;opacity:0;transition:1s 1.6s}#nvW.on .bt{opacity:1}
+#nvW .go{border:0;border-radius:16px;padding:15px 30px;font:800 16px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600;box-shadow:0 8px 30px rgba(255,200,80,.45)}
+#nvW .snd{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:10px;z-index:2;border:0;border-radius:20px;padding:7px 11px;background:rgba(0,0,0,.45);color:#fff;font-size:16px}`;
+  document.head.appendChild(css);
+  const show=()=>{ if(document.getElementById('nvW')) return; const w=document.createElement('div'); w.id='nvW';
+    w.innerHTML=`<img class="po" src="previa/caminho/poster/bemvindo.jpg" alt=""><video src="previa/caminho/media/bemvindo.mp4" playsinline muted loop autoplay preload="auto"></video><div class="gr"></div><button class="snd" aria-label="Som">🔇</button>
+      <div class="tp"><div class="k">LIÇÃO JOVEM · 1º TRIMESTRE 2027</div><div class="h">SEJA BEM-VINDO<br>AO NOVO TRIMESTRE</div><div class="s">Cristo – o personagem central das profecias</div></div>
+      <div class="bt"><button class="go">Começar a jornada ▸</button></div>`;
+    document.body.appendChild(w); const v=w.querySelector('video'); v.play().catch(()=>{}); requestAnimationFrame(()=>w.classList.add('on'));
+    const sb=w.querySelector('.snd'); sb.onclick=()=>{ v.muted=!v.muted; sb.textContent=v.muted?'🔇':'🔊'; if(!v.muted) v.play().catch(()=>{}); };
+    w.querySelector('.go').onclick=()=>{ store.set(KEY,'1'); w.classList.remove('on'); setTimeout(()=>w.remove(),800); }; };
+  const start=()=>{ try{ if(ME && document.getElementById('app').style.display==='block'){ if(NOVO.on() && !store.get(KEY)) setTimeout(show,600); return; } }catch(e){} setTimeout(start,700); };
+  start(); window.NOVO.bemvindo=show;
 })();
