@@ -485,6 +485,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 .lv-box video{width:100%;height:100%;object-fit:contain;background:#000}
 .lv-play{width:68px;height:68px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:28px;padding-left:6px;backdrop-filter:blur(4px);box-shadow:0 0 0 3px rgba(255,255,255,.75)}
 .lv-ld{color:#fff;font:600 14px system-ui;background:rgba(0,0,0,.55);padding:8px 14px;border-radius:20px}
+.lp-tab{overflow-x:auto;margin:4px -4px 14px;-webkit-overflow-scrolling:touch}.lp-tab table{border-collapse:separate;border-spacing:2px;font-size:12.5px;line-height:1.3;min-width:520px}.lp-tab th,.lp-tab td{padding:7px 8px;text-align:left;vertical-align:top}.lp-tab thead th{background:var(--accent,#4FA3D1);color:#fff;font-weight:700}.lp-tab thead th:first-child{background:none}.lp-tab tbody th{background:color-mix(in srgb,var(--accent,#4FA3D1) 35%,#fff);font-weight:700}.lp-tab tbody td{background:#f3f5f8}
 </style>
 </head>
 <body>
@@ -932,12 +933,14 @@ function lessonHTML(L, day, lessonNo, lessonTitle, notePh){
   const P = (t,i) => { if(/^[⟦]?(•|\d\. )/.test(t)) return `<p class="li" data-pi="${i}">${mk(t.replace(/^(⟦?)•\s*/,'$1'))}</p>`;
     if(i===0 && L.kind!=='sabado'){ const m = t.match(/^(⟦?)(\S)/); if(m) return `<p class="dc" data-pi="${i}"><span class="cap">${esc(m[2])}</span>${mk(m[1] + t.slice(m[0].length))}</p>`; }
     return `<p data-pi="${i}">${mk(t)}</p>`; };
+  const TB = L.tabela ? `<div class="lp-tab"><table><thead><tr>${L.tabela.head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${L.tabela.rows.map(r=>`<tr>${r.map((x,j)=>j?`<td>${esc(x)}</td>`:`<th>${esc(x)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>` : '';
+  const P0 = P; const PT = (t,i) => P0(t,i) + (L.tabela && L.tabela.after===i ? TB : '');
   const sec = (L.section||'').replace(/^com\s*/i,''), dt = new Date(day+'T12:00:00');
   const top = `<div class="lp-top"><span class="lp-sec">${sec ? `<b>COM</b><i>${esc(sec)}</i>` : `<b>LIÇÃO</b><i>${lessonNo}</i>`}</span><span class="lp-date"><u></u>${WDU[dt.getDay()]}, ${dt.getDate()} DE ${MONTHS[dt.getMonth()]}</span></div>`;
   const ttl = `<div class="lp-tt"><span class="hatch"></span><h3>${esc(L.heading || lessonTitle || '')}</h3></div>`;
   const show = L.kind==='sabado' ? L.paras.length : 2;
-  const h = top + ttl + (L.kind==='sabado' && L.keytext ? `<div class="lp-kt"><span>TEXTO-CHAVE</span><b>${esc(L.keytext)}</b></div>` : '') + L.paras.slice(0,show).map(P).join('');
-  let more = L.paras.slice(show).map((t,i)=>P(t,i+show)).join('');
+  const h = top + ttl + (L.kind==='sabado' && L.keytext ? `<div class="lp-kt"><span>TEXTO-CHAVE</span><b>${esc(L.keytext)}</b></div>` : '') + L.paras.slice(0,show).map(PT).join('');
+  let more = L.paras.slice(show).map((t,i)=>PT(t,i+show)).join('');
   const dark = (t, items, ic='') => `<div class="lp-box"><b>${t}${ic}</b>${items.map(x=>`<p>${mk(x)}</p>`).join('')}</div>`;
   if(L.pense) more += dark('››› PENSE', L.pense, ' <span class="bulb">💡</span>');
   if(L.discuta) more += dark('››› DISCUTA EM CLASSE', L.discuta);

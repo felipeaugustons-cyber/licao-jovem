@@ -142,7 +142,7 @@ const tick = () => { try{ if(wineTime()) oT({...(THEME||{}), ...WINE}); }catch(e
 tick(); setTimeout(tick, 1500); setTimeout(tick, 4000);
 if(!PV) return;
 
-const W0 = '2026-12-26', W1 = '2027-01-01';
+const W0 = '2026-12-26', W1 = '2027-01-08';
 const inWk = d => d && d >= W0 && d <= W1;
 const add = (iso,n) => { const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
 const ANS = {}; const LOCAL = {read:{}, notes:{}};
@@ -159,7 +159,7 @@ window.rpc = async (fn, args={}) => {
       if(inWk(day) && day < PV) return conv(await raw('preview_day', {p_day:day}), false);
       return raw(fn, args); }
     case 'get_week': return raw('preview_week', {p_day:PV});
-    case 'get_week_keys': { const w = await raw('preview_week', {p_day:PV}); const o = await raw(fn, args).catch(()=>[]); return (o||[]).concat(w ? [w] : []); }
+    case 'get_week_keys': { const [w, w0] = await Promise.all([raw('preview_week', {p_day:PV}), raw('preview_week', {p_day:add(PV,-7)})]); const o = await raw(fn, args).catch(()=>[]); return (o||[]).concat([w0, w].filter(Boolean)); }
     case 'my_progress': { const p = await raw(fn, args); const days = (p && p.days || []).filter(x=>x.day < W0);
       for(let d = W0; d < PV; d = add(d,1)) days.push({day:d, lesson_no:1, read:true, correct:3, total:3});
       return {...p, days}; }
