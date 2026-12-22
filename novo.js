@@ -111,14 +111,15 @@ const oc=J.close; J.close=()=>{ if(!NOVO.on()) return oc&&oc(); fr.classList.rem
 #nvW .s{font:italic 500 15px Georgia,serif;color:#f5ecd8;margin-top:10px}
 #nvW .bt{position:relative;margin:0 22px calc(env(safe-area-inset-bottom) + 26px);text-align:center;opacity:0;transition:1s 1.6s}#nvW.on .bt{opacity:1}
 #nvW .go{border:0;border-radius:16px;padding:15px 30px;font:800 16px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600;box-shadow:0 8px 30px rgba(255,200,80,.45)}
-#nvW .snd{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:10px;z-index:2;border:0;border-radius:20px;padding:7px 11px;background:rgba(0,0,0,.45);color:#fff;font-size:16px}`;
+#nvW .tap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;padding:14px 22px;border-radius:30px;background:rgba(0,0,0,.55);box-shadow:0 0 0 2px rgba(255,215,106,.85);color:#fff;font:800 15px system-ui;display:none}#nvW.wait .tap{display:block}`;
   document.head.appendChild(css);
   const show=()=>{ if(document.getElementById('nvW')) return; const w=document.createElement('div'); w.id='nvW';
-    w.innerHTML=`<img class="po" src="previa/caminho/poster/bemvindo.jpg" alt=""><video src="previa/caminho/media/bemvindo.mp4" playsinline muted loop autoplay preload="auto"></video><div class="gr"></div><button class="snd" aria-label="Som">🔇</button>
+    w.innerHTML=`<img class="po" src="previa/caminho/poster/bemvindo.jpg" alt=""><video src="previa/caminho/media/bemvindo.mp4" playsinline loop autoplay preload="auto"></video><div class="gr"></div><div class="tap">▶ Toque para começar</div>
       <div class="tp"><div class="k">LIÇÃO JOVEM · 1º TRIMESTRE 2027</div><div class="h">SEJA BEM-VINDO<br>AO NOVO TRIMESTRE</div><div class="s">Cristo – o personagem central das profecias</div></div>
       <div class="bt"><button class="go">Começar a jornada ▸</button></div>`;
-    document.body.appendChild(w); const v=w.querySelector('video'); v.play().catch(()=>{}); requestAnimationFrame(()=>w.classList.add('on'));
-    const sb=w.querySelector('.snd'); sb.onclick=()=>{ v.muted=!v.muted; sb.textContent=v.muted?'🔇':'🔊'; if(!v.muted) v.play().catch(()=>{}); };
+    document.body.appendChild(w); const v=w.querySelector('video'); v.muted=false; v.volume=1; requestAnimationFrame(()=>w.classList.add('on'));
+    /* sempre com som: se o celular bloquear o som automático, o primeiro toque começa com som */
+    v.play().catch(()=>{ w.classList.add('wait'); const go1=()=>{ w.classList.remove('wait'); v.muted=false; v.play().catch(()=>{}); w.removeEventListener('click',go1,true); }; w.addEventListener('click',go1,true); });
     w.querySelector('.go').onclick=()=>{ store.set(KEY,'1'); w.classList.remove('on'); setTimeout(()=>w.remove(),800); }; };
   const start=()=>{ try{ if(ME && document.getElementById('app').style.display==='block'){ if(NOVO.on() && !store.get(KEY)) setTimeout(show,600); return; } }catch(e){} setTimeout(start,700); };
   start(); window.NOVO.bemvindo=show;
