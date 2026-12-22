@@ -124,3 +124,71 @@ const oc=J.close; J.close=()=>{ if(!NOVO.on()) return oc&&oc(); fr.classList.rem
   const start=()=>{ try{ if(ME && document.getElementById('app').style.display==='block'){ if(NOVO.on() && !store.get(KEY)) setTimeout(show,600); return; } }catch(e){} setTimeout(start,700); };
   start(); window.NOVO.bemvindo=show;
 })();
+
+/* ===== Tema do 1º trimestre 2027 (vinho) a partir de 26/12, e prévia da semana só para o Felipe ===== */
+(()=>{
+const WINE = {c1:'#7E1A24', c2:'#B6405A', accent:'#4FA3D1', ink:'#1A1A22', gold:'#F5B83D'};
+const Q = new URLSearchParams(location.search);
+const PVQ = Q.get('previa');
+const PV = PVQ ? (/^\d{4}-\d\d-\d\d$/.test(PVQ) ? PVQ : '2026-12-26') : null;
+const isFel = () => { try{ return !!ME && /^felipe\b/i.test((ME.name||'').trim()); }catch(e){ return false; } };
+const pvOn = () => !!PV && isFel();
+const realHoje = NOVO.hoje;
+NOVO.hoje = () => pvOn() ? PV : realHoje();
+const wineTime = () => { const h = NOVO.hoje(); return h >= '2026-12-26' && h <= '2027-03-26'; };
+const oT = window.applyTheme;
+window.applyTheme = t => oT(wineTime() ? {...(t||{}), ...WINE} : t);
+const tick = () => { try{ if(wineTime()) oT({...(THEME||{}), ...WINE}); }catch(e){} };
+tick(); setTimeout(tick, 1500); setTimeout(tick, 4000);
+if(!PV) return;
+
+const W0 = '2026-12-26', W1 = '2027-01-01';
+const inWk = d => d && d >= W0 && d <= W1;
+const add = (iso,n) => { const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+const ANS = {}; const LOCAL = {read:{}, notes:{}};
+const raw = window.rpc;
+const conv = (d, today) => { if(!d) return d; const fix = q => { if(!q) return q; ANS[q.id] = q.answer; const o = {...q}; if(!today) o.correct = q.answer; delete o.answer;
+    if(LOCAL[q.id]) Object.assign(o, LOCAL[q.id]); return o; };
+  return {...d, is_today: today, read: today ? !!LOCAL.read[d.day] : true, questions: (d.questions||[]).map(fix), bonus: fix(d.bonus)}; };
+window.rpc = async (fn, args={}) => {
+  if(!pvOn()) return raw(fn, args);
+  const day = args.p_day;
+  switch(fn){
+    case 'get_day': {
+      if(!day || day === PV) return conv(await raw('preview_day', {p_day:PV}), true);
+      if(inWk(day) && day < PV) return conv(await raw('preview_day', {p_day:day}), false);
+      return raw(fn, args); }
+    case 'get_week': return raw('preview_week', {p_day:PV});
+    case 'get_week_keys': { const w = await raw('preview_week', {p_day:PV}); const o = await raw(fn, args).catch(()=>[]); return (o||[]).concat(w ? [w] : []); }
+    case 'my_progress': { const p = await raw(fn, args); const days = (p && p.days || []).filter(x=>x.day < W0);
+      for(let d = W0; d < PV; d = add(d,1)) days.push({day:d, lesson_no:1, read:true, correct:3, total:3});
+      return {...p, days}; }
+    case 'mark_read': LOCAL.read[PV] = true; return {ok:true};
+    case 'answer': { const c = ANS[args.p_question]; const r = {is_correct: args.p_choice === c, correct: c};
+      LOCAL[args.p_question] = {my_choice: args.p_choice, ...r}; return r; }
+    case 'save_notes': if(inWk(day)){ LOCAL.notes[day] = {...(LOCAL.notes[day]||{}), ...args}; return {ok:true}; } break;
+    case 'get_notes': if(inWk(day)){ const n = LOCAL.notes[day]||{}; return {highlights:n.p_highlights||[], note:n.p_note||''}; } break;
+    case 'get_notes_range': if(args.p_from >= W0) return []; break;
+    case 'save_reflection': case 'submit_challenge': return {ok:true};
+  }
+  return raw(fn, args);
+};
+
+/* barra da prévia: escolhe o dia da semana */
+const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const bar = () => {
+  if(!pvOn()){ if(!window.ME) return setTimeout(bar, 600); return; }
+  if(document.getElementById('pvBar')) return;
+  const s = document.createElement('style'); s.textContent = `#pvBar{position:fixed;left:0;right:0;top:0;z-index:9000;background:#1A1A22;color:#fff;font:600 12px/1.2 system-ui,sans-serif;padding:6px 8px calc(6px);display:flex;gap:6px;align-items:center;overflow-x:auto;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+#pvBar b{white-space:nowrap;color:#F5B83D;margin-right:2px}#pvBar a{white-space:nowrap;color:#fff;text-decoration:none;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.12)}#pvBar a.on{background:#B6405A}
+body.pvb{padding-top:38px}`;
+  document.head.appendChild(s);
+  const b = document.createElement('div'); b.id = 'pvBar';
+  let h = '<b>👁️ PRÉVIA · só você vê</b>';
+  for(let d = W0; d <= W1; d = add(d,1)){ const x = new Date(d+'T12:00:00'); h += `<a href="?previa=${d}" class="${d===PV?'on':''}">${WD[x.getDay()]} ${x.getDate()}</a>`; }
+  h += '<a href="./">Sair</a>';
+  b.innerHTML = h; document.body.appendChild(b); document.body.classList.add('pvb');
+  const on = b.querySelector('a.on'); if(on) on.scrollIntoView({inline:'center'});
+};
+bar();
+})();
