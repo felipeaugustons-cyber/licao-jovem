@@ -27,6 +27,7 @@
 #pc.on{transform:translate(-50%,0) scale(1);opacity:1}
 @keyframes pfl{50%{transform:translateY(-8px)}}
 #rw .coins{font-size:40px;letter-spacing:-6px;filter:drop-shadow(0 0 14px rgba(255,210,100,.9))}
+img.lg{height:1.15em;width:auto;vertical-align:middle;filter:drop-shadow(0 0 6px rgba(255,210,100,.6))}#rw .em img.lg{height:70px;margin-bottom:4px;filter:drop-shadow(0 0 18px rgba(255,210,100,.85))}
 #rw .em{font-size:54px;filter:drop-shadow(0 0 18px rgba(255,210,100,.9))}
 #rw .k{font:800 11px system-ui;letter-spacing:.22em;color:#ffd76a;margin-top:4px}
 #rw .h{font:400 32px/1 'Bebas Neue',sans-serif;letter-spacing:.03em;margin-top:4px;text-shadow:0 2px 12px #000}
@@ -70,7 +71,7 @@ const DAYS=[
  {k:'Qua',ic:'⚔️',vid:{m:'media/pedra2_m.mp4',f:'media/pedra2_f.mp4'},kk:'OBSTÁCULO VENCIDO',h:'O DESAFIO DA SEMANA',p:'O caminho está livre: o desafio de hoje já está liberado'},
  {k:'Qui',ic:'🪖',vid:{m:'media/bau4_m.mp4',f:'media/bau4_f.mp4'},piece:'media/calcado.webp',kk:'PEÇA DA ARMADURA',h:'CALÇADO DA PAZ',p:'Ele está te esperando na Armaria · forje com 120 dracmas'},
  {k:'Sex',ic:'🧰',vid:{m:'media/bau5_m.mp4',f:'media/bau5_f.mp4'},coins:1,kk:'O BAÚ DA SEXTA',h:'PERGUNTA BÔNUS',p:'Responda e ganhe +10 pontos · amanhã é dia de classe!'},
- {k:'Classe',ic:'🕍',cls:1,poster:{m:'media/sinagoga_m.jpg',f:'media/sinagoga_f.jpg'},vid:{m:'media/classe_m.mp4',f:'media/classe_f.mp4'},kk:'SÁBADO NA CLASSE',h:'PRESENÇA CONFIRMADA',p:'+30 pontos · te espero no próximo sábado!',cap:'“Que bom que você veio hoje<br>para a classe de jovens.<br>Eu estava te esperando.”'}];
+ {k:'Classe',ic:'<img class="lg" src="media/iasd.png" alt="">',cls:1,poster:{m:'media/sinagoga_m.jpg',f:'media/sinagoga_f.jpg'},vid:{m:'media/classe_m.mp4',f:'media/classe_f.mp4'},kk:'SÁBADO NA CLASSE',h:'PRESENÇA CONFIRMADA',p:'+30 pontos · te espero no próximo sábado!',cap:'“Que bom que você veio hoje<br>para a classe de jovens.<br>Eu estava te esperando.”'}];
 const MISS={k:'Falta',ic:'🕯️',miss:1,vid:{m:'media/perdido2_m.mp4',f:'media/perdido2_f.mp4'},kk:'UM DIA SEM ESTUDO',h:'A TOCHA SE APAGOU',p:'Mas a luz lá na frente continua acesa. Estude hoje e reacenda a sua tocha!'};
 let g='m',cur=0,won=false,miss=false;const $=s=>document.querySelector(s),v=$('#v');
 function chips(){ $('#days').innerHTML=DAYS.map((d,i)=>`<button type="button" class="d ${d.cls?'cls':''} ${i<cur||(won&&i===cur)?'ok':i===cur?'now':''} ${i>cur?'lock':''}" data-i="${i}"><i>${i>cur?'❓':d.ic}</i>${d.k}</button>`).join('');
