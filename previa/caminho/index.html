@@ -67,7 +67,7 @@ const DAYS=[
  {k:'Qui',ic:'🪖',vid:{m:'media/bau4_m.mp4',f:'media/bau4_f.mp4'},piece:'media/calcado.webp',kk:'PEÇA DA ARMADURA',h:'CALÇADO DA PAZ',p:'Ele está te esperando na Armaria · forje com 120 dracmas'},
  {k:'Sex',ic:'🧰',vid:{m:'media/bau5_m.mp4',f:'media/bau_f.mp4'},coins:1,kk:'O BAÚ DA SEXTA',h:'PERGUNTA BÔNUS',p:'Responda e ganhe +10 pontos · amanhã é dia de classe!'},
  {k:'Classe',ic:'🕍',cls:1,poster:{m:'media/sinagoga_m.jpg',f:'media/sinagoga_f.jpg'},vid:{m:'media/classe_m.mp4',f:'media/classe_f.mp4'},kk:'SÁBADO NA CLASSE',h:'SEJA BEM-VINDO!',p:'Jesus te recebe na sinagoga · presença confirmada +30'}];
-const MISS={k:'Falta',ic:'🕯️',miss:1,vid:{m:'media/perdido2_m.mp4',f:'media/perdido_f.mp4'},kk:'UM DIA SEM ESTUDO',h:'A TOCHA SE APAGOU',p:'Mas a luz lá na frente continua acesa. Estude hoje e reacenda a sua tocha!'};
+const MISS={k:'Falta',ic:'🕯️',miss:1,vid:{m:'media/perdido2_m.mp4',f:'media/perdido2_f.mp4'},kk:'UM DIA SEM ESTUDO',h:'A TOCHA SE APAGOU',p:'Mas a luz lá na frente continua acesa. Estude hoje e reacenda a sua tocha!'};
 let g='m',cur=0,won=false,miss=false;const $=s=>document.querySelector(s),v=$('#v');
 function chips(){ $('#days').innerHTML=DAYS.map((d,i)=>`<button type="button" class="d ${d.cls?'cls':''} ${i<cur||(won&&i===cur)?'ok':i===cur?'now':''} ${i>cur?'lock':''}" data-i="${i}"><i>${i>cur?'❓':d.ic}</i>${d.k}</button>`).join('');
   document.querySelectorAll('.d').forEach(c=>c.addEventListener('click',()=>{ v.pause(); miss=false; cur=+c.dataset.i; load(); })); }
