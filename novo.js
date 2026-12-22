@@ -1,5 +1,8 @@
 /* Novidades do 1º tri 2027 (jornada em vídeo, Armaria realista, molduras) — ligadas só para quem está em NOVO_PARA */
-window.NOVO = { on: () => { try{ return !!ME && /^felipe\b/i.test((ME.name||'').trim()); }catch(e){ return false; } } };
+/* liga sozinho para todos a partir de 02/01/2027 (horário de Santarém); antes disso, só para o Felipe testar */
+window.NOVO = { DIA: '2027-01-02',
+  hoje: () => { try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santarem'}).format(new Date()); }catch(e){ return new Date().toISOString().slice(0,10); } },
+  on: () => { try{ if(NOVO.hoje() >= NOVO.DIA) return true; return !!ME && /^felipe\b/i.test((ME.name||'').trim()); }catch(e){ return false; } } };
 (()=>{
 const ORDER=['cinto','calcado','couraca','escudo','capacete','espada'];
 const A=window.Armor, J=window.Journey;
