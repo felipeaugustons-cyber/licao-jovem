@@ -49,7 +49,7 @@ const DAYT = {
 const S = {logged: CFG.logged !== false, read:false, ans:{}, bonus:null, chStatus:null, reset:null, att:{}, subs:[{member_id:'A',name:'Ana Clara',challenge_id:1,title:'Lição nos Stories',day:'2027-01-13',points:10,status:'pendente',note:'@anaclara'},{member_id:'D',name:'Davi',challenge_id:1,title:'Lição nos Stories',day:'2027-01-13',points:10,status:'pendente',note:'@davi.r'}],
   prizes:[['🥇','1º lugar','Bíblia de estudo'],['🥈','2º lugar','Livro + caneca do grupo'],['🥉','3º lugar','Camiseta do grupo'],['👑','Fiel no trimestre','Certificado + marcador para quem fizer 80% dos pontos']], att_bonus:10};
 const BASE = [{id:'A',name:'Ana Clara',points:160},{id:'U',name:'Lucas',points:150},{id:'B',name:'Bia',points:110},{id:ME_ID,name:ME_NAME,points:100},{id:'D',name:'Davi',points:60},{id:'P',name:'Pedro',points:40}];
-S.arm = {earned:960, own:(H.has('arm')?H.get('arm'):'cinto,calcado,couraca,escudo,capacete').split(',').filter(Boolean), frame:null, trophies:[]};
+S.arm = {earned:960, own:(H.has('arm')?H.get('arm'):'cinto,calcado,couraca,escudo,capacete').split(',').filter(Boolean), frame:H.get('fr')||null, trophies:[]};
 const PR = {cinto:100,calcado:120,couraca:140,escudo:160,capacete:180,espada:200};
 const ARMS = ()=>{ const spent = S.arm.own.reduce((t,k)=>t+PR[k],0); return {...S.arm, spent, balance:S.arm.earned-spent, full:S.arm.own.length===6}; };
 const gained = ()=> (S.read?10:0) + Object.values(S.ans).filter(x=>x).length*10 + (S.bonus===true?10:0);

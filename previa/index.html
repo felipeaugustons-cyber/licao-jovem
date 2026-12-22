@@ -19,6 +19,8 @@ a.w{grid-column:1/-1}
 <div class="grid" id="dias"></div>
 <h2>⚔️ ARMARIA</h2>
 <div class="grid" id="arm"></div>
+<h2>🖼️ MOLDURAS NOVAS</h2>
+<div class="grid" id="mold"></div>
 <p class="note">Nos dias, faça o fluxo como aluno: <b>Concluí a leitura</b> → quiz (respostas: <b>Três mil · Chuva temporã · A jovens e idosos</b>) → a cena da jornada abre em tela cheia → <b>Continuar</b> → pódio e ranking. Na Armaria, desça até o fim da aba Ranking e forje as peças em ordem. Deixe o celular fora do silencioso para ouvir os vídeos.</p>
 <script>
 const D=[['🪔','Sábado','Lâmpada · 1º prêmio'],['📜','Domingo','Papiro · promessa'],['🧰','Segunda','Baú · Cinto da Verdade'],['💧','Terça','Fonte · água viva'],['⚔️','Quarta','Rocha · desafio'],['🧰','Quinta','Baú · Calçado da Paz'],['🧰','Sexta','Baú · pergunta bônus'],['🕍','Sábado na classe','Chegada à sinagoga']];
@@ -26,6 +28,7 @@ let g='m';
 function draw(){
   document.getElementById('dias').innerHTML=D.map((d,i)=>`<a class="b" href="app/index.html#cena=dia&v=${Date.now()%1e6}&g=${g}&d=${i}"><i>${d[0]}</i><span><b>${d[1]}</b><small>${d[2]}</small></span></a>`).join('')+
    `<a class="b w" href="app/index.html#cena=dia&v=${Date.now()%1e6}&g=${g}&d=3&miss=1"><i>🕯️</i><span><b>Voltando depois de faltar</b><small>Tocha apagada → depois a cena do dia</small></span></a>`;
+  document.getElementById('mold').innerHTML=[['cinto','Cinto da Verdade'],['calcado','Calçado da Paz'],['couraca','Couraça da Justiça'],['capacete','Capacete da Salvação'],['espada','Espada do Espírito'],['completa','Armadura Completa (lendária)']].map(([k,n])=>`<a class="b" href="app/index.html#v=${Date.now()%1e6}&g=${g}&fr=${k}&arm=cinto,calcado,couraca,escudo,capacete,espada"><i><img src="armaria/molduras/${k}.webp" style="width:40px;height:40px"></i><span><b>${n}</b><small>Ver no perfil e no ranking</small></span></a>`).join('');
   document.getElementById('arm').innerHTML=
    `<a class="b" href="app/index.html#v=1&g=${g}&arm="><i>🔰</i><span><b>Começar do zero</b><small>${g==='f'?'Recruta':'Recruta'} · forjar as 6 peças</small></span></a>`+
    `<a class="b" href="app/index.html#v=1&g=${g}&arm=cinto,calcado,couraca,escudo,capacete"><i>🏆</i><span><b>Peça lendária</b><small>Forjar a Espada do Espírito</small></span></a>`+

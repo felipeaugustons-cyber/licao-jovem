@@ -43,3 +43,10 @@ J.play=async(o)=>{ const d=new Date(((o.days[o.todayIdx]||{}).day||'2027-01-12')
   await scene('d='+wd); fr.classList.remove('on'); };
 const oc=J.close; J.close=()=>{ fr.classList.remove('on'); fr.src='about:blank'; oc&&oc(); };
 })();
+
+/* molduras realistas (imagens) — escudo segue no desenho antigo até chegar a imagem */
+(()=>{ if(!window.Armor) return; const FRI = {"cinto": [1024, 1024, 512.5, 472.6, 286.6], "calcado": [1024, 1024, 511.9, 495.5, 321.7], "couraca": [1024, 1024, 511.9, 553.9, 312.9], "capacete": [1024, 1024, 511.8, 604.1, 230.3], "espada": [1024, 1024, 513.3, 513.5, 312.7], "completa": [1024, 1024, 511.7, 537.5, 235.3]}; const ow = Armor.wrap;
+  Armor.wrap = (av, k, size) => { if(!k || !FRI[k]) return ow(av, k, size); const [W,H,hx,hy,hr] = FRI[k], s = 69/hr, x = 120-hx*s, y = 120-hy*s;
+    const svg = (c, inner) => `<svg class="${c}${k==='completa'&&c==='fr'?' glow':''}" viewBox="-16 -26 272 272" aria-hidden="true">${inner}</svg>`;
+    return `<span class="frw" style="--s:${size}px">${svg('bk','')}${av}${svg('fr', `<image href="../armaria/molduras/${k}.webp" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(W*s).toFixed(1)}" height="${(H*s).toFixed(1)}"/>`)}</span>`; };
+})();
