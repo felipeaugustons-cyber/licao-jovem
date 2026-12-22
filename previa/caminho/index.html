@@ -34,6 +34,10 @@
 .papiro{margin:10px auto 0;max-width:320px;padding:16px 18px;border-radius:6px;color:#3a2610;font:italic 600 16px/1.4 Georgia,serif;background:linear-gradient(90deg,#c9a66b,#f3e2b5 12%,#f7ead0 50%,#f3e2b5 88%,#c9a66b);box-shadow:0 10px 30px rgba(0,0,0,.6);clip-path:inset(0 50% 0 50%);transition:clip-path 1.2s cubic-bezier(.3,.8,.3,1) .3s}
 #rw.on .papiro{clip-path:inset(0 0 0 0)}
 .papiro b{display:block;font:700 12px system-ui;font-style:normal;margin-top:8px;color:#6a4a1a}
+#cap{position:absolute;left:8%;right:8%;top:58%;text-align:center;color:#fff;opacity:0;transform:translateY(10px);transition:opacity 1.4s ease,transform 1.4s ease;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.8)}
+#cap.on{opacity:1;transform:none}
+#cap .l{font:italic 500 21px/1.35 Georgia,'Times New Roman',serif;letter-spacing:.01em}
+#cap .a{font:700 11px system-ui;letter-spacing:.28em;color:#ffe3a0;margin-top:10px;opacity:.9}
 /* teaser */
 #tz{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);display:flex;justify-content:center;opacity:0;transition:.6s .9s}
 #tz.on{opacity:1}
@@ -48,7 +52,7 @@
 .fx{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 60%,rgba(255,220,130,.55),transparent 55%);opacity:0;transition:opacity .4s}.fx.on{animation:fxp 1.4s}
 @keyframes fxp{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 </style></head><body>
-<div id="st"><img id="po" alt=""><video id="v" playsinline preload="auto"></video><div class="grad"></div><div class="fx" id="fx"></div>
+<div id="st"><img id="po" alt=""><video id="v" playsinline preload="auto"></video><div class="grad"></div><div class="fx" id="fx"></div><div id="cap"><div class="l"></div><div class="a">— JESUS</div></div>
   <div class="top"><div class="pl">LIÇÃO 1 · ESTRADA PARA JERUSALÉM</div><div class="tt" id="tt">Sábado</div><div style="font-size:11px;color:#ddd;margin-top:2px">Toque num dia para ver a cena dele</div><div class="days" id="days"></div></div>
   <button id="go">▶ Caminhar o dia de hoje</button><div id="ld">Carregando a caminhada…</div><div class="wip" id="wip">vídeo próprio deste dia em produção · usando a caminhada padrão</div>
   <img id="pc" alt=""><div id="rw"></div><div id="tz"></div>
@@ -66,12 +70,12 @@ const DAYS=[
  {k:'Qua',ic:'⚔️',vid:{m:'media/pedra2_m.mp4',f:'media/pedra2_f.mp4'},kk:'OBSTÁCULO VENCIDO',h:'O DESAFIO DA SEMANA',p:'O caminho está livre: o desafio de hoje já está liberado'},
  {k:'Qui',ic:'🪖',vid:{m:'media/bau4_m.mp4',f:'media/bau4_f.mp4'},piece:'media/calcado.webp',kk:'PEÇA DA ARMADURA',h:'CALÇADO DA PAZ',p:'Ele está te esperando na Armaria · forje com 120 dracmas'},
  {k:'Sex',ic:'🧰',vid:{m:'media/bau5_m.mp4',f:'media/bau5_f.mp4'},coins:1,kk:'O BAÚ DA SEXTA',h:'PERGUNTA BÔNUS',p:'Responda e ganhe +10 pontos · amanhã é dia de classe!'},
- {k:'Classe',ic:'🕍',cls:1,poster:{m:'media/sinagoga_m.jpg',f:'media/sinagoga_f.jpg'},vid:{m:'media/classe_m.mp4',f:'media/classe_f.mp4'},kk:'SÁBADO NA CLASSE',h:'SEJA BEM-VINDO!',p:'Jesus te recebe na sinagoga · presença confirmada +30'}];
+ {k:'Classe',ic:'🕍',cls:1,poster:{m:'media/sinagoga_m.jpg',f:'media/sinagoga_f.jpg'},vid:{m:'media/classe_m.mp4',f:'media/classe_f.mp4'},kk:'SÁBADO NA CLASSE',h:'PRESENÇA CONFIRMADA',p:'+30 pontos · te espero no próximo sábado!',cap:'“Que bom que você veio.<br>Eu estava te esperando.”'}];
 const MISS={k:'Falta',ic:'🕯️',miss:1,vid:{m:'media/perdido2_m.mp4',f:'media/perdido2_f.mp4'},kk:'UM DIA SEM ESTUDO',h:'A TOCHA SE APAGOU',p:'Mas a luz lá na frente continua acesa. Estude hoje e reacenda a sua tocha!'};
 let g='m',cur=0,won=false,miss=false;const $=s=>document.querySelector(s),v=$('#v');
 function chips(){ $('#days').innerHTML=DAYS.map((d,i)=>`<button type="button" class="d ${d.cls?'cls':''} ${i<cur||(won&&i===cur)?'ok':i===cur?'now':''} ${i>cur?'lock':''}" data-i="${i}"><i>${i>cur?'❓':d.ic}</i>${d.k}</button>`).join('');
   document.querySelectorAll('.d').forEach(c=>c.addEventListener('click',()=>{ v.pause(); miss=false; cur=+c.dataset.i; load(); })); }
-function load(){ won=false; const d0=miss?MISS:DAYS[cur]; $('#pc').classList.remove('on'); const d=d0; $('#tt').textContent=d.miss?'Dia perdido':d.cls?'Sábado na classe':['Sábado','Domingo','Segunda','Terça','Quarta','Quinta','Sexta'][cur]; chips();
+function load(){ won=false; document.getElementById('cap').classList.remove('on'); const d0=miss?MISS:DAYS[cur]; $('#pc').classList.remove('on'); const d=d0; $('#tt').textContent=d.miss?'Dia perdido':d.cls?'Sábado na classe':['Sábado','Domingo','Segunda','Terça','Quarta','Quinta','Sexta'][cur]; chips();
   const vs=(d.vid&&d.vid[g])||WALK[g]; $('#po').src=vs.replace('media/','poster/').replace('.mp4','.jpg'); v.classList.remove('on'); v.poster=$('#po').src; const own=d.vid&&d.vid[g]; v.src=own||WALK[g]; v.load(); $('#wip').style.display=own?'none':'block';
   $('#rw').classList.remove('on'); $('#tz').classList.remove('on'); $('#go').style.display=''; $('#go').textContent=d.miss?'▶ Ver o dia perdido':d.cls?'▶ Entrar na sinagoga':'▶ Caminhar o dia de hoje'; }
 function reward(){ const d=miss?MISS:DAYS[cur], n=miss?null:DAYS[cur+1];
@@ -82,7 +86,9 @@ function reward(){ const d=miss?MISS:DAYS[cur], n=miss?null:DAYS[cur+1];
   requestAnimationFrame(()=>{ if(d.piece) $('#pc').classList.add('on'); $('#rw').classList.add('on'); $('#tz').classList.add('on'); }); }
 $('#go').onclick=()=>{ $('#go').style.display='none'; $('#ld').style.display='block'; v.currentTime=0; v.muted=false;
   v.play().then(()=>{ $('#ld').style.display='none'; v.classList.add('on'); }).catch(()=>{ v.muted=true; v.play().then(()=>{ $('#ld').style.display='none'; v.classList.add('on'); }).catch(()=>{ $('#ld').textContent='Toque de novo para assistir.'; $('#go').style.display=''; }); }); };
-v.onended=()=>{ won=true; chips(); reward(); };
+v.onended=()=>{ won=true; chips(); $('#cap').classList.remove('on'); reward(); };
+v.addEventListener('timeupdate',()=>{ const d=miss?MISS:DAYS[cur]; if(d.cap && !won && v.currentTime>1.8) $('#cap').classList.add('on'); });
+v.addEventListener('play',()=>{ const d=miss?MISS:DAYS[cur]; $('#cap .l').innerHTML=d.cap||''; if(!d.cap) $('#cap').classList.remove('on'); });
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('sel',x===b)); g=b.dataset.g; load(); });
 $('#ms').onclick=()=>{ v.pause(); miss=true; load(); };
 $('#re').onclick=()=>{ load(); $('#go').click(); };
@@ -109,7 +115,8 @@ const Q=new URLSearchParams(location.search);
 if(Q.get('g')){ g=Q.get('g'); document.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('sel',x.dataset.g===g)); }
 if(Q.get('d')) cur=+Q.get('d');
 if(Q.get('miss')) miss=true;
+if(Q.get('pts')) DAYS[7].p='+'+Q.get('pts')+' pontos · te espero no próximo sábado!';
 load();
-if(Q.get('auto')){ document.querySelector('.bar').style.display='none'; document.querySelectorAll('.d').forEach(c=>c.style.pointerEvents='none'); const hint=document.querySelector('.tt+div'); if(hint) hint.style.display='none';
+if(Q.get('auto')){ document.querySelector('.bar').style.display='none'; document.querySelector('.tag').style.display='none'; document.querySelectorAll('.d').forEach(c=>c.style.pointerEvents='none'); const hint=document.querySelector('.tt+div'); if(hint) hint.style.display='none';
   v.addEventListener('ended',()=>{ setTimeout(()=>{ const b=document.createElement('button'); b.textContent='Continuar ▸'; b.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);border:0;border-radius:14px;padding:13px 26px;font:800 15px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600;z-index:20'; b.onclick=()=>parent.postMessage('caminho-done','*'); document.getElementById('st').appendChild(b); },1800); }); }
 </script></body></html>

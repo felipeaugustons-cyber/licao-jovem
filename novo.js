@@ -69,3 +69,29 @@ const oc=J.close; J.close=()=>{ if(!NOVO.on()) return oc&&oc(); fr.classList.rem
     const svg = (c, inner) => `<svg class="${c}${k==='completa'&&c==='fr'?' glow':''}" viewBox="-16 -26 272 272" aria-hidden="true">${inner}</svg>`;
     return `<span class="frw" style="--s:${size}px">${svg('bk','')}${av}${svg('fr', `<image href="previa/armaria/molduras/${k}.webp" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(W*s).toFixed(1)}" height="${(H*s).toFixed(1)}"/>`)}</span>`; };
 })();
+
+/* Sábado na classe: quando o professor marca a presença, a cena abre na próxima vez que o aluno abrir o app */
+(()=>{ let busy=false;
+  const check = async () => {
+    if(busy || !window.NOVO || !NOVO.on() || document.visibilityState!=='visible') return;
+    try{ if(typeof FLOW!=='undefined' && FLOW) return; }catch(e){}
+    busy=true;
+    try{
+      const b = await rpc('my_breakdown',{p_scope:'quarter'}); const n = +(b && b.presencas) || 0;
+      const key = 'lj_cls_' + ME.id, seen = store.get(key);
+      if(seen === null){ store.set(key, String(n)); return; }
+      if(n > +seen){
+        store.set(key, String(n));
+        const pts = (typeof ATT!=='undefined' && ATT) ? ATT : 30;
+        const fr = document.getElementById('nvJ'); if(!fr) return;
+        fr.src = `previa/caminho/index.html?auto=1&g=${Armor.fem?'f':'m'}&d=7&pts=${pts}`; fr.classList.add('on');
+        await new Promise(res=>{ const h=e=>{ if(e.data==='caminho-done'){ window.removeEventListener('message',h); res(); } }; window.addEventListener('message',h); });
+        fr.classList.remove('on'); fr.src='about:blank';
+      } else if(n < +seen) store.set(key, String(n));
+    }catch(e){ console.warn(e); }
+    finally{ busy=false; }
+  };
+  const start = () => { try{ if(ME && document.getElementById('app').style.display==='block'){ setTimeout(check, 2500); return; } }catch(e){} setTimeout(start, 800); };
+  start();
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') setTimeout(check, 1500); });
+})();
