@@ -1,6 +1,6 @@
 /* Novidades do 1º tri 2027 (jornada em vídeo, Armaria realista, molduras) — ligadas só para quem está em NOVO_PARA */
 /* liga sozinho para todos a partir de 26/12/2026 (horário de Santarém); antes disso, só para o Felipe testar */
-window.NOVO = { DIA: '2026-12-26',
+window.NOVO = { DIA: '2026-12-26', FIM: '2027-03-26',
   hoje: () => { try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santarem'}).format(new Date()); }catch(e){ return new Date().toISOString().slice(0,10); } },
   on: () => { try{ if(NOVO.hoje() >= NOVO.DIA) return true; return !!ME && /^felipe\b/i.test((ME.name||'').trim()); }catch(e){ return false; } } };
 (()=>{
@@ -62,7 +62,17 @@ J.play=async(o)=>{ if(!NOVO.on()) return origPlay(o);
   const q=`d=${wd}&w=${Math.floor(o.todayIdx/7)}&pc1=${left[0]||'x'}&pc2=${left[1]||'x'}`;
   if(miss) await scene('miss=1');
   await scene(q); fr.classList.remove('on'); fr.src='about:blank';
-  await bonus(o); };
+  await bonus(o);
+  const dia=(o.days[o.todayIdx]||{}).day;
+  if(dia===NOVO.FIM && !localStorage.getItem('lj_fim_'+NOVO.FIM)){ try{ localStorage.setItem('lj_fim_'+NOVO.FIM,'1'); }catch(e){} await finale(); } };
+/* encerramento do trimestre: coroação na Nova Jerusalém (último dia, depois do estudo) */
+const finale=()=>new Promise(ok=>{ const w=document.createElement('div');
+  w.style.cssText='position:fixed;inset:0;z-index:9002;background:#000;display:flex;align-items:center;justify-content:center';
+  w.innerHTML=`<video playsinline preload="auto" style="width:100%;height:100%;object-fit:cover" src="previa/caminho/media/fim_${A.fem?'f':'m'}.mp4"></video><button style="position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:none;border:0;border-radius:14px;padding:13px 26px;font:800 14px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600">Continuar ▸</button>`;
+  document.body.appendChild(w); const v=w.querySelector('video'), b=w.querySelector('button');
+  const end=()=>{ v.pause(); w.remove(); ok(); }; b.onclick=end;
+  v.onended=()=>{ b.style.display='block'; };
+  v.play().catch(()=>{ b.textContent='▶ Toque para assistir'; b.style.display='block'; b.onclick=()=>{ b.style.display='none'; b.onclick=end; v.play().catch(end); }; }); });
 const oc=J.close; J.close=()=>{ if(!NOVO.on()) return oc&&oc(); fr.classList.remove('on'); fr.src='about:blank'; oc&&oc(); };
 })();
 
