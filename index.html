@@ -874,25 +874,20 @@ async function renderChallenge(){
   try{ CH = await rpc('get_challenge'); }catch(e){ return; }
   if(CH){ const fn = ((ME&&ME.name)||'').trim().split(/\s+/)[0] || ''; ['headline','title','body'].forEach(k=>{ if(CH[k]) CH[k] = CH[k].replace(/\{nome\}/gi, fn).replace(/,\s*!/,'!'); }); }
   if(!CH){ el.innerHTML = ''; return; }
-  const st = CH.status==='confirmado' ? `✅ Confirmado pelo professor: +${CH.points} pontos!` : CH.status==='pendente' ? '⏳ Sua pontuação está em análise.' : CH.status==='recusado' ? '⚠️ O professor não encontrou a menção. Fale com ele.' : '';
+  const st = CH.status==='confirmado' ? `✅ Confirmado pelo professor: +${CH.points} pontos!` : CH.status==='pendente' ? '⏳ Desafio em análise!' : CH.status==='recusado' ? '⚠️ O professor não encontrou a menção. Fale com ele.' : '';
   el.innerHTML = `<div class="card chal"><span class="tag">⚡ Desafio da semana · +${CH.points} pts</span><h3>${esc(CH.title)}</h3>
     <p class="hl">${esc(CH.headline)}</p><div class="bd">${esc(CH.body)}</div>
-    ${CH.status==='confirmado' ? '' : `<button class="btn" id="chBtn">${CH.status?'Atualizar envio':'Cumpri o desafio!'}</button>`}
+    ${(CH.status==='confirmado'||CH.status==='pendente') ? '' : `<button class="btn" id="chBtn">${CH.status?'Enviar de novo':'Cumpri o desafio!'}</button>`}
     ${st?`<div class="st">${st}</div>`:''}</div>`;
   const b = $('#chBtn'); if(b) b.onclick = challengeSheet;
   const seenKey = 'lj_ch_' + CH.id;
   if(!store.get(seenKey) && !CH.status){ store.set(seenKey, '1'); setTimeout(()=>challengeSplash(CH), 600); }
 }
 function challengeSheet(){
-  SFX.click();
-  openSheet(`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">⚡ ${esc(CH.title)}</b>
-      <button class="iconbtn" data-close style="background:#E6E7F0;color:var(--ink)">✕</button></div>
-    <p class="muted">Escreva seu @ do Instagram. O professor confere a menção no story e libera os pontos.</p>
-    <textarea id="chNote" maxlength="500" placeholder="Seu @ do Instagram (ex.: @meuperfil)">${esc(CH.note||'')}</textarea>
-    <button class="btn" id="chSend">Enviar para o professor</button>`);
-  $('#chSend').onclick = async ()=>{ try{ await rpc('submit_challenge',{p_note:$('#chNote').value});
-    $('#modal').classList.remove('show'); SFX.fanfare(); confetti(160); buzz([30,40,30]); toast('Desafio enviado! ⚡ Sua pontuação está em análise.'); renderChallenge();
-    if(channel) channel.send({type:'broadcast', event:'update', payload:{}}); }catch(e){ toast(e.message); } };
+  SFX.click(); const b = $('#chBtn'); if(b) b.disabled = true;
+  (async ()=>{ try{ await rpc('submit_challenge',{p_note:''});
+    SFX.fanfare(); confetti(160); buzz([30,40,30]); toast('Desafio em análise! ⏳'); renderChallenge();
+    if(channel) channel.send({type:'broadcast', event:'update', payload:{}}); }catch(e){ if(b) b.disabled = false; toast(e.message); } })();
 }
 function challengeSplash(ch){
   if(t3busy) return; t3busy = true;
