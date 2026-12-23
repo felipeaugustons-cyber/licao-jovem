@@ -872,6 +872,7 @@ let CH = null;
 async function renderChallenge(){
   const el = $('#chal'); if(!el) return;
   try{ CH = await rpc('get_challenge'); }catch(e){ return; }
+  if(CH){ const fn = ((ME&&ME.name)||'').trim().split(/\s+/)[0] || ''; ['headline','title','body'].forEach(k=>{ if(CH[k]) CH[k] = CH[k].replace(/\{nome\}/gi, fn).replace(/,\s*!/,'!'); }); }
   if(!CH){ el.innerHTML = ''; return; }
   const st = CH.status==='confirmado' ? `✅ Confirmado pelo professor: +${CH.points} pontos!` : CH.status==='pendente' ? '⏳ Sua pontuação está em análise.' : CH.status==='recusado' ? '⚠️ O professor não encontrou a menção. Fale com ele.' : '';
   el.innerHTML = `<div class="card chal"><span class="tag">⚡ Desafio da semana · +${CH.points} pts</span><h3>${esc(CH.title)}</h3>
