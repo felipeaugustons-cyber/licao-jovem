@@ -213,7 +213,7 @@ const e = t => String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;
 let UP = null;
 window.leaderExtras = function(){ const h = oLE.apply(this, arguments); if(!NOVO.on()) return h;
   return `<details class="sec" id="tfSec"><summary>📖 Lições futuras · estudo antecipado</summary><div class="in">
-    <p class="muted">Só professores veem. Aqui é só leitura: o “Concluí a leitura” e o quiz continuam liberados apenas no dia de cada lição.</p>
+    <p class="muted">Só professores veem. Aqui é só leitura: o “Concluí a leitura” e o quiz (que vale para você também!) continuam liberados apenas no dia de cada lição.</p>
     <div id="tfList" class="muted">Carregando…</div></div></details>` + h; };
 window.bindLeaderExtras = async function(){ const r = oBLE.apply(this, arguments); if(!NOVO.on()) return r;
   const box = document.getElementById('tfList'); if(!box) return r;
@@ -237,10 +237,6 @@ async function openDay(day){
     if(L && L.kind==='sabado'){ try{ const w = (await weekKeys()).find(x=>x.week_start===weekKey(day)); const buf = await decFile(day, w.strip.split('|')[0]);
         h += `<img src="${URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}))}" style="width:100%;border-radius:10px;border:3px solid #111;margin-bottom:12px" alt="Tirinha da semana">`; }catch(err){} }
     h += L ? `<div class="tfLes">${lessonHTML(L, day, D.lesson_no, D.lesson_title, '')}</div>` : `<p>Texto desta lição ainda não cadastrado.</p>`;
-    const Qs = D.questions||[];
-    if(Qs.length){ h += `<div style="margin-top:16px;padding:14px;border-radius:14px;background:#F3F4F8"><b>❓ Perguntas do quiz</b> <small class="muted">(resposta certa em verde)</small>`;
-      Qs.forEach((q,i)=>{ h += `<div style="margin-top:12px"><b>${q.bonus?'⭐ Bônus':(i+1)+'.'}</b> ${e(q.prompt)}<div style="margin-top:6px">${(q.options||[]).map((o,k)=>`<div style="padding:7px 10px;margin:4px 0;border-radius:10px;${k===q.correct?'background:#DDF5E5;color:#14653A;font-weight:700':'background:#fff'}">${k===q.correct?'✓ ':''}${e(o)}</div>`).join('')}</div>${q.ref?`<small class="muted">${e(q.ref)}</small>`:''}</div>`; });
-      h += `</div>`; }
     body.className = ''; body.innerHTML = h;
     body.querySelectorAll('.tfLes .notes, .tfLes .lbtn, .tfLes textarea').forEach(x=>x.remove());
     body.querySelectorAll('.tfLes .ltxt').forEach(x=>x.classList.add('open'));
