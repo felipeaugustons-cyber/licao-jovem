@@ -1369,12 +1369,12 @@ async function renderLider(){
   const why = r => [r.absent ? `faltou ${r.missed} dos últimos ${r.possible} dias` : '', r.low ? `${r.points} pts, menos da metade da média (${r.avg})` : ''].filter(Boolean).join(' · ');
   const rk = Object.values(RISK).sort((a,b)=>(b.missed-a.missed)||(a.points-b.points));
   el.innerHTML = `<div class="card"><span class="tag">Hoje</span><p style="margin:10px 0 0"><b>${readN} de ${actN}</b> já fizeram a leitura de hoje.</p></div>
-    <div class="card apoio"><b>⚠️ Precisam de apoio</b><p class="muted" style="margin:4px 0 8px">Quem faltou 3 ou mais dos últimos 7 dias, ou está com menos da metade da pontuação média do grupo. Os nomes ficam em vermelho nesta aba. Só você vê.</p>
-      ${rk.length ? rk.map(r=>`<div class="arow"><span class="risk">${esc(r.name)}</span><small>${why(r)}</small></div>`).join('') : '<p class="muted">Ninguém em alerta agora. 🙌</p>'}</div>
-    <div class="card"><b>Extrato de pontos</b><p class="muted" style="margin:4px 0 10px">De onde vem a pontuação de cada participante. Toque no nome para ver dia a dia.</p>
+    <details class="sec apoio"><summary>⚠️ Precisam de apoio (${rk.length})</summary><div class="in"><p class="muted" style="margin:0 0 8px">Quem faltou 3 ou mais dos últimos 7 dias, ou está com menos da metade da pontuação média do grupo. Os nomes ficam em vermelho nesta aba. Só você vê.</p>
+      ${rk.length ? rk.map(r=>`<div class="arow"><span class="risk">${esc(r.name)}</span><small>${why(r)}</small></div>`).join('') : '<p class="muted">Ninguém em alerta agora. 🙌</p>'}</div></details>
+    <details class="sec"><summary>📊 Extrato de pontos</summary><div class="in"><p class="muted" style="margin:0 0 10px">De onde vem a pontuação de cada participante. Toque no nome para ver dia a dia.</p>
       <div class="seg" id="xseg"><div class="pill" id="xpill"></div><button data-k="week" class="${xScope==='week'?'on':''}">Semana</button><button data-k="quarter" class="${xScope==='quarter'?'on':''}">Trimestre</button></div>
       <div class="formula">Total = Leitura (10 por dia) + Quiz (10 por acerto) + Pergunta bônus de sexta (10) + Sequência (20 por semana com os 7 dias completos) + Presença (${ATT} por sábado na classe) + Desafio da semana (10, depois que você confirma)</div>
-      <div id="extrato"><p class="muted">Carregando…</p></div></div>
+      <div id="extrato"><p class="muted">Carregando…</p></div></div></details>
     <div class="card"><b>Adicionar jovem</b><p class="muted" style="margin:4px 0 12px">Passe o nome e o PIN para a pessoa entrar.</p>
       <input id="nName" placeholder="Nome"><input id="nPin" placeholder="PIN provisório (4 números)" inputmode="numeric" maxlength="4"><p class="muted small" style="margin:2px 0 8px">É provisório: no primeiro acesso o jovem cria o PIN definitivo dele.</p>
       <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="nAdm" style="width:auto;margin:0"> É professor(a)</label>
@@ -1382,7 +1382,7 @@ async function renderLider(){
       <select id="nGen" style="margin-bottom:12px"><option value="m">Guerreiro (masculino)</option><option value="f">Guerreira (feminino)</option></select>
       <button class="btn" id="nAdd">Adicionar</button></div>
     <div class="card"><b>Participantes</b><p class="muted" style="margin:4px 0 6px">“Presente” dá +${ATT} pela classe deste sábado. 🔔 = notificação ativada (${ms.filter(m=>m.push>0).length} de ${ms.filter(m=>m.active).length}).</p>
-      ${ms.map(m=>`<div class="mrow" style="opacity:${m.active?1:.45}"><div class="nm ${RISK[m.id]?'risk':''}">${esc(m.name)}${m.push>0?' <span title="Notificação ativada">🔔</span>':''} ${m.is_admin?`<span class="chip">${(m.title||'Professor').toLowerCase()}</span>`:''}${RISK[m.id]?`<small class="rwhy">⚠️ ${why(RISK[m.id])}</small>`:''}</div>
+      ${ms.map(m=>`<div class="mrow" style="opacity:${m.active?1:.45}"><div class="nm ${RISK[m.id]?'risk':''}">${esc(m.name)}${m.push>0?' <span title="Notificação ativada">🔔</span>':''} ${m.is_admin?`<span class="chip">${(m.title||'Professor').toLowerCase()}</span>`:''}</div>
         <span class="chip ${m.read_today?'ok':''}">${m.read_today?'leu hoje':'pendente'}</span>
         <button class="toggle ${m.present?'on':''}" data-p="${m.id}" data-v="${m.present}">Presente</button>
         <button class="toggle" data-gen="${m.id}" data-g="${m.gender||'m'}" title="Guerreiro ou guerreira">${m.gender==='f'?'♀':'♂'}</button>
@@ -1443,7 +1443,8 @@ function leaderExtras(){
     <p class="muted small" id="chInfo" style="margin:8px 0 0"></p>
     <b style="display:block;margin-top:16px">Confirmar menções</b><p class="muted small" style="margin:4px 0 8px">Confira no Instagram da Sociedade se o story marcou vocês. Toque em ✓ para dar os pontos ou ✗ se não achou. Stories somem em 24 horas: confira no mesmo dia.</p><div id="chSubs"><p class="muted">Carregando…</p></div></div></details>
   <details class="sec"><summary>📲 Relatório para o WhatsApp</summary><div class="in">
-    <p class="muted">Resumo da semana pronto para mandar no grupo.</p>
+    <p class="muted">Resumo pronto para mandar no grupo.</p>
+    <div class="seg" id="repSeg" style="margin-bottom:10px"><div class="pill" id="repPill"></div><button data-k="week" class="on">Semanal</button><button data-k="quarter">Trimestral</button></div>
     <textarea id="repTxt" style="min-height:200px">Gerando…</textarea>
     <div style="display:flex;gap:8px"><button class="btn ghost" id="repCopy">Copiar</button><button class="btn" id="repWa">Abrir WhatsApp</button></div></div></details>
   <details class="sec"><summary>🎁 Prêmios e bônus de presença</summary><div class="in">
@@ -1509,13 +1510,14 @@ async function bindLeaderExtras(){
   loadSubs();
 
   // relatório
-  try{
-    const sc = await rpc('admin_scores',{p_scope:'week'});
-    const rows = sc.map(r=>({n:r.name, t:total(r.b), perf:r.b.dias.filter(d=>d.total&&d.acertos===d.total).length, lidos:r.b.dias_lidos, dias:r.b.dias.length}));
+  const genRep = async (scope)=>{ try{
+    $('#repTxt').value = 'Gerando…'; const Q = scope==='quarter';
+    const sc = await rpc('admin_scores',{p_scope:scope});
+    const rows = sc.map(r=>({n:r.name, t:total(r.b), perf:r.b.dias.filter(d=>d.total&&d.acertos===d.total).length, lidos:r.b.dias_lidos, dias:r.b.dias.length})).sort((x,y)=>y.t-x.t);
     const med = ['🥇','🥈','🥉'];
-    const lines = [`📊 *Lição Jovem — Ranking da semana*`, DAY?`Lição ${DAY.lesson_no} · ${DAY.lesson_title}`:'', ''];
+    const lines = [`📊 *Lição Jovem — Ranking ${Q?'do trimestre':'da semana'}*`, DAY?`Lição ${DAY.lesson_no} · ${DAY.lesson_title}`:'', ''];
     rows.slice(0,3).forEach((r,i)=>{ if(r.t>0) lines.push(`${med[i]} ${r.n} — ${r.t} pts`); });
-    if(rows[0] && rows[0].t>0) lines.push('', `⭐ Liderando a semana: *${rows[0].n}*`);
+    if(rows[0] && rows[0].t>0) lines.push('', `⭐ Liderando ${Q?'o trimestre':'a semana'}: *${rows[0].n}*`);
     const perf = rows.filter(r=>r.perf>0).map(r=>`${r.n} (${r.perf})`); if(perf.length) lines.push(`🎯 Dias perfeitos: ${perf.join(', ')}`);
     const fiel = rows.filter(r=>r.lidos===r.dias && r.dias>0).map(r=>r.n); if(fiel.length) lines.push(`🔥 Leram todos os dias: ${fiel.join(', ')}`);
     lines.push('', '⏰ O estudo de hoje vale até 23:59. Bora! 📖', location.origin + location.pathname);
@@ -1523,7 +1525,10 @@ async function bindLeaderExtras(){
     $('#repTxt').value = txt;
     $('#repCopy').onclick = async ()=>{ try{ await navigator.clipboard.writeText($('#repTxt').value); SFX.read(); toast('Copiado!'); }catch(e){ $('#repTxt').select(); toast('Selecione e copie o texto.'); } };
     $('#repWa').onclick = ()=>{ SFX.click(); open('https://wa.me/?text='+encodeURIComponent($('#repTxt').value), '_blank'); };
-  }catch(e){}
+  }catch(e){} };
+  genRep('week');
+  document.querySelectorAll('#repSeg button').forEach(b=>b.onclick=()=>{ SFX.click(); document.querySelectorAll('#repSeg button').forEach(x=>x.classList.toggle('on',x===b));
+    $('#repPill').style.transform = b.dataset.k==='week'?'translateX(0)':'translateX(100%)'; genRep(b.dataset.k); });
   // prêmios
   const readPrz = ()=>[...document.querySelectorAll('#przBox .przrow')].map(r=>[r.querySelector('.e').value.trim(), r.querySelector('.n').value.trim(), r.querySelector('.d').value.trim()]).filter(p=>p[1]);
   $('#przAdd').onclick = ()=>{ SFX.click(); $('#przBox').insertAdjacentHTML('beforeend', `<div class="przrow"><input class="e" value="🎉" maxlength="4"><input class="n" placeholder="Nome"><input class="d" placeholder="Descrição"></div>`); };
