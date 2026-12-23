@@ -1110,7 +1110,6 @@ async function renderHoje(){
       <div class="lwrap" id="ltext" data-day="${DAY.day}"></div>
       <p class="muted" style="margin:0 0 14px">${wd===5 && DAY.bonus ? '⭐ Hoje tem pergunta bônus valendo 10 pontos!' : esc(DAY.hint||'')}</p>
       <button class="btn ${DAY.read?'done':''}" id="bRead">${DAY.read?'<span class="check">✓</span> Leitura concluída':'Concluí a leitura · +10'}</button>
-      <a class="btn nolesson" href="https://sabbath-school.adventech.io/pt/2026-04-cq" target="_blank" rel="noopener">Estou sem lição! 🥹<span>Abrir a lição online</span></a>
       <p class="muted" style="font-size:12px;text-align:center;margin:10px 0 0">⏰ Vale até 23:59 de hoje</p>
     </div>
     <div id="quiz"></div><div id="dialog"></div><div id="remind"></div></section></div>`;
