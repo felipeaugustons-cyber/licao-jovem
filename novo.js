@@ -133,6 +133,7 @@ const PVQ = Q.get('previa');
 const PV = PVQ ? (/^\d{4}-\d\d-\d\d$/.test(PVQ) ? PVQ : '2026-12-26') : null;
 const isFel = () => { try{ return !!ME && /^felipe\b/i.test((ME.name||'').trim()); }catch(e){ return false; } };
 const pvOn = () => !!PV && isFel();
+const markPv = () => { try{ if(isFel()) localStorage.setItem('lj_pv','1'); else if(typeof ME!=='undefined' && ME) localStorage.removeItem('lj_pv'); else setTimeout(markPv, 800); }catch(e){} }; markPv();
 const realHoje = NOVO.hoje;
 NOVO.hoje = () => pvOn() ? PV : realHoje();
 const wineTime = () => { const h = NOVO.hoje(); return h >= '2026-12-26' && h <= '2027-03-26'; };
@@ -177,7 +178,7 @@ window.rpc = async (fn, args={}) => {
 /* barra da prévia: escolhe o dia da semana */
 const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const bar = () => {
-  if(!pvOn()){ if(!window.ME) return setTimeout(bar, 600); return; }
+  if(!pvOn()){ if(typeof ME==='undefined' || !ME) return setTimeout(bar, 600); return; }
   if(document.getElementById('pvBar')) return;
   const s = document.createElement('style'); s.textContent = `#pvBar{position:fixed;left:0;right:0;top:0;z-index:9000;background:#1A1A22;color:#fff;font:600 12px/1.2 system-ui,sans-serif;padding:6px 8px calc(6px);display:flex;gap:6px;align-items:center;overflow-x:auto;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 #pvBar b{white-space:nowrap;color:#F5B83D;margin-right:2px}#pvBar a{white-space:nowrap;color:#fff;text-decoration:none;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.12)}#pvBar a.on{background:#B6405A}

@@ -11,6 +11,14 @@
 <link rel="stylesheet" href="journey.css">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<script>/* tema vinho do 1º trimestre 2027: entra sozinho em 26/12 (antes, só na prévia do Felipe) */
+(function(){try{var h;try{h=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santarem'}).format(new Date())}catch(e){h=new Date().toISOString().slice(0,10)}
+var pv=/[?&]previa=/.test(location.search)&&localStorage.getItem('lj_pv')==='1';
+if(!(pv||(h>='2026-12-26'&&h<='2027-03-26')))return;
+window.LJ_WINE={c1:'#7E1A24',c2:'#B6405A',accent:'#4FA3D1'};
+var r=document.documentElement.style;r.setProperty('--c1','#7E1A24');r.setProperty('--c2','#B6405A');r.setProperty('--accent','#4FA3D1');
+var m=document.querySelector('meta[name=theme-color]');if(m)m.content='#7E1A24';
+var i=document.querySelector('link[rel=icon]');if(i)i.href='icon2027-192.png';var t=document.querySelector('link[rel=apple-touch-icon]');if(t)t.href='icon2027-180.png';}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -638,7 +646,7 @@ function countUp(el, to){ const from = parseInt(el.textContent)||0; if(from===to
 let toastT; function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
 
 /* ===== TEMA DO TRIMESTRE (vem do banco) ===== */
-function applyTheme(t){ if(!t) return; const r=document.documentElement.style;
+function applyTheme(t){ if(!t) return; if(window.LJ_WINE) t={...t,...window.LJ_WINE}; const r=document.documentElement.style;
   ['c1','c2','accent','ink','gold'].forEach(k=>{ if(t[k]) r.setProperty('--'+k, t[k]); });
   const m=document.querySelector('meta[name=theme-color]'); if(m && t.c1) m.content=t.c1; THEME=t; }
 let THEME=null;
