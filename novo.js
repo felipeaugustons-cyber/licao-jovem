@@ -204,43 +204,4 @@ body.pvb{padding-top:38px}`;
 bar();
 })();
 
-/* ===== Professores: lições futuras para estudo antecipado (só leitura; leitura e quiz continuam só no dia) ===== */
-(()=>{
-const oLE = window.leaderExtras, oBLE = window.bindLeaderExtras;
-if(!oLE || !oBLE) return;
-const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-const e = t => String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let UP = null;
-window.leaderExtras = function(){ const h = oLE.apply(this, arguments); if(!NOVO.on()) return h;
-  return `<details class="sec" id="tfSec"><summary>📖 Lições futuras · estudo antecipado</summary><div class="in">
-    <p class="muted">Só professores veem. Aqui é só leitura: o “Concluí a leitura” e o quiz (que vale para você também!) continuam liberados apenas no dia de cada lição.</p>
-    <div id="tfList" class="muted">Carregando…</div></div></details>` + h; };
-window.bindLeaderExtras = async function(){ const r = oBLE.apply(this, arguments); if(!NOVO.on()) return r;
-  const box = document.getElementById('tfList'); if(!box) return r;
-  try{ UP = await rpc('teacher_upcoming'); }catch(err){ box.textContent = 'Não foi possível carregar.'; return r; }
-  try{ const W = await weekKeys(); (UP.weeks||[]).forEach(w=>{ if(!W.find(x=>x.week_start===w.week_start)) W.push(w); }); }catch(err){}
-  if(!UP.days || !UP.days.length){ box.textContent = 'Nenhuma lição futura cadastrada ainda.'; return r; }
-  let last = null, h = '';
-  UP.days.forEach(d=>{ if(d.lesson_no!==last){ last = d.lesson_no; h += `<div style="margin:12px 0 6px;font-weight:800;color:var(--c1)">Lição ${d.lesson_no} · ${e(d.lesson_title)}</div>`; }
-    const x = new Date(d.day+'T12:00:00');
-    h += `<button class="btn ghost tfDay" data-d="${d.day}" style="display:flex;justify-content:space-between;align-items:center;width:100%;margin:5px 0;text-align:left;background:#F3F4F8;color:var(--ink);box-shadow:none"><span><b>${WD[x.getDay()]} ${x.getDate()}/${x.getMonth()+1}</b> · ${e(d.section)}<br><small style="opacity:.75">${e(d.title)}</small></span><span>›</span></button>`; });
-  box.className = ''; box.innerHTML = h;
-  box.querySelectorAll('.tfDay').forEach(b=>b.onclick=()=>openDay(b.dataset.d));
-  return r; };
-async function openDay(day){
-  openSheet(`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">📖 Estudo antecipado</b><button class="iconbtn" data-close style="background:#E6E7F0;color:var(--ink)">✕</button></div><div id="tfBody" class="muted" style="margin-top:10px">Carregando…</div>`);
-  const body = document.getElementById('tfBody');
-  try{
-    const [D, L] = await Promise.all([rpc('teacher_day',{p_day:day}), fetchLesson(day)]);
-    if(!D){ body.textContent = 'Lição não encontrada.'; return; }
-    let h = '';
-    if(L && L.kind==='sabado'){ try{ const w = (await weekKeys()).find(x=>x.week_start===weekKey(day)); const buf = await decFile(day, w.strip.split('|')[0]);
-        h += `<img src="${URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}))}" style="width:100%;border-radius:10px;border:3px solid #111;margin-bottom:12px" alt="Tirinha da semana">`; }catch(err){} }
-    h += L ? `<div class="tfLes">${lessonHTML(L, day, D.lesson_no, D.lesson_title, '')}</div>` : `<p>Texto desta lição ainda não cadastrado.</p>`;
-    body.className = ''; body.innerHTML = h;
-    body.querySelectorAll('.tfLes .notes, .tfLes .lbtn, .tfLes textarea').forEach(x=>x.remove());
-    body.querySelectorAll('.tfLes .ltxt').forEach(x=>x.classList.add('open'));
-    if(!document.getElementById('tfCss')){ const st=document.createElement('style'); st.id='tfCss'; st.textContent='.tfLes .lmore{display:block!important;max-height:none!important;overflow:visible!important;opacity:1!important}'; document.head.appendChild(st); }
-  }catch(err){ body.textContent = 'Não foi possível abrir: ' + (err.message||err); }
-}
-})();
+/* ===== Professores: estudo antecipado agora fica na aba Hoje (index.html: loadFut) ===== */

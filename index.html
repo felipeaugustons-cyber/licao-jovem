@@ -495,6 +495,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 .lv-play{width:68px;height:68px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:28px;padding-left:6px;backdrop-filter:blur(4px);box-shadow:0 0 0 3px rgba(255,255,255,.75)}
 .lv-ld{color:#fff;font:600 14px system-ui;background:rgba(0,0,0,.55);padding:8px 14px;border-radius:20px}
 .lp-tab{overflow-x:auto;margin:4px -4px 14px;-webkit-overflow-scrolling:touch}.lp-tab table{border-collapse:separate;border-spacing:2px;font-size:12.5px;line-height:1.3;min-width:520px}.lp-tab th,.lp-tab td{padding:7px 8px;text-align:left;vertical-align:top}.lp-tab thead th{background:var(--accent,#4FA3D1);color:#fff;font-weight:700}.lp-tab thead th:first-child{background:none}.lp-tab tbody th{background:color-mix(in srgb,var(--accent,#4FA3D1) 35%,#fff);font-weight:700}.lp-tab tbody td{background:#f3f5f8}
+.dnav button.fu{border-style:dashed;opacity:.85}
 </style>
 </head>
 <body>
@@ -1067,8 +1068,21 @@ function onPage(i){
   if(i === PGI && $('#dpager').style.height) return; PGI = i; fitPager();
   document.querySelectorAll('#dnav button').forEach((b,k)=>b.classList.toggle('on', k===i));
   const ch = document.querySelector('#dnav button.on'); if(ch) ch.scrollIntoView({block:'nearest', inline:'center', behavior:'smooth'});
-  [i-1, i, i+1].forEach(k=>{ const d = PAGES[k]; if(d && d.past) loadPast(d); });
+  [i-1, i, i+1].forEach(k=>{ const d = PAGES[k]; if(d && d.past) loadPast(d); if(d && d.fut) loadFut(d); });
   const top = $('#dpager').getBoundingClientRect().top; if(top < 0) scrollBy({top: top - 70, behavior:'smooth'});
+}
+async function loadFut(d){
+  const sec = document.querySelector(`.dpg[data-day="${d.day}"]`); if(!sec || sec.dataset.ok) return; sec.dataset.ok = '1';
+  const wrap = sec.querySelector('.lwrap');
+  try{ const L = await fetchLesson(d.day); if(!L){ wrap.innerHTML = '<p class="muted">Texto desta lição ainda não cadastrado.</p>'; fitPager(); return; }
+    let h = '';
+    if(L.kind === 'sabado'){ try{ const w = (await weekKeys()).find(x=>x.week_start===weekKey(d.day)); const buf = await decFile(d.day, w.strip.split('|')[0]);
+        h += `<div class="tira" style="margin-bottom:12px"><div class="im"><img src="${URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}))}" alt="Tirinha da semana" style="width:100%;display:block"></div></div>`; }catch(e){} }
+    wrap.innerHTML = h + lessonHTML(L, d.day, d.info.lesson_no, d.info.lesson_title, '');
+    wrap.querySelectorAll('.notes').forEach(x=>x.remove());
+    const b = wrap.querySelector('.lbtn'); if(b) b.onclick = ()=>{ SFX.click(); const o = wrap.querySelector('.ltxt').classList.toggle('open'); b.textContent = o ? 'Mostrar menos ▴' : 'Continuar lendo ▾'; fitPager(); };
+  }catch(e){ wrap.innerHTML = '<p class="muted">Não foi possível abrir a lição.</p>'; }
+  fitPager();
 }
 async function loadPast(d){
   const sec = document.querySelector(`.dpg[data-day="${d.day}"]`); if(!sec || sec.dataset.ok) return; sec.dataset.ok = '1';
@@ -1093,6 +1107,12 @@ async function renderHoje(){
   const known = new Map((prog ? prog.days : []).map(x=>[x.day, x]));
   const past = []; for(let d = from; d < DAY.day; d = addDays(d, 1)) if(known.has(d)) past.push(d);
   PAGES = past.map(d=>({day:d, past:true, info:known.get(d)})).concat([{day:DAY.day, past:false}]);
+  /* professores: próximas 2 semanas para estudo antecipado (só leitura) */
+  let fut = [];
+  if(ME && ME.is_admin && window.NOVO && NOVO.on()){ try{ const up = await rpc('teacher_upcoming'); const W = await weekKeys();
+      (up.weeks||[]).forEach(w=>{ if(!W.find(x=>x.week_start===w.week_start)) W.push(w); });
+      fut = (up.days||[]).filter(x=>x.day > DAY.day && x.day <= addDays(DAY.day, 14)); }catch(e){} }
+  const TI = PAGES.length - 1; PAGES = PAGES.concat(fut.map(x=>({day:x.day, fut:true, info:x})));
   const short = d => { const x = new Date(d+'T12:00:00'); return `${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][x.getDay()]} ${x.getDate()}`; };
   const stat = x => !x ? '' : (x.pre && !x.read) ? `<span class="rvst">🕊️ Antes do seu início · só leitura</span>` : x.read ? `<span class="rvst ok">✅ Estudado · ${x.correct} de ${x.total} acertos</span>` : `<span class="rvst no">⚠️ Não estudado neste dia · sem pontos</span>`;
   const pastHTML = p => `<section class="dpg past" data-day="${p.day}"><div class="card rv">
@@ -1100,10 +1120,16 @@ async function renderHoje(){
       <div class="rvinfo"><div class="title display">…</div></div>
       <p class="rvnote">Só leitura: o quiz e a leitura valeram até 23:59 deste dia. Destaques e anotações continuam valendo.</p>
       <div class="lwrap" data-day="${p.day}"><p class="muted small">Carregando a lição…</p></div>
-      <p class="rvswipe">${p === PAGES[PAGES.length-2] ? 'Deslize para a esquerda para voltar a hoje ▸' : '◂ Deslize para a direita: dia anterior · para a esquerda: dia seguinte ▸'}</p></div></section>`;
-  el.innerHTML = (past.length ? `<div class="dnav" id="dnav">${PAGES.map((p,i)=>`<button data-i="${i}" class="${p.past ? (p.info && p.info.read ? 'r' : (p.info && p.info.pre ? '' : 'm')) : 'hj'}">${p.past ? short(p.day) : 'Hoje'}</button>`).join('')}</div>` : '') +
+      <p class="rvswipe">${p === PAGES[TI-1] ? 'Deslize para a esquerda para voltar a hoje ▸' : '◂ Deslize para a direita: dia anterior · para a esquerda: dia seguinte ▸'}</p></div></section>`;
+  const futHTML = p => `<section class="dpg fut" data-day="${p.day}"><div class="card rv">
+      <div class="rvbar"><span>📖 Estudo antecipado · ${fmtDate(p.day)}</span><span class="rvst">👩‍🏫 Só professores</span></div>
+      <div class="rvinfo"><span class="tag">Lição ${p.info.lesson_no} · ${esc(p.info.section)}</span><div class="title display">${esc(p.info.title)}</div><div class="refs">📖 ${esc(p.info.refs||'')}</div></div>
+      <p class="rvnote">Só leitura: o “Concluí a leitura” e o quiz (que vale para você também!) liberam no dia desta lição.</p>
+      <div class="lwrap" data-day="${p.day}"><p class="muted small">Carregando a lição…</p></div>
+      <p class="rvswipe">◂ Deslize para a direita: dia anterior · para a esquerda: dia seguinte ▸</p></div></section>`;
+  el.innerHTML = (PAGES.length > 1 ? `<div class="dnav" id="dnav">${PAGES.map((p,i)=>`<button data-i="${i}" class="${p.past ? (p.info && p.info.read ? 'r' : (p.info && p.info.pre ? '' : 'm')) : p.fut ? 'fu' : 'hj'}">${(p.past||p.fut) ? short(p.day) : 'Hoje'}</button>`).join('')}</div>` : '') +
     `<div class="dpager" id="dpager">${PAGES.filter(p=>p.past).map(pastHTML).join('')}<section class="dpg today" data-day="${DAY.day}">
-    ${past.length ? `<p class="swhint">◂ Deslize para a direita para reler os dias anteriores</p>` : ''}
+    ${past.length ? `<p class="swhint">◂ Deslize para a direita para reler os dias anteriores</p>` : ''}${fut.length ? `<p class="swhint">Deslize para a esquerda: estudo antecipado (só professores) ▸</p>` : ''}
     ${sat && past.length ? '<div class="card prep" id="prep"><span class="tag">⛪ Prepare-se para a classe</span><p class="muted small">Carregando seus destaques da semana…</p></div>' : ''}
     ${tira}<div id="chal"></div>
     <div class="card">
@@ -1116,15 +1142,15 @@ async function renderHoje(){
       <button class="btn ${DAY.read?'done':''}" id="bRead">${DAY.read?'<span class="check">✓</span> Leitura concluída':'Concluí a leitura · +10'}</button>
       <p class="muted" style="font-size:12px;text-align:center;margin:10px 0 0">⏰ Vale até 23:59 de hoje</p>
     </div>
-    <div id="quiz"></div><div id="dialog"></div><div id="remind"></div></section></div>`;
+    <div id="quiz"></div><div id="dialog"></div><div id="remind"></div></section>${PAGES.filter(p=>p.fut).map(futHTML).join('')}</div>`;
   $('#bRead').onclick = markRead;
-  const pg = $('#dpager'); PGI = PAGES.length - 1; pg.scrollLeft = pg.scrollWidth;
+  const pg = $('#dpager'); PGI = TI; pg.scrollLeft = pg.children[TI].offsetLeft;
   let st = null; pg.addEventListener('scroll', ()=>{ clearTimeout(st); st = setTimeout(()=>onPage(Math.round(pg.scrollLeft / pg.clientWidth)), 90); }, {passive:true});
   document.querySelectorAll('#dnav button').forEach(b=>b.onclick = ()=>{ SFX.click(); setPage(+b.dataset.i); });
-  if($('#dnav')) requestAnimationFrame(()=>{ const c = $('#dnav'); c.scrollLeft = c.scrollWidth; document.querySelectorAll('#dnav button')[PGI].classList.add('on'); });
+  if($('#dnav')) requestAnimationFrame(()=>{ pg.scrollLeft = pg.children[TI].offsetLeft; const c = $('#dnav'), bt = document.querySelectorAll('#dnav button')[PGI]; bt.classList.add('on'); bt.scrollIntoView({block:'nearest', inline:'center'}); });
   new ResizeObserver(()=>fitPager()).observe(pg.children[PGI]);
   pg.querySelectorAll('.dpg').forEach(s=>new ResizeObserver(()=>{ if(pg.children[PGI] === s) fitPager(); }).observe(s));
-  if(PAGES.length > 1) loadPast(PAGES[PAGES.length-2]);
+  if(TI > 0) loadPast(PAGES[TI-1]); if(PAGES[TI+1]) loadFut(PAGES[TI+1]);
   mountLesson($('#ltext'), DAY.day, DAY.lesson_no, DAY.lesson_title);
   loadStrip(); renderQuiz(); renderDialog(); renderRemind(); renderChallenge(); fitPager();
   if(sat && past.length) buildPrep(past);
