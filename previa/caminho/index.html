@@ -118,6 +118,6 @@ if(Q.get('d')) cur=+Q.get('d');
 if(Q.get('miss')) miss=true;
 if(Q.get('pts')) DAYS[7].p='+'+Q.get('pts')+' pontos · te espero no próximo sábado!';
 load();
-if(Q.get('auto')){ document.querySelector('.bar').style.display='none'; document.querySelector('.tag').style.display='none'; document.querySelectorAll('.d').forEach(c=>c.style.pointerEvents='none'); const hint=document.querySelector('.tt+div'); if(hint) hint.style.display='none';
+if(Q.get('auto')){ { const st=document.createElement('style'); st.textContent='.days .d{pointer-events:none!important;cursor:default!important}'; document.head.appendChild(st); } document.querySelector('.bar').style.display='none'; document.querySelector('.tag').style.display='none'; document.querySelectorAll('.d').forEach(c=>c.style.pointerEvents='none'); const hint=document.querySelector('.tt+div'); if(hint) hint.style.display='none';
   v.addEventListener('ended',()=>{ setTimeout(()=>{ const b=document.createElement('button'); b.textContent='Continuar ▸'; b.style.cssText='position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);border:0;border-radius:14px;padding:13px 26px;font:800 15px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600;z-index:20'; b.onclick=()=>parent.postMessage('caminho-done','*'); document.getElementById('st').appendChild(b); },1800); }); }
 </script></body></html>
