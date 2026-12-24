@@ -1,6 +1,8 @@
 /* Novidades do 1º tri 2027 (jornada em vídeo, Armaria realista, molduras) — ligadas só para quem está em NOVO_PARA */
 /* liga sozinho para todos a partir de 26/12/2026 (horário de Santarém); antes disso, só para o Felipe testar */
 window.NOVO = { DIA: '2026-12-26', FIM: '2027-03-26',
+  /* só o Felipe vê (prévias que ainda não foram aprovadas para todos) */
+  so: () => { try{ return !!ME && /^felipe\b/i.test((ME.name||'').trim()); }catch(e){ return false; } },
   hoje: () => { try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santarem'}).format(new Date()); }catch(e){ return new Date().toISOString().slice(0,10); } },
   on: () => { try{ if(NOVO.hoje() >= NOVO.DIA) return true; return !!ME && /^felipe\b/i.test((ME.name||'').trim()); }catch(e){ return false; } } };
 (()=>{
