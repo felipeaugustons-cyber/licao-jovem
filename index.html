@@ -158,8 +158,8 @@ nav button.on .i{transform:translateY(-2px) scale(1.15)}
 .prize:last-child{border:0}.prize .em{font-size:30px}
 
 /* líder */
-.mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EEF0F6}
-.mrow .nm{flex:1;font-weight:600}
+.mrow{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid #EEF0F6}
+.mrow .nm{flex:1;font-weight:600;min-width:52px}.mrow .toggle{padding-left:9px;padding-right:9px}.mrow .toggle[data-del]{padding-left:8px;padding-right:8px}
 .chip{font-size:11px;font-weight:700;padding:4px 8px;border-radius:99px;background:#EEF0F6;color:var(--muted)}
 .chip.ok{background:color-mix(in srgb,var(--accent) 25%,#fff);color:#2f7d75}
 .toggle{padding:8px 12px;border-radius:10px;font-weight:700;font-size:12px;background:#EEF0F6;color:var(--muted)}
@@ -1412,7 +1412,7 @@ async function renderLider(){
         <span class="chip ${m.read_today?'ok':''}">${m.read_today?'leu hoje':'pendente'}</span>
         <button class="toggle ${m.present?'on':''}" data-p="${m.id}" data-v="${m.present}">Presente</button>
         <button class="toggle" data-gen="${m.id}" data-g="${m.gender||'m'}" title="Guerreiro ou guerreira">${m.gender==='f'?'♀':'♂'}</button>
-        <button class="toggle" data-pin="${m.id}" data-n="${esc(m.name)}">PIN</button></div>`).join('')}</div>`;
+        <button class="toggle" data-pin="${m.id}" data-n="${esc(m.name)}">PIN</button>${ME && m.id===ME.id ? '' : `<button class="toggle" data-del="${m.id}" data-n="${esc(m.name)}" title="Excluir" style="color:#C0392B">🗑️</button>`}</div>`).join('')}</div>`;
   $('#xpill').style.transform = xScope==='week'?'translateX(0)':'translateX(100%)';
   el.querySelectorAll('#xseg button').forEach(b=>b.onclick=()=>{ SFX.click(); xScope=b.dataset.k;
     el.querySelectorAll('#xseg button').forEach(x=>x.classList.toggle('on',x===b));
@@ -1424,6 +1424,10 @@ async function renderLider(){
   el.insertAdjacentHTML('beforeend', leaderExtras());
   bindLeaderExtras();
   el.querySelectorAll('[data-gen]').forEach(b=>b.onclick=async()=>{ const g = b.dataset.g==='f' ? 'm' : 'f'; try{ await rpc('admin_set_gender',{p_member:b.dataset.gen, p_gender:g}); SFX.click(); toast(g==='f' ? 'Agora com a guerreira.' : 'Agora com o guerreiro.'); if(b.dataset.gen===ME.id){ ME.gender = g; Armor.setFem(g==='f'); } renderLider(); }catch(e){ toast(e.message); } });
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ SFX.click();
+    openSheet(`<b style="font-size:17px">Excluir ${esc(b.dataset.n)}?</b><p class="muted" style="margin:8px 0 16px">Ele sai do app e do ranking, e todos os pontos, leituras, presenças e peças da armadura dele são apagados. Isso não pode ser desfeito.</p>
+      <button class="btn" id="delOk" style="background:#C0392B">Sim, excluir</button><button class="btn ghost" data-close style="margin-top:8px">Cancelar</button>`);
+    $('#delOk').onclick = async ()=>{ try{ await rpc('admin_delete_member',{p_member:b.dataset.del}); $('#modal').classList.remove('show'); toast(b.dataset.n+' foi excluído.'); renderLider(); }catch(e){ toast(e.message); } }; });
   el.querySelectorAll('[data-pin]').forEach(b=>b.onclick=async()=>{ const p = prompt(`PIN provisório de 4 números para ${b.dataset.n} (ele cria o definitivo ao entrar):`); if(!p) return;
     try{ await rpc('admin_set_pin',{p_member:b.dataset.pin, p_pin:p}); toast('PIN provisório definido. Envie para o jovem.'); }catch(e){ toast(e.message); } });
 }
