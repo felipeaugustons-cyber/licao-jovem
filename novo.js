@@ -242,7 +242,7 @@ async function drawPray(){
     const nm = T.kind==='oracao' ? 'Oração no grupo' : T.kind==='audio' ? 'Áudio da quarta' : 'Ilustração de sábado';
     h += `<div class="card pray pfc" data-w="${T.week_start}" data-k="${T.kind}" style="background:linear-gradient(160deg,#fff 0%,#EEF4FF 100%);border-color:rgba(79,163,209,.45)"><span class="tag" style="background:#4FA3D1;color:#fff">🎓 Desafio do professor · ${ic} ${nm}</span>
       <p style="margin:14px 0 6px;font:700 17px/1.35 system-ui,sans-serif">${hi}</p><p class="sub" style="color:#3b4a5a">${body}</p>
-      <button class="pb pfDone" style="background:linear-gradient(#bfe3f5,#4FA3D1);color:#06263a">✅ Desafio concluído</button><small class="muted" style="display:block;margin-top:8px">Só você vê este desafio.</small></div>`; });
+      <button class="pb pfDone" style="background:linear-gradient(#bfe3f5,#4FA3D1);color:#06263a">✅ Desafio concluído · +20</button><small class="muted" style="display:block;margin-top:8px">Só você vê este desafio.</small></div>`; });
   const got = (IN||[]).find(x=>x.notes && x.notes.length || x.count);
   if(got){ const k = 'lj_pin_'+got.week_start; if(!localStorage.getItem(k)){
     h += `<div class="card pray pinbox"><span class="tag">💌 Mensagens de oração para você</span><p class="sub" style="margin-top:12px">Na semana passada, <b>${got.count}</b> ${got.count===1?'pessoa orou':'pessoas oraram'} por você. 🙏</p>
@@ -260,7 +260,7 @@ async function drawPray(){
   box.innerHTML = h;
   box.querySelectorAll('.pfc').forEach(c=>{ const bt = c.querySelector('.pfDone'); bt.onclick = async ()=>{ bt.disabled = true;
     try{ await rpc('prof_task_done',{p_week:c.dataset.w, p_kind:c.dataset.k}); try{ SFX.fanfare(); }catch(x){}
-      c.innerHTML = `<p style="margin:6px 0;font-weight:800;color:#1d5b80">✅ Desafio concluído!</p><p class="sub" style="margin:0">Obrigado, ${({oracao:'sua intercessão faz diferença 🙏',audio:'sua palavra abençoa a classe 🎙️',dinamica:'a classe vai amar 🎨'})[c.dataset.k]}</p>`; }catch(x){ bt.disabled = false; toast(x.message); } }; });
+      c.innerHTML = `<p style="margin:6px 0;font-weight:800;color:#1d5b80">✅ Desafio concluído! +20 pontos</p><p class="sub" style="margin:0">Obrigado, ${({oracao:'sua intercessão faz diferença 🙏',audio:'sua palavra abençoa a classe 🎙️',dinamica:'a classe vai amar 🎨'})[c.dataset.k]}</p>`; }catch(x){ bt.disabled = false; toast(x.message); } }; });
   const ok = document.getElementById('pinOk'); if(ok) ok.onclick = ()=>{ try{ localStorage.setItem('lj_pin_'+got.week_start,'1'); }catch(x){} ok.closest('.card').remove(); };
   const b = document.getElementById('prBtn'); if(!b) return;
   const msg = done => { const m = document.getElementById('prMsg');
