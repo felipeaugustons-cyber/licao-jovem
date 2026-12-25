@@ -227,7 +227,7 @@ const av = p => { try{ return avatar(p.id, p.name); }catch(x){ return `<div>${e(
 const burst = box => { const fx = box.querySelector('.fx'); if(!fx) return; for(let i=0;i<9;i++){ const s = document.createElement('i'); s.textContent = i%3 ? '✨' : '🙏'; s.style.left = (15+Math.random()*70)+'%'; s.style.animationDelay = (i*.08)+'s'; fx.appendChild(s); setTimeout(()=>s.remove(), 2200); } };
 
 async function drawPray(){
-  if(!NOVO.so()) return; addCss();
+  if(!NOVO.on()) return; addCss();
   const chal = document.getElementById('chal'); if(!chal) return;
   let box = document.getElementById('pray'); if(!box){ box = document.createElement('div'); box.id = 'pray'; chal.after(box); }
   let P, IN = [], TK = []; try{ [P, IN, TK] = await Promise.all([rpc('prayer_current'), rpc('prayer_inbox').catch(()=>[]), rpc('prof_tasks_me').catch(()=>[])]); }catch(x){ return; }
@@ -301,9 +301,9 @@ if(oRC) window.renderChallenge = async function(){ const r = await oRC.apply(thi
 
 /* aba do professor: revisar mensagens e quem não quer ser sorteado */
 if(oLE && oBLE){
-  window.leaderExtras = function(){ const h = oLE.apply(this, arguments); if(!NOVO.so()) return h;
+  window.leaderExtras = function(){ const h = oLE.apply(this, arguments); if(!NOVO.on()) return h;
     return `<details class="sec" id="prAdm"><summary>🙏 Oração da semana</summary><div class="in" id="prAdmIn"><p class="muted">Carregando…</p></div></details>` + h; };
-  window.bindLeaderExtras = async function(){ const r = await oBLE.apply(this, arguments); if(!NOVO.so()) return r;
+  window.bindLeaderExtras = async function(){ const r = await oBLE.apply(this, arguments); if(!NOVO.on()) return r;
     const box = document.getElementById('prAdmIn'); if(!box) return r;
     let draw = async ()=>{ let A; try{ A = await rpc('admin_prayer'); }catch(x){ box.textContent = 'Não foi possível carregar.'; return; }
       const pend = A.notes.filter(n=>n.status==='pendente');
