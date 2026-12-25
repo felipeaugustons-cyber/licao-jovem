@@ -207,3 +207,76 @@ bar();
 })();
 
 /* ===== Professores: estudo antecipado agora fica na aba Hoje (index.html: loadFut) ===== */
+
+/* ===== 🙏 Em oração nesta semana (prévia: só o Felipe vê) ===== */
+(()=>{
+const oRC = window.renderChallenge, oLE = window.leaderExtras, oBLE = window.bindLeaderExtras;
+const e = t => String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const css = `.pray{position:relative;overflow:hidden;text-align:center;background:linear-gradient(160deg,#fff 0%,#FFF7E6 100%);border:1px solid rgba(201,140,20,.35)}
+.pray .tag{background:#F5B83D;color:#3a2600}.pray .pav{width:92px;height:92px;margin:14px auto 8px;border-radius:50%;box-shadow:0 0 0 4px #fff,0 0 0 7px rgba(245,184,61,.6),0 10px 30px rgba(201,140,20,.35);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.pray .pav>*{width:100%!important;height:100%!important;font-size:38px!important}.pray h3{margin:4px 0 2px;font-size:20px}.pray .sub{margin:0 0 14px;color:#6b5a3a;font-size:14px}
+.pray .pb{border:0;border-radius:999px;padding:13px 22px;font:800 15px system-ui,sans-serif;background:linear-gradient(#ffe7a0,#e0a93a);color:#3a2600;box-shadow:0 6px 16px rgba(201,140,20,.35);display:inline-flex;gap:8px;align-items:center}
+.pray .pb.done{background:#F3EBDA;color:#7a5a1a;box-shadow:none}.pray .cnt{display:block;margin-top:10px;font-size:13px;color:#7a6440}
+.pray textarea{width:100%;min-height:84px;margin-top:12px;border-radius:14px;border:1px solid #E7D7B5;padding:12px;font:15px system-ui,sans-serif;resize:vertical;background:#fff}
+.pray .ok{margin-top:12px;font-weight:700;color:#7a5a1a}.pray .fx{position:absolute;inset:0;pointer-events:none}.pray .fx i{position:absolute;bottom:40px;font-style:normal;font-size:22px;animation:prUp 1.6s ease-out forwards}
+@keyframes prUp{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-170px) scale(1.2);opacity:0}}
+.pinbox .pm{padding:12px;border-radius:14px;background:#FFF7E6;margin:8px 0;text-align:left}.pinbox .pm b{display:block;font-size:13px;color:#7a5a1a;margin-bottom:4px}
+.prA{padding:10px 0;border-bottom:1px solid #EEF0F6}.prA p{margin:4px 0 8px}.prA .r{display:flex;gap:6px}`;
+const addCss = () => { if(document.getElementById('prCss')) return; const s = document.createElement('style'); s.id = 'prCss'; s.textContent = css; document.head.appendChild(s); };
+const av = p => { try{ return avatar(p.id, p.name); }catch(x){ return `<div>${e((p.name||'?')[0])}</div>`; } };
+const burst = box => { const fx = box.querySelector('.fx'); if(!fx) return; for(let i=0;i<9;i++){ const s = document.createElement('i'); s.textContent = i%3 ? '✨' : '🙏'; s.style.left = (15+Math.random()*70)+'%'; s.style.animationDelay = (i*.08)+'s'; fx.appendChild(s); setTimeout(()=>s.remove(), 2200); } };
+
+async function drawPray(){
+  if(!NOVO.so()) return; addCss();
+  const chal = document.getElementById('chal'); if(!chal) return;
+  let box = document.getElementById('pray'); if(!box){ box = document.createElement('div'); box.id = 'pray'; chal.after(box); }
+  let P, IN = []; try{ [P, IN] = await Promise.all([rpc('prayer_current'), rpc('prayer_inbox').catch(()=>[])]); }catch(x){ return; }
+  let h = '';
+  const got = (IN||[]).find(x=>x.notes && x.notes.length || x.count);
+  if(got){ const k = 'lj_pin_'+got.week_start; if(!localStorage.getItem(k)){
+    h += `<div class="card pray pinbox"><span class="tag">💌 Mensagens de oração para você</span><p class="sub" style="margin-top:12px">Na semana passada, <b>${got.count}</b> ${got.count===1?'pessoa orou':'pessoas oraram'} por você. 🙏</p>
+      ${got.notes.map(n=>`<div class="pm"><b>${e(n.name)}</b>${e(n.note)}</div>`).join('')}<button class="pb" id="pinOk" style="margin-top:8px">Amém 🙏</button></div>`; } }
+  if(P){
+    const name1 = e((P.name||'').split(/\s+/)[0]);
+    h += `<div class="card pray"><div class="fx"></div><span class="tag">🙏 Em oração nesta semana</span>
+      <div class="pav">${av(P)}</div><h3>${e(P.name)}</h3>
+      <p class="sub">${P.is_me ? 'Nesta semana, a classe toda está orando por <b>você</b>! 💛' : `Nesta semana, estamos orando por <b>${name1}</b>.`}</p>
+      ${P.is_me ? '' : P.prayed ? `<button class="pb done" id="prBtn">🙏 Você orou por ${name1}</button>` : `<button class="pb" id="prBtn">🙏 Orei por ${name1}</button>`}
+      <span class="cnt" id="prCnt">${P.count ? `🙏 ${P.count} ${P.count===1?'oração':'orações'} nesta semana` : 'Seja o primeiro a orar 🙏'}</span>
+      <div id="prMsg"></div></div>`;
+  }
+  box.innerHTML = h;
+  const ok = document.getElementById('pinOk'); if(ok) ok.onclick = ()=>{ try{ localStorage.setItem('lj_pin_'+got.week_start,'1'); }catch(x){} ok.closest('.card').remove(); };
+  const b = document.getElementById('prBtn'); if(!b) return;
+  const msg = done => { const m = document.getElementById('prMsg');
+    m.innerHTML = `<div class="ok">${done?'Que bom que você orou! 💛':'Amém! Deus ouve a sua oração. 💛'}</div>
+      <textarea id="prNote" maxlength="600" placeholder="Quer deixar uma mensagem para ${(P.name||'').split(/\s+/)[0]}? Ela recebe no próximo sábado, depois que o professor ler.">${e(P.note||'')}</textarea>
+      <button class="pb" id="prSend" style="margin-top:10px">Enviar mensagem 💌</button>`;
+    document.getElementById('prSend').onclick = async ()=>{ const t = document.getElementById('prNote').value.trim(); if(!t) return toast('Escreva a mensagem primeiro 🙂');
+      try{ await rpc('prayer_tap',{p_note:t}); P.note = t; toast('Mensagem enviada! 💌'); m.innerHTML = '<div class="ok">💌 Mensagem enviada! Ela chega no próximo sábado.</div>'; }catch(x){ toast(x.message); } }; };
+  b.onclick = async ()=>{ if(P.prayed){ msg(true); return; }
+    b.disabled = true; try{ const r = await rpc('prayer_tap',{}); P.prayed = true; P.count = r.count; try{ SFX.fanfare(); buzz([20,30,20]); }catch(x){}
+      burst(b.closest('.card')); b.classList.add('done'); b.textContent = '🙏 Você orou por '+(P.name||'').split(/\s+/)[0]; b.disabled = false;
+      document.getElementById('prCnt').textContent = `🙏 ${r.count} ${r.count===1?'oração':'orações'} nesta semana`; msg(false); }catch(x){ b.disabled = false; toast(x.message); } };
+}
+if(oRC) window.renderChallenge = async function(){ const r = await oRC.apply(this, arguments); try{ await drawPray(); }catch(x){} return r; };
+
+/* aba do professor: revisar mensagens e quem não quer ser sorteado */
+if(oLE && oBLE){
+  window.leaderExtras = function(){ const h = oLE.apply(this, arguments); if(!NOVO.so()) return h;
+    return `<details class="sec" id="prAdm"><summary>🙏 Oração da semana</summary><div class="in" id="prAdmIn"><p class="muted">Carregando…</p></div></details>` + h; };
+  window.bindLeaderExtras = async function(){ const r = await oBLE.apply(this, arguments); if(!NOVO.so()) return r;
+    const box = document.getElementById('prAdmIn'); if(!box) return r;
+    const draw = async ()=>{ let A; try{ A = await rpc('admin_prayer'); }catch(x){ box.textContent = 'Não foi possível carregar.'; return; }
+      const pend = A.notes.filter(n=>n.status==='pendente');
+      box.innerHTML = `<p style="margin:0 0 6px">Nesta semana: <b>${e(A.current ? A.current.name : '—')}</b></p>
+        <p class="muted" style="margin:0 0 10px">As mensagens só chegam ao aluno no sábado seguinte, e só as que você aprovar.</p>
+        <b>Mensagens para revisar (${pend.length})</b>
+        ${pend.length ? pend.map(n=>`<div class="prA"><small class="muted">${e(n.author)} → ${e(n.to)}</small><p>${e(n.note)}</p><div class="r"><button class="toggle on" data-ok="${n.week_start}|${n.author_id}">✓ Aprovar</button><button class="toggle" data-no="${n.week_start}|${n.author_id}">Apagar</button></div></div>`).join('') : '<p class="muted">Nenhuma mensagem esperando. 🙌</p>'}
+        <details style="margin-top:12px"><summary class="muted">Quem não quer ser sorteado</summary>${A.optout.map(m=>`<label style="display:flex;justify-content:space-between;padding:6px 0"><span>${e(m.name)}</span><input type="checkbox" data-out="${m.id}" ${m.no_prayer?'checked':''}></label>`).join('')}</details>`;
+      box.querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick = async ()=>{ const [w,a] = (b.dataset.ok||b.dataset.no).split('|');
+        try{ await rpc('admin_prayer_set',{p_week:w, p_author:a, p_status:b.dataset.ok?'aprovado':'apagado'}); draw(); }catch(x){ toast(x.message); } });
+      box.querySelectorAll('[data-out]').forEach(c=>c.onchange = async ()=>{ try{ await rpc('admin_prayer_optout',{p_member:c.dataset.out, p_out:c.checked}); toast(c.checked?'Não será sorteado.':'Volta para o sorteio.'); }catch(x){ toast(x.message); } }); };
+    draw(); return r; };
+}
+})();
