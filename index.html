@@ -1423,7 +1423,6 @@ async function renderLider(){
       ${ms.map(m=>`<div class="mrow" style="opacity:${m.active?1:.45}"><div class="nm ${RISK[m.id]?'risk':''}">${esc(m.name)}${m.push>0?' <span title="Notificação ativada">🔔</span>':''} ${m.is_admin?`<span class="chip">${(m.title||'Professor').toLowerCase()}</span>`:''}</div>
         <span class="chip ${m.read_today?'ok':''}">${m.read_today?'leu hoje':'pendente'}</span>
         <button class="toggle ${m.present?'on':''}" data-p="${m.id}" data-v="${m.present}">Presente</button>
-        <button class="toggle" data-gen="${m.id}" data-g="${m.gender||'m'}" title="Guerreiro ou guerreira">${m.gender==='f'?'♀':'♂'}</button>
         <button class="toggle" data-pin="${m.id}" data-n="${esc(m.name)}">PIN</button>${ME && m.id===ME.id ? '' : `<button class="toggle" data-del="${m.id}" data-n="${esc(m.name)}" title="Excluir" style="color:#C0392B">🗑️</button>`}</div>`).join('')}</div>`;
   $('#xpill').style.transform = xScope==='week'?'translateX(0)':'translateX(100%)';
   el.querySelectorAll('#xseg button').forEach(b=>b.onclick=()=>{ SFX.click(); xScope=b.dataset.k;
