@@ -230,8 +230,13 @@ async function drawPray(){
   if(!NOVO.so()) return; addCss();
   const chal = document.getElementById('chal'); if(!chal) return;
   let box = document.getElementById('pray'); if(!box){ box = document.createElement('div'); box.id = 'pray'; chal.after(box); }
-  let P, IN = []; try{ [P, IN] = await Promise.all([rpc('prayer_current'), rpc('prayer_inbox').catch(()=>[])]); }catch(x){ return; }
+  let P, IN = [], PF = null; try{ [P, IN, PF] = await Promise.all([rpc('prayer_current'), rpc('prayer_inbox').catch(()=>[]), rpc('prayer_prof').catch(()=>null)]); }catch(x){ return; }
   let h = '';
+  if(PF && !PF.done){ const pf = (PF.prof||'').split(/\s+/)[0], al = (PF.aluno||'').split(/\s+/)[0], fa = PF.aluno_gender==='f';
+    h += `<div class="card pray" id="pfCard" style="background:linear-gradient(160deg,#fff 0%,#EEF4FF 100%);border-color:rgba(79,163,209,.45)"><span class="tag" style="background:#4FA3D1;color:#fff">🎓 Desafio do professor · só você vê</span>
+      <p style="margin:14px 0 6px;font:700 17px/1.35 system-ui,sans-serif">Olá, ${PF.prof_gender==='f'?'professora':'professor'} ${e(pf)}!</p>
+      <p class="sub" style="color:#3b4a5a">Nesta semana você foi ${PF.prof_gender==='f'?'sorteada':'sorteado'} para orar ${fa?'pela':'pelo'} <b>${e(al)}</b> no grupo da classe. Envie um áudio ou um texto intercedendo por ${fa?'ela':'ele'}.</p>
+      <button class="pb" id="pfDone" style="background:linear-gradient(#bfe3f5,#4FA3D1);color:#06263a">✅ Desafio concluído</button></div>`; }
   const got = (IN||[]).find(x=>x.notes && x.notes.length || x.count);
   if(got){ const k = 'lj_pin_'+got.week_start; if(!localStorage.getItem(k)){
     h += `<div class="card pray pinbox"><span class="tag">💌 Mensagens de oração para você</span><p class="sub" style="margin-top:12px">Na semana passada, <b>${got.count}</b> ${got.count===1?'pessoa orou':'pessoas oraram'} por você. 🙏</p>
@@ -247,6 +252,9 @@ async function drawPray(){
       <div id="prMsg"></div></div>`;
   }
   box.innerHTML = h;
+  const pd = document.getElementById('pfDone'); if(pd) pd.onclick = async ()=>{ pd.disabled = true;
+    try{ await rpc('prayer_prof_done'); try{ SFX.fanfare(); }catch(x){} const c = document.getElementById('pfCard'); const al = (PF.aluno||'').split(/\s+/)[0];
+      c.innerHTML = `<p style="margin:6px 0;font-weight:800;color:#1d5b80">✅ Desafio concluído!</p><p class="sub" style="margin:0">Obrigado por interceder ${PF.aluno_gender==='f'?'pela':'pelo'} ${e(al)}. 🙏</p>`; }catch(x){ pd.disabled = false; toast(x.message); } };
   const ok = document.getElementById('pinOk'); if(ok) ok.onclick = ()=>{ try{ localStorage.setItem('lj_pin_'+got.week_start,'1'); }catch(x){} ok.closest('.card').remove(); };
   const b = document.getElementById('prBtn'); if(!b) return;
   const msg = done => { const m = document.getElementById('prMsg');
@@ -294,6 +302,7 @@ if(oLE && oBLE){
     const draw = async ()=>{ let A; try{ A = await rpc('admin_prayer'); }catch(x){ box.textContent = 'Não foi possível carregar.'; return; }
       const pend = A.notes.filter(n=>n.status==='pendente');
       box.innerHTML = `<p style="margin:0 0 6px">Nesta semana: <b>${e(A.current ? A.current.name : '—')}</b></p>
+        <p style="margin:0 0 6px">🎓 Professor que ora no grupo: <b>${e(A.current && A.current.prof || '—')}</b> ${A.current && A.current.prof ? (A.current.prof_done ? '· ✅ feito' : '· pendente') : ''}</p>
         <p class="muted" style="margin:0 0 10px">As mensagens só chegam ao aluno no sábado seguinte, e só as que você aprovar.</p>
         <b>Mensagens para revisar (${pend.length})</b>
         ${pend.length ? pend.map(n=>`<div class="prA"><small class="muted">${e(n.author)} → ${e(n.to)}</small><p>${e(n.note)}</p><div class="r"><button class="toggle on" data-ok="${n.week_start}|${n.author_id}">✓ Aprovar</button><button class="toggle" data-no="${n.week_start}|${n.author_id}">Apagar</button></div></div>`).join('') : '<p class="muted">Nenhuma mensagem esperando. 🙌</p>'}
