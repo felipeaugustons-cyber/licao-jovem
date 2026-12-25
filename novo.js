@@ -236,6 +236,7 @@ async function drawPray(){
   if(got){ const k = 'lj_pin_'+got.week_start; if(!localStorage.getItem(k)){
     h += `<div class="card pray pinbox"><span class="tag">💌 Mensagens de oração para você</span><p class="sub" style="margin-top:12px">Na semana passada, <b>${got.count}</b> ${got.count===1?'pessoa orou':'pessoas oraram'} por você. 🙏</p>
       ${got.notes.map(n=>`<div class="pm"><b>${e(n.name)}</b>${e(n.note)}</div>`).join('')}<button class="pb" id="pinOk" style="margin-top:8px">Amém 🙏</button></div>`; } }
+  if(P && P.prayed && !P.is_me && P.prayed_day && P.today && P.prayed_day < P.today) P = null; /* já orou num dia anterior: some até a próxima semana */
   if(P){
     const name1 = e((P.name||'').split(/\s+/)[0]);
     h += `<div class="card pray"><div class="fx"></div><span class="tag">🙏 Em oração nesta semana</span>
