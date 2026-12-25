@@ -230,13 +230,19 @@ async function drawPray(){
   if(!NOVO.so()) return; addCss();
   const chal = document.getElementById('chal'); if(!chal) return;
   let box = document.getElementById('pray'); if(!box){ box = document.createElement('div'); box.id = 'pray'; chal.after(box); }
-  let P, IN = [], PF = null; try{ [P, IN, PF] = await Promise.all([rpc('prayer_current'), rpc('prayer_inbox').catch(()=>[]), rpc('prayer_prof').catch(()=>null)]); }catch(x){ return; }
+  let P, IN = [], TK = []; try{ [P, IN, TK] = await Promise.all([rpc('prayer_current'), rpc('prayer_inbox').catch(()=>[]), rpc('prof_tasks_me').catch(()=>[])]); }catch(x){ return; }
   let h = '';
-  if(PF && !PF.done){ const pf = (PF.prof||'').split(/\s+/)[0], al = (PF.aluno||'').split(/\s+/)[0], fa = PF.aluno_gender==='f';
-    h += `<div class="card pray" id="pfCard" style="background:linear-gradient(160deg,#fff 0%,#EEF4FF 100%);border-color:rgba(79,163,209,.45)"><span class="tag" style="background:#4FA3D1;color:#fff">🎓 Desafio do professor · só você vê</span>
-      <p style="margin:14px 0 6px;font:700 17px/1.35 system-ui,sans-serif">Olá, ${PF.prof_gender==='f'?'professora':'professor'} ${e(pf)}!</p>
-      <p class="sub" style="color:#3b4a5a">Nesta semana você foi ${PF.prof_gender==='f'?'sorteada':'sorteado'} para orar ${fa?'pela':'pelo'} <b>${e(al)}</b> no grupo da classe. Envie um áudio ou um texto intercedendo por ${fa?'ela':'ele'}.</p>
-      <button class="pb" id="pfDone" style="background:linear-gradient(#bfe3f5,#4FA3D1);color:#06263a">✅ Desafio concluído</button></div>`; }
+  const dm = d => { const x = new Date(d+'T12:00:00'); return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0'); };
+  (TK||[]).forEach((T,ti)=>{ const pf = (T.prof||'').split(/\s+/)[0], al = (T.aluno||'').split(/\s+/)[0], fa = T.aluno_gender==='f', pfem = T.prof_gender==='f';
+    const hi = `Olá, ${pfem?'professora':'professor'} ${e(pf)}!`;
+    const body = T.kind==='oracao' ? `Nesta semana você foi ${pfem?'sorteada':'sorteado'} para orar ${fa?'pela':'pelo'} <b>${e(al)}</b> no grupo da classe. Envie um áudio ou um texto intercedendo por ${fa?'ela':'ele'}.`
+      : T.kind==='audio' ? `Chegou a quarta-feira! Envie no grupo da classe um áudio de até <b>1 minuto</b> com o título <b>“Bênçãos da Lição da Semana”</b>, contando o que a lição ensinou até aqui.`
+      : `Prepare uma <b>ilustração ou dinâmica</b> sobre a lição para apresentar na classe no próximo sábado, <b>${dm(T.present_day)}</b>.`;
+    const ic = T.kind==='oracao' ? '🙏' : T.kind==='audio' ? '🎙️' : '🎨';
+    const nm = T.kind==='oracao' ? 'Oração no grupo' : T.kind==='audio' ? 'Áudio da quarta' : 'Ilustração de sábado';
+    h += `<div class="card pray pfc" data-w="${T.week_start}" data-k="${T.kind}" style="background:linear-gradient(160deg,#fff 0%,#EEF4FF 100%);border-color:rgba(79,163,209,.45)"><span class="tag" style="background:#4FA3D1;color:#fff">🎓 Desafio do professor · ${ic} ${nm}</span>
+      <p style="margin:14px 0 6px;font:700 17px/1.35 system-ui,sans-serif">${hi}</p><p class="sub" style="color:#3b4a5a">${body}</p>
+      <button class="pb pfDone" style="background:linear-gradient(#bfe3f5,#4FA3D1);color:#06263a">✅ Desafio concluído</button><small class="muted" style="display:block;margin-top:8px">Só você vê este desafio.</small></div>`; });
   const got = (IN||[]).find(x=>x.notes && x.notes.length || x.count);
   if(got){ const k = 'lj_pin_'+got.week_start; if(!localStorage.getItem(k)){
     h += `<div class="card pray pinbox"><span class="tag">💌 Mensagens de oração para você</span><p class="sub" style="margin-top:12px">Na semana passada, <b>${got.count}</b> ${got.count===1?'pessoa orou':'pessoas oraram'} por você. 🙏</p>
@@ -252,9 +258,9 @@ async function drawPray(){
       <div id="prMsg"></div></div>`;
   }
   box.innerHTML = h;
-  const pd = document.getElementById('pfDone'); if(pd) pd.onclick = async ()=>{ pd.disabled = true;
-    try{ await rpc('prayer_prof_done'); try{ SFX.fanfare(); }catch(x){} const c = document.getElementById('pfCard'); const al = (PF.aluno||'').split(/\s+/)[0];
-      c.innerHTML = `<p style="margin:6px 0;font-weight:800;color:#1d5b80">✅ Desafio concluído!</p><p class="sub" style="margin:0">Obrigado por interceder ${PF.aluno_gender==='f'?'pela':'pelo'} ${e(al)}. 🙏</p>`; }catch(x){ pd.disabled = false; toast(x.message); } };
+  box.querySelectorAll('.pfc').forEach(c=>{ const bt = c.querySelector('.pfDone'); bt.onclick = async ()=>{ bt.disabled = true;
+    try{ await rpc('prof_task_done',{p_week:c.dataset.w, p_kind:c.dataset.k}); try{ SFX.fanfare(); }catch(x){}
+      c.innerHTML = `<p style="margin:6px 0;font-weight:800;color:#1d5b80">✅ Desafio concluído!</p><p class="sub" style="margin:0">Obrigado, ${({oracao:'sua intercessão faz diferença 🙏',audio:'sua palavra abençoa a classe 🎙️',dinamica:'a classe vai amar 🎨'})[c.dataset.k]}</p>`; }catch(x){ bt.disabled = false; toast(x.message); } }; });
   const ok = document.getElementById('pinOk'); if(ok) ok.onclick = ()=>{ try{ localStorage.setItem('lj_pin_'+got.week_start,'1'); }catch(x){} ok.closest('.card').remove(); };
   const b = document.getElementById('prBtn'); if(!b) return;
   const msg = done => { const m = document.getElementById('prMsg');
@@ -299,10 +305,10 @@ if(oLE && oBLE){
     return `<details class="sec" id="prAdm"><summary>🙏 Oração da semana</summary><div class="in" id="prAdmIn"><p class="muted">Carregando…</p></div></details>` + h; };
   window.bindLeaderExtras = async function(){ const r = await oBLE.apply(this, arguments); if(!NOVO.so()) return r;
     const box = document.getElementById('prAdmIn'); if(!box) return r;
-    const draw = async ()=>{ let A; try{ A = await rpc('admin_prayer'); }catch(x){ box.textContent = 'Não foi possível carregar.'; return; }
+    let draw = async ()=>{ let A; try{ A = await rpc('admin_prayer'); }catch(x){ box.textContent = 'Não foi possível carregar.'; return; }
       const pend = A.notes.filter(n=>n.status==='pendente');
       box.innerHTML = `<p style="margin:0 0 6px">Nesta semana: <b>${e(A.current ? A.current.name : '—')}</b></p>
-        <p style="margin:0 0 6px">🎓 Professor que ora no grupo: <b>${e(A.current && A.current.prof || '—')}</b> ${A.current && A.current.prof ? (A.current.prof_done ? '· ✅ feito' : '· pendente') : ''}</p>
+        <div id="ptAdm" class="muted" style="margin:0 0 8px">Carregando desafios dos professores…</div>
         <p class="muted" style="margin:0 0 10px">As mensagens só chegam ao aluno no sábado seguinte, e só as que você aprovar.</p>
         <b>Mensagens para revisar (${pend.length})</b>
         ${pend.length ? pend.map(n=>`<div class="prA"><small class="muted">${e(n.author)} → ${e(n.to)}</small><p>${e(n.note)}</p><div class="r"><button class="toggle on" data-ok="${n.week_start}|${n.author_id}">✓ Aprovar</button><button class="toggle" data-no="${n.week_start}|${n.author_id}">Apagar</button></div></div>`).join('') : '<p class="muted">Nenhuma mensagem esperando. 🙌</p>'}
@@ -310,6 +316,8 @@ if(oLE && oBLE){
       box.querySelectorAll('[data-ok],[data-no]').forEach(b=>b.onclick = async ()=>{ const [w,a] = (b.dataset.ok||b.dataset.no).split('|');
         try{ await rpc('admin_prayer_set',{p_week:w, p_author:a, p_status:b.dataset.ok?'aprovado':'apagado'}); draw(); }catch(x){ toast(x.message); } });
       box.querySelectorAll('[data-out]').forEach(c=>c.onchange = async ()=>{ try{ await rpc('admin_prayer_optout',{p_member:c.dataset.out, p_out:c.checked}); toast(c.checked?'Não será sorteado.':'Volta para o sorteio.'); }catch(x){ toast(x.message); } }); };
-    draw(); return r; };
+    const fillPT = async ()=>{ const el = document.getElementById('ptAdm'); if(!el) return; try{ const L = await rpc('admin_prof_tasks'); const nm = {oracao:'🙏 Oração no grupo', audio:'🎙️ Áudio da quarta', dinamica:'🎨 Ilustração de sábado'};
+      el.className = ''; el.innerHTML = '<b>🎓 Desafios dos professores</b>' + L.map(t=>`<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:14px"><span>${nm[t.kind]}${t.kind==='dinamica'?` <small class="muted">(semana ${t.week_start.slice(8,10)}/${t.week_start.slice(5,7)})</small>`:''}</span><span><b>${e(t.prof)}</b> ${t.done?'✅':'⏳'}</span></div>`).join(''); }catch(x){ el.textContent=''; } };
+    const d0 = draw; draw = async ()=>{ await d0(); await fillPT(); }; draw(); return r; };
 }
 })();
