@@ -241,7 +241,7 @@ async function drawPray(){
     h += `<div class="card pray"><div class="fx"></div><span class="tag">🙏 Em oração nesta semana</span>
       <div class="pav">${av(P)}</div><h3>${e(P.name)}</h3>
       <p class="sub">${P.is_me ? 'Nesta semana, a classe toda está orando por <b>você</b>! 💛' : `Nesta semana, estamos orando por <b>${name1}</b>.`}</p>
-      ${P.is_me ? '' : P.prayed ? `<button class="pb done" id="prBtn">🙏 Você orou por ${name1}</button>` : `<button class="pb" id="prBtn">🙏 Orei por ${name1}</button>`}
+      ${P.is_me ? '' : P.prayed ? `<button class="pb done" id="prBtn">🙏 Você orou por ${name1}</button>` : `<button class="pb" id="prBtn">🙏 Orar por ${name1}</button>`}
       <span class="cnt" id="prCnt">${P.count ? `🙏 ${P.count} ${P.count===1?'oração':'orações'} nesta semana` : 'Seja o primeiro a orar 🙏'}</span>
       <div id="prMsg"></div></div>`;
   }
@@ -255,10 +255,33 @@ async function drawPray(){
     document.getElementById('prSend').onclick = async ()=>{ const t = document.getElementById('prNote').value.trim(); if(!t) return toast('Escreva a mensagem primeiro 🙂');
       try{ await rpc('prayer_tap',{p_note:t}); P.note = t; toast('Mensagem enviada! 💌'); m.innerHTML = '<div class="ok">💌 Mensagem enviada! Ela chega no próximo sábado.</div>'; }catch(x){ toast(x.message); } }; };
   b.onclick = async ()=>{ if(P.prayed){ msg(true); return; }
-    b.disabled = true; try{ const r = await rpc('prayer_tap',{}); P.prayed = true; P.count = r.count; try{ SFX.fanfare(); buzz([20,30,20]); }catch(x){}
+    b.disabled = true; await moment(P); try{ const r = await rpc('prayer_tap',{}); P.prayed = true; P.count = r.count; try{ SFX.fanfare(); buzz([20,30,20]); }catch(x){}
       burst(b.closest('.card')); b.classList.add('done'); b.textContent = '🙏 Você orou por '+(P.name||'').split(/\s+/)[0]; b.disabled = false;
       document.getElementById('prCnt').textContent = `🙏 ${r.count} ${r.count===1?'oração':'orações'} nesta semana`; msg(false); }catch(x){ b.disabled = false; toast(x.message); } };
 }
+/* momento de oração: fundo suave, áudio da classe e cronômetro discreto */
+const fmt = t => { t = Math.max(0, Math.floor(t||0)); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); };
+function moment(P){ return new Promise(done=>{
+  const n1 = e((P.name||'').split(/\s+/)[0]);
+  const w = document.createElement('div'); w.id = 'prMo';
+  w.style.cssText = 'position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,rgba(120,80,20,.55),rgba(12,8,2,.92) 70%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .9s ease';
+  w.innerHTML = `<div class="prAv" style="width:112px;height:112px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(255,255,255,.85),0 0 60px 18px rgba(245,184,61,.45);animation:prGlow 4s ease-in-out infinite">${av(P)}</div>
+    <div style="margin-top:26px;font:700 24px/1.3 system-ui,sans-serif">Ore por ${n1}…</div>
+    <div style="margin-top:10px;max-width:300px;opacity:.8;font:15px/1.5 system-ui,sans-serif">Feche os olhos e apresente a vida ${P.gender==='m'?'dele':'dela'} a Deus.</div>
+    <div style="position:absolute;bottom:calc(34px + env(safe-area-inset-bottom));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px">
+      <div style="width:120px;height:2px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden"><i id="prBar" style="display:block;height:100%;width:0;background:rgba(255,231,160,.85);transition:width .25s linear"></i></div>
+      <small id="prTime" style="opacity:.55;font:12px system-ui,sans-serif;letter-spacing:.5px">0:00</small>
+      <button id="prSkip" style="margin-top:4px;border:0;background:none;color:#fff;opacity:.35;font:12px system-ui,sans-serif;padding:6px 10px">pular</button></div>`;
+  if(!document.getElementById('prGlowK')){ const k = document.createElement('style'); k.id = 'prGlowK'; k.textContent = '@keyframes prGlow{0%,100%{box-shadow:0 0 0 4px rgba(255,255,255,.85),0 0 40px 10px rgba(245,184,61,.35)}50%{box-shadow:0 0 0 4px rgba(255,255,255,.95),0 0 70px 24px rgba(245,184,61,.55)}}#prMo .prAv>*{width:100%!important;height:100%!important;font-size:46px!important}'; document.head.appendChild(k); }
+  document.body.appendChild(w); requestAnimationFrame(()=>w.style.opacity = '1');
+  const a = new Audio('media/oracao.m4a'); a.preload = 'auto';
+  let fin = false, t0 = Date.now(), DUR = 46;
+  const end = ()=>{ if(fin) return; fin = true; clearInterval(iv); try{ a.pause(); }catch(x){} w.style.opacity = '0'; setTimeout(()=>{ w.remove(); done(); }, 900); };
+  const iv = setInterval(()=>{ const t = a.duration && !a.paused ? a.currentTime : (Date.now()-t0)/1000, d = a.duration || DUR;
+    document.getElementById('prTime').textContent = fmt(t)+' / '+fmt(d); document.getElementById('prBar').style.width = Math.min(100, t/d*100)+'%'; if(t >= d) end(); }, 250);
+  a.onended = end; w.querySelector('#prSkip').onclick = end;
+  a.play().catch(()=>{});
+}); }
 if(oRC) window.renderChallenge = async function(){ const r = await oRC.apply(this, arguments); try{ await drawPray(); }catch(x){} return r; };
 
 /* aba do professor: revisar mensagens e quem não quer ser sorteado */
