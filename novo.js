@@ -4,7 +4,7 @@ window.NOVO = { DIA: '2026-12-26', FIM: '2027-03-26',
   /* só o Felipe vê (prévias que ainda não foram aprovadas para todos) */
   so: () => { try{ return !!ME && /^felipe\b/i.test((ME.name||'').trim()); }catch(e){ return false; } },
   hoje: () => { try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santarem'}).format(new Date()); }catch(e){ return new Date().toISOString().slice(0,10); } },
-  on: () => { try{ if(NOVO.hoje() >= NOVO.DIA) return true; return !!ME && /^felipe\b/i.test((ME.name||'').trim()); }catch(e){ return false; } } };
+  on: () => { try{ if(NOVO.hoje() >= NOVO.DIA) return true; return !!ME && (!!ME.is_admin || /^felipe\b/i.test((ME.name||'').trim())); }catch(e){ return false; } } };
 (()=>{
 const ORDER=['cinto','calcado','couraca','escudo','capacete','espada'];
 const A=window.Armor, J=window.Journey;
@@ -143,7 +143,7 @@ const WINE = {c1:'#7E1A24', c2:'#B6405A', accent:'#4FA3D1', ink:'#1A1A22', gold:
 const Q = new URLSearchParams(location.search);
 const PVQ = Q.get('previa');
 const PV = PVQ ? (/^\d{4}-\d\d-\d\d$/.test(PVQ) ? PVQ : '2026-12-26') : null;
-const isFel = () => { try{ return !!ME && /^felipe\b/i.test((ME.name||'').trim()); }catch(e){ return false; } };
+const isFel = () => { try{ return !!ME && (!!ME.is_admin || /^felipe\b/i.test((ME.name||'').trim())); }catch(e){ return false; } };
 const pvOn = () => !!PV && isFel();
 const markPv = () => { try{ if(isFel()) localStorage.setItem('lj_pv','1'); else if(typeof ME!=='undefined' && ME) localStorage.removeItem('lj_pv'); else setTimeout(markPv, 800); }catch(e){} }; markPv();
 const realHoje = NOVO.hoje;
