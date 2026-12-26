@@ -236,7 +236,7 @@ async function drawPray(){
   (TK||[]).forEach((T,ti)=>{ const pf = (T.prof||'').split(/\s+/)[0], al = (T.aluno||'').split(/\s+/)[0], fa = T.aluno_gender==='f', pfem = T.prof_gender==='f';
     const hi = `Olá, ${pfem?'professora':'professor'} ${e(pf)}!`;
     const body = T.kind==='oracao' ? `Nesta semana você foi ${pfem?'sorteada':'sorteado'} para orar ${fa?'pela':'pelo'} <b>${e(al)}</b> no grupo da classe. Envie um áudio ou um texto intercedendo por ${fa?'ela':'ele'}.`
-      : T.kind==='audio' ? `Chegou a quarta-feira! Envie no grupo da classe um áudio de até <b>1 minuto</b> com o título <b>“Bênçãos da Lição da Semana”</b>, contando o que a lição ensinou até aqui.`
+      : T.kind==='audio' ? `${(()=>{ const d=new Date(NOVO.hoje()+'T12:00:00').getDay(); return d===3?'Chegou a quarta-feira! Envie':(d===4||d===5)?'Ainda dá tempo! Envie':'Prepare-se: na quarta-feira, envie'; })()} no grupo da classe um áudio de até <b>1 minuto</b> com o título <b>“Bênçãos da Lição da Semana”</b>, contando o que a lição ensinou até aqui.`
       : `Prepare uma <b>ilustração ou dinâmica</b> sobre a lição para apresentar na classe no próximo sábado, <b>${dm(T.present_day)}</b>.`;
     const ic = T.kind==='oracao' ? '🙏' : T.kind==='audio' ? '🎙️' : '🎨';
     const nm = T.kind==='oracao' ? 'Oração no grupo' : T.kind==='audio' ? 'Áudio da quarta' : 'Ilustração de sábado';
