@@ -270,7 +270,7 @@ async function drawPray(){
     document.getElementById('prSend').onclick = async ()=>{ const t = document.getElementById('prNote').value.trim(); if(!t) return toast('Escreva a mensagem primeiro 🙂');
       try{ await rpc('prayer_tap',{p_note:t}); P.note = t; toast('Mensagem enviada! 💌'); m.innerHTML = '<div class="ok">💌 Mensagem enviada! Ela chega no próximo sábado.</div>'; }catch(x){ toast(x.message); } }; };
   b.onclick = async ()=>{ if(P.prayed){ msg(true); return; }
-    b.disabled = true; await moment(P); try{ const r = await rpc('prayer_tap',{}); P.prayed = true; P.count = r.count; try{ SFX.fanfare(); buzz([20,30,20]); }catch(x){}
+    b.disabled = true; await moment(P); try{ const r = await rpc('prayer_tap',{}); P.prayed = true; P.count = r.count; try{ buzz([20,30,20]); }catch(x){}
       burst(b.closest('.card')); b.classList.add('done'); b.textContent = '🙏 Você orou por '+(P.name||'').split(/\s+/)[0]; b.disabled = false;
       document.getElementById('prCnt').textContent = `🙏 ${r.count} ${r.count===1?'oração':'orações'} nesta semana`; msg(false); }catch(x){ b.disabled = false; toast(x.message); } };
 }
@@ -289,8 +289,8 @@ function moment(P){ return new Promise(done=>{
       <button id="prSkip" style="margin-top:4px;border:0;background:none;color:#fff;opacity:.35;font:12px system-ui,sans-serif;padding:6px 10px">pular</button></div>`;
   if(!document.getElementById('prGlowK')){ const k = document.createElement('style'); k.id = 'prGlowK'; k.textContent = '@keyframes prGlow{0%,100%{box-shadow:0 0 0 4px rgba(255,255,255,.85),0 0 40px 10px rgba(245,184,61,.35)}50%{box-shadow:0 0 0 4px rgba(255,255,255,.95),0 0 70px 24px rgba(245,184,61,.55)}}#prMo .prAv>*{width:100%!important;height:100%!important;font-size:46px!important}'; document.head.appendChild(k); }
   document.body.appendChild(w); requestAnimationFrame(()=>w.style.opacity = '1');
-  const a = new Audio('media/oracao.m4a'); a.preload = 'auto';
-  let fin = false, t0 = Date.now(), DUR = 46;
+  const a = new Audio('media/oracao60.m4a'); a.preload = 'auto';
+  let fin = false, t0 = Date.now(), DUR = 60;
   const end = ()=>{ if(fin) return; fin = true; clearInterval(iv); try{ a.pause(); }catch(x){} w.style.opacity = '0'; setTimeout(()=>{ w.remove(); done(); }, 900); };
   const iv = setInterval(()=>{ const t = a.duration && !a.paused ? a.currentTime : (Date.now()-t0)/1000, d = a.duration || DUR;
     document.getElementById('prTime').textContent = fmt(t)+' / '+fmt(d); document.getElementById('prBar').style.width = Math.min(100, t/d*100)+'%'; if(t >= d) end(); }, 250);
