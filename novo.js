@@ -133,7 +133,7 @@ const oc=J.close; J.close=()=>{ if(!NOVO.on()) return oc&&oc(); fr.classList.rem
     /* sempre com som: se o celular bloquear o som automático, o primeiro toque começa com som */
     v.play().catch(()=>{ w.classList.add('wait'); const go1=()=>{ w.classList.remove('wait'); v.muted=false; v.play().catch(()=>{}); w.removeEventListener('click',go1,true); }; w.addEventListener('click',go1,true); });
     w.querySelector('.go').onclick=()=>{ store.set(KEY,'1'); w.classList.remove('on'); setTimeout(()=>w.remove(),800); }; };
-  const start=()=>{ try{ if(ME && document.getElementById('app').style.display==='block'){ if(NOVO.on() && !store.get(KEY)) setTimeout(show,600); return; } }catch(e){} setTimeout(start,700); };
+  const start=()=>{ try{ if(ME && document.getElementById('app').style.display==='block'){ if(NOVO.on() && (!store.get(KEY) || /[?&]bemvindo=/.test(location.search))) setTimeout(show,600); return; } }catch(e){} setTimeout(start,700); };
   start(); window.NOVO.bemvindo=show;
 })();
 
