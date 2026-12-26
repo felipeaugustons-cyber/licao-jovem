@@ -563,7 +563,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 <div id="church"><h2 id="chT">Sábado na igreja!</h2><div class="sc"><svg id="chS" viewBox="0 0 360 300" role="img" aria-label="Classe da Escola Sabatina sentada em círculo"></svg></div><p id="chP"></p><button id="chB">Continuar a jornada</button></div>
 <div id="banner"><div class="box" id="bannerBox"></div></div>
 
-<script src="armor.js?v=202612251542"></script>
+<script src="armor.js?v=202612252205"></script>
 <script>
 /* ===== CONFIGURAÇÃO ===== */
 const SUPABASE_URL = 'https://elrrwlpeluoerqaczshf.supabase.co';
@@ -1498,15 +1498,6 @@ function leaderExtras(){
   <details class="sec"><summary>✏️ Revisar perguntas</summary><div class="in">
     <p class="muted">Escolha o dia, confira e corrija antes de liberar.</p>
     <input type="date" id="edDay" value="${isoPlus(1)}"><div id="edBox"></div></div></details>
-  <details class="sec"><summary>🎨 Cores do trimestre</summary><div class="in">
-    <div class="colors">${[['c1','Principal'],['c2','Degradê'],['accent','Acertos'],['ink','Texto'],['gold','Pódio']].map(([k,l])=>`<label>${l}<input type="color" data-c="${k}" value="${t[k]||'#000000'}"></label>`).join('')}</div>
-    <button class="btn" id="thSave">Salvar cores</button></div></details>
-  <details class="sec"><summary>🔄 Novo trimestre</summary><div class="in">
-    <ol class="muted" style="padding-left:18px;line-height:1.6;margin:0">
-      <li>Mande ao Claude o PDF da nova lição e a foto da capa.</li>
-      <li>O Claude cadastra as 13 semanas, as perguntas, as tirinhas, o texto-chave e a nova paleta.</li>
-      <li>Você revisa tudo aqui em “Revisar perguntas” e “Cores do trimestre”.</li>
-      <li>O ranking do trimestre recomeça do zero no primeiro sábado.</li></ol></div></details>
   <details class="sec"><summary>🧹 Zerar pontuação (fim do trimestre)</summary><div class="in">
     <p class="muted">Use no término do trimestre, depois de anunciar os vencedores. O ranking final fica guardado aqui embaixo e todos os alunos voltam a 0 a partir de amanhã. O histórico de leituras e respostas não é apagado.</p>
     <p class="muted small">💡 Antes de zerar, envie o relatório do WhatsApp para registrar o resultado no grupo.</p>
@@ -1597,7 +1588,7 @@ async function bindLeaderExtras(){
   $('#edDay').onchange = loadEd; loadEd();
   // cores
   document.querySelectorAll('[data-c]').forEach(i=>i.oninput=()=>document.documentElement.style.setProperty('--'+i.dataset.c, i.value));
-  $('#thSave').onclick = async ()=>{ const t={}; document.querySelectorAll('[data-c]').forEach(i=>t[i.dataset.c]=i.value);
+  if($("#thSave")) $("#thSave").onclick = async ()=>{ const t={}; document.querySelectorAll('[data-c]').forEach(i=>t[i.dataset.c]=i.value);
     try{ await rpc('admin_set_theme',{p_theme:t}); applyTheme({...(THEME||{}),...t}); SFX.fanfare(); confetti(80); toast('Cores salvas para todos!'); }catch(e){ toast(e.message); } };
 }
 
@@ -1631,6 +1622,6 @@ async function boot(){
   setTimeout(async ()=>{ hideSplash(); if(token){ await boot(); if(!ME) logout(); } else { $('#login').classList.add('show'); } }, 1300);
 })();
 </script>
-<script src="journey.js?v=202612251542"></script><script src="novo.js?v=202612251542"></script>
+<script src="journey.js?v=202612252205"></script><script src="novo.js?v=202612252205"></script>
 </body>
 </html>
