@@ -321,3 +321,33 @@ if(oLE && oBLE){
     const d0 = draw; draw = async ()=>{ await d0(); await fillPT(); }; draw(); return r; };
 }
 })();
+
+/* ===== 📣 Aviso: Retiro Espiritual AJAU 2027 (prévia: só o Felipe vê) ===== */
+(()=>{
+const oRC = window.renderChallenge; if(!oRC) return;
+const URL_R = 'https://mj-ebenezer.github.io/retiro/', FIM = '2027-02-05', K = 'lj_retiro_off';
+const css = `.retiro{position:relative;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#2f6f8f 0%,rgba(47,111,143,0) 55%),linear-gradient(160deg,#0f1c2e 0%,#18324a 100%);border:0;padding:20px 18px 18px}
+.retiro .x{position:absolute;top:8px;right:10px;border:0;background:none;color:#fff;opacity:.5;font-size:18px;padding:6px}
+.retiro .tg{display:inline-block;font:800 10px system-ui;letter-spacing:.18em;color:#ffd76a;border:1px solid rgba(255,215,106,.5);border-radius:999px;padding:4px 9px}
+.retiro h3{margin:12px 0 0;font:400 30px/1 'Bebas Neue',system-ui,sans-serif;letter-spacing:.03em}.retiro .rc{font:italic 600 16px Georgia,serif;color:#9fd6ea;margin-top:4px}
+.retiro .row{display:flex;gap:10px;margin:14px 0}.retiro .bx{flex:1;background:rgba(255,255,255,.08);border-radius:14px;padding:10px;text-align:center}
+.retiro .bx b{display:block;font:800 22px system-ui}.retiro .bx small{opacity:.75;font-size:11px}
+.retiro .go{display:block;width:100%;text-align:center;border-radius:14px;padding:14px;font:800 15px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600;text-decoration:none}
+.retiro .nt{margin:10px 0 0;text-align:center;font-size:11.5px;opacity:.65}`;
+async function draw(){
+  if(!(NOVO.so && NOVO.so())) return;
+  const hj = NOVO.hoje(); if(hj > FIM) return;
+  try{ const off = localStorage.getItem(K); if(off && off >= hj) return; }catch(x){}
+  if(!document.getElementById('rtCss')){ const s = document.createElement('style'); s.id = 'rtCss'; s.textContent = css; document.head.appendChild(s); }
+  const ref = document.getElementById('pray') || document.getElementById('chal'); if(!ref) return;
+  let box = document.getElementById('retiro'); if(!box){ box = document.createElement('div'); box.id = 'retiro'; ref.after(box); }
+  const dias = Math.round((new Date(FIM+'T12:00:00') - new Date(hj+'T12:00:00')) / 864e5);
+  box.innerHTML = `<div class="card retiro"><button class="x" aria-label="Ocultar">✕</button><span class="tg">📣 AVISO DA LIDERANÇA</span>
+    <h3>RETIRO ESPIRITUAL AJAU 2027</h3><div class="rc">Reconectados</div>
+    <div class="row"><div class="bx"><b>5 a 9</b><small>de fevereiro</small></div><div class="bx"><b>${dias}</b><small>${dias===1?'dia para o retiro':'dias para o retiro'}</small></div></div>
+    <a class="go" href="${URL_R}" target="_blank" rel="noopener">Fazer minha inscrição ›</a>
+    <p class="nt">Inscrições para membros da Igreja Central de Uruará</p></div>`;
+  box.querySelector('.x').onclick = ()=>{ const d = new Date(hj+'T12:00:00'); d.setDate(d.getDate()+3); try{ localStorage.setItem(K, d.toISOString().slice(0,10)); }catch(x){} box.remove(); };
+}
+window.renderChallenge = async function(){ const r = await oRC.apply(this, arguments); try{ setTimeout(draw, 400); }catch(x){} return r; };
+})();
