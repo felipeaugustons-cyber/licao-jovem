@@ -325,7 +325,7 @@ if(oLE && oBLE){
 /* ===== 📣 Aviso: Retiro Espiritual AJAU 2027 (prévia: só o Felipe vê) ===== */
 (()=>{
 const oRC = window.renderChallenge; if(!oRC) return;
-const URL_R = 'https://mj-ebenezer.github.io/retiro/', FIM = '2027-02-05', K = 'lj_retiro_off';
+const URL_R = 'https://mj-ebenezer.github.io/retiro/', FIM = '2027-02-05', ATE = '2027-02-03', K = 'lj_retiro_off';
 const css = `.retiro{position:relative;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#2f6f8f 0%,rgba(47,111,143,0) 55%),linear-gradient(160deg,#0f1c2e 0%,#18324a 100%);border:0;padding:20px 18px 18px}
 .retiro .x{position:absolute;top:8px;right:10px;border:0;background:none;color:#fff;opacity:.5;font-size:18px;padding:6px}
 .retiro .tg{display:inline-block;font:800 10px system-ui;letter-spacing:.18em;color:#ffd76a;border:1px solid rgba(255,215,106,.5);border-radius:999px;padding:4px 9px}
@@ -337,9 +337,8 @@ const css = `.retiro{position:relative;overflow:hidden;color:#fff;background:rad
 .retiro .row{margin-bottom:18px}
 .retiro .nt{margin:10px 0 0;text-align:center;font-size:11.5px;opacity:.65}`;
 async function draw(){
-  if(!(NOVO.so && NOVO.so())) return;
-  const hj = NOVO.hoje(); if(hj > FIM) return;
-  try{ const off = localStorage.getItem(K); if(off && off >= hj) return; }catch(x){}
+  const hj = NOVO.hoje(); if(hj > ATE) return;
+  try{ const off = localStorage.getItem(K); if(off && off > hj) return; }catch(x){}
   if(!document.getElementById('rtCss')){ const s = document.createElement('style'); s.id = 'rtCss'; s.textContent = css; document.head.appendChild(s); }
   const ref = document.getElementById('pray') || document.getElementById('chal'); if(!ref) return;
   let box = document.getElementById('retiro'); if(!box){ box = document.createElement('div'); box.id = 'retiro'; ref.after(box); }
@@ -349,7 +348,7 @@ async function draw(){
     <div class="row"><div class="bx"><b>05 a 09</b><small>de fevereiro</small></div><div class="bx"><b>${dias}</b><small>${dias===1?'dia para o retiro':'dias para o retiro'}</small></div></div>
     <a class="go" href="${URL_R}" target="_blank" rel="noopener">Fazer minha inscrição ›</a>
     <p class="nt">Inscrições para membros da Igreja Central de Uruará</p></div>`;
-  box.querySelector('.x').onclick = ()=>{ const d = new Date(hj+'T12:00:00'); d.setDate(d.getDate()+3); try{ localStorage.setItem(K, d.toISOString().slice(0,10)); }catch(x){} box.remove(); };
+  box.querySelector('.x').onclick = ()=>{ const d = new Date(hj+'T12:00:00'); d.setDate(d.getDate()+5); try{ localStorage.setItem(K, d.toISOString().slice(0,10)); }catch(x){} box.remove(); };
 }
 window.renderChallenge = async function(){ const r = await oRC.apply(this, arguments); try{ setTimeout(draw, 400); }catch(x){} return r; };
 })();
