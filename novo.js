@@ -332,7 +332,9 @@ const css = `.retiro{position:relative;overflow:hidden;color:#fff;background:rad
 .retiro h3{margin:12px 0 0;font:400 30px/1 'Bebas Neue',system-ui,sans-serif;letter-spacing:.03em}.retiro .rc{font:italic 600 16px Georgia,serif;color:#9fd6ea;margin-top:4px}
 .retiro .row{display:flex;gap:10px;margin:14px 0}.retiro .bx{flex:1;background:rgba(255,255,255,.08);border-radius:14px;padding:10px;text-align:center}
 .retiro .bx b{display:block;font:800 22px system-ui}.retiro .bx small{opacity:.75;font-size:11px}
-.retiro .go{display:block;width:100%;text-align:center;border-radius:14px;padding:14px;font:800 15px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600;text-decoration:none}
+.retiro .go{display:block;width:100%;text-align:center;border-radius:14px;padding:14px;font:800 15px system-ui;background:linear-gradient(#ffe7a0,#d39b2b);color:#3a2600;text-decoration:none;animation:rtPulse 2.4s ease-in-out infinite;will-change:transform,box-shadow}
+@keyframes rtPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,215,106,.0),0 0 14px 2px rgba(255,215,106,.25)}50%{transform:scale(1.045);box-shadow:0 0 0 6px rgba(255,215,106,.12),0 0 28px 8px rgba(255,215,106,.45)}}
+.retiro .row{margin-bottom:18px}
 .retiro .nt{margin:10px 0 0;text-align:center;font-size:11.5px;opacity:.65}`;
 async function draw(){
   if(!(NOVO.so && NOVO.so())) return;
@@ -344,7 +346,7 @@ async function draw(){
   const dias = Math.round((new Date(FIM+'T12:00:00') - new Date(hj+'T12:00:00')) / 864e5);
   box.innerHTML = `<div class="card retiro"><button class="x" aria-label="Ocultar">✕</button><span class="tg">📣 AVISO DA LIDERANÇA</span>
     <h3>RETIRO ESPIRITUAL AJAU 2027</h3><div class="rc">Reconectados</div>
-    <div class="row"><div class="bx"><b>5 a 9</b><small>de fevereiro</small></div><div class="bx"><b>${dias}</b><small>${dias===1?'dia para o retiro':'dias para o retiro'}</small></div></div>
+    <div class="row"><div class="bx"><b>05 a 09</b><small>de fevereiro</small></div><div class="bx"><b>${dias}</b><small>${dias===1?'dia para o retiro':'dias para o retiro'}</small></div></div>
     <a class="go" href="${URL_R}" target="_blank" rel="noopener">Fazer minha inscrição ›</a>
     <p class="nt">Inscrições para membros da Igreja Central de Uruará</p></div>`;
   box.querySelector('.x').onclick = ()=>{ const d = new Date(hj+'T12:00:00'); d.setDate(d.getDate()+3); try{ localStorage.setItem(K, d.toISOString().slice(0,10)); }catch(x){} box.remove(); };
