@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bíblia · Lição Jovem</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Mesma identidade do Lição Jovem no 1º trimestre de 2027 (tema vinho, só claro como o app) */
+:root{color-scheme:light;--st:0px;--c1:#7E1A24;--c2:#B6405A;--sky:#4FA3D1;--gold:#F5B83D;--ink:#1A1A22;--mut:#5F6373;--bg:#F2F3F8;--soft:#F5F6FA}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+h1,h2,h3,.d{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1;margin:0}
+h2{font-size:32px}h3{font-size:26px}p{margin:6px 0}
+.mut{color:var(--mut);font-size:14px}
+main{max-width:560px;margin:auto;padding:14px 16px 32px}
+.card{background:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 4px 16px rgba(26,26,34,.06)}
+.btn{width:100%;min-height:50px;border-radius:14px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));margin-top:12px}
+.btn.g{background:#fff;color:var(--c1);box-shadow:inset 0 0 0 2px var(--c1)}
+.btn:disabled{background:#E3E5EE;color:var(--mut);cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding-top:calc(14px + var(--st))!important;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));border-radius:0 0 28px 28px;padding:14px 18px 16px}
+header>div{max-width:528px;margin:auto;display:flex;align-items:center;gap:12px}
+header .t{flex:1}header h1{font-size:32px}header p{margin:2px 0 0;font-size:14px}
+.pv{background:var(--gold);color:#3a2600;font-weight:800;font-size:13px;border-radius:8px;padding:4px 9px}
+#bk,#snd{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);font-size:18px}
+header .bar{display:block;margin-top:12px}.bar i{display:block;height:8px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}
+.bar b{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .8s}
+.bar span{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.seg{display:flex;background:#E6E7F0;border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;min-height:44px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut)}
+.seg [aria-selected=true]{background:#fff;color:var(--c1);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#bk{font-size:30px;line-height:1}
+</style>
+<header>
+  <div><button id="bk" aria-label="Voltar" hidden>‹</button><div class="t"><h1 id="h1"></h1><p id="sub"></p></div><span class="pv">Só você vê</span></div>
+  <div class="bar" id="bar"><span><b id="pl" style="background:none;height:auto;font-weight:600"></b><em id="pr" style="font-style:normal"></em></span><i><b id="pb" style="width:0"></b></i></div>
+</header>
+<main>
+<style>
+.big{position:relative;display:block;padding:0;background:#170b1c;width:100%;text-align:left;border-radius:24px;overflow:hidden;color:#fff;margin-bottom:16px;box-shadow:0 10px 26px rgba(40,10,20,.2)}
+.big svg{display:block;width:100%;margin-bottom:58px}.big>span{position:absolute;inset:auto 0 0;padding:34px 20px 16px;background:linear-gradient(transparent,#170b1c 34%)}
+.big .d{display:block;font-size:38px}.big small{font-size:15px}
+</style>
+<section id="v-casa"></section>
+
+<style>
+.srch{position:relative}.srch input{width:100%;height:54px;border:2px solid #D5D8E4;border-radius:16px;padding:0 96px 0 16px;font:inherit;background:#fff;color:var(--ink)}
+.srch button{position:absolute;right:5px;top:5px;height:44px;padding:0 16px;border-radius:12px;background:var(--c1);color:#fff;font-weight:700}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -16px;padding:2px 16px}.row button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;background:#fff;font-weight:700;font-size:14px;color:var(--c1);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.gp{margin:16px 0 8px;font-size:23px}.bks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bks button{min-height:72px;border-radius:14px;color:#fff;padding:6px 2px;text-align:center}.bks .d{display:block;font-size:27px}.bks small{display:block;font-size:13px;line-height:1.15;letter-spacing:-.02em}
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}.nums button{height:54px;border-radius:14px;background:#fff;font:400 24px 'Bebas Neue',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.hit{display:block;width:100%;text-align:left;background:#fff;border-radius:14px;padding:12px 14px;margin-top:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}.hit b{color:var(--c1);display:block}mark{background:#ffe59a;color:inherit;border-radius:4px}
+</style>
+<section id="v-livre" hidden>
+  <form class="srch" id="sf" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="Buscar na Bíblia" placeholder="João 3:16 ou uma palavra"><button>Buscar</button></form>
+  <div id="lv"></div>
+</section>
+
+<div class="seg" role="tablist" id="seg"></div>
+
+<style>
+.days{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px}
+.days button{flex:none;min-height:44px;border-radius:99px;padding:0 14px;font-weight:700;font-size:14px;background:#fff;color:var(--mut);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.days .ok::before{content:'✓ ';color:#2f8a5b}.days [aria-pressed=true]{background:var(--c1);color:#fff}.days [aria-pressed=true]::before{color:#fff}
+.scene{position:relative;border-radius:22px;overflow:hidden;margin-bottom:14px;color:#fff;box-shadow:0 10px 26px rgba(40,10,20,.22)}
+.scene svg{display:block;width:100%;height:auto}
+.scene .tx{position:absolute;inset:auto 0 0;padding:56px 18px 16px;background:linear-gradient(transparent,rgba(20,8,16,.86) 60%)}
+.scene h2{font-size:38px}.scene p{margin:4px 0 0;font-size:16px;line-height:1.4}
+.ch{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;text-align:left;border-top:1px solid #EEF0F6;padding:8px 0}
+.ch:first-of-type{border:0}.ch .n{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:24px;background:#f7e9ec;color:var(--c1)}
+.ch.ok .n{background:#2f8a5b;color:#fff}.ch b{display:block}.ch .w{flex:1}.ch small{font-size:13px;color:var(--mut)}
+.opt{display:block;width:100%;min-height:50px;text-align:left;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:12px 14px;margin-top:10px;font-weight:500}
+.opt.y{border-color:#2f8a5b;background:#e6f5ec}.opt.x{border-color:#E0605A;background:#fdecea}
+.clue{background:#f7e9ec;border-radius:12px;padding:11px 14px;margin-top:8px}
+.verse{font-size:21px;line-height:1.6;font-weight:600;margin:12px 0}.gap{display:inline-block;min-width:84px;text-align:center;border-bottom:3px solid var(--c2);color:var(--c1)}
+.wd{display:flex;flex-wrap:wrap;gap:8px}.wd .opt{width:auto;margin:0}
+.fb{border-radius:14px;padding:12px 14px;margin-top:12px;background:#eaf4fa}
+textarea{width:100%;min-height:88px;border:2px solid #D5D8E4;border-radius:12px;padding:12px;font:inherit;margin-top:8px;background:#fff;color:var(--ink)}
+.next{background:linear-gradient(135deg,#2b1536,var(--c1));color:#fff}.next .btn{background:var(--gold);color:#3a2600}
+.lock{opacity:.6}
+</style>
+<section id="v-ler">
+  <div class="days" id="days"></div>
+  <div class="scene" id="scene"></div>
+  <div class="card" id="caps"></div>
+  <div class="card" id="dyn"></div>
+  <div class="card next" id="next" hidden></div>
+  <div class="card" id="lateC" hidden><h3>Ficou leitura para trás?</h3><p id="lateT"></p></div>
+  <div class="card" id="tst" hidden></div>
+</section>
+
+<style>
+#map{position:relative;border-radius:22px;overflow:hidden}#map svg{display:block;width:100%;height:auto}
+#map text{font-family:'Bebas Neue',Impact,sans-serif}#map .s{font:600 11.5px Inter,sans-serif}
+.pin{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px)}}
+</style>
+<section id="v-mapa" hidden><h2>Do Éden à Nova Jerusalém</h2><p class="mut">Cada capítulo lido anda um passo. As datas são de quem começa em 1º de janeiro.</p><div id="map"></div></section>
+
+<style>
+.alb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.fig{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 4px 12px rgba(26,26,34,.1);text-align:center;padding:0 0 9px;font-size:13px;color:var(--mut)}
+.fig svg{display:block;width:100%}.fig b{display:block;font-size:15px;margin-top:7px;color:var(--ink)}.fig.no svg{filter:grayscale(1) brightness(.62) contrast(.6)}
+.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.3) rotate(-14deg)}}
+</style>
+<section id="v-album" hidden><h2>Álbum de personagens</h2><p class="mut">Só para colecionar. Toque em uma figurinha fechada para saber quando ela abre.</p><div class="alb" id="alb"></div></section>
+
+</main>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:9;background:#fffaf4;overflow-y:auto}
+#sheet>div{max-width:600px;margin:auto;padding:0 20px 40px}#sheet .top{position:sticky;top:0;z-index:2;background:#fffaf4;margin:0 -20px;padding:calc(10px + var(--st)) 20px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#sheet .top button{min-height:44px;padding:0 14px;border-radius:12px;background:#f3e6dc;font-weight:700}
+#txt p{font:var(--fz,19px)/1.75 Georgia,serif;margin:10px 0}#txt sup{color:var(--c2);font:700 13px Inter,sans-serif;margin-right:5px}
+#toast{position:fixed;left:50%;top:calc(14px + var(--st));z-index:20;transform:translate(-50%,-180%);width:max-content;max-width:90%;background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;font-size:14px;text-align:center;transition:transform .4s}
+#toast.on{transform:translate(-50%,0)}
+.cf{position:fixed;top:-12px;z-index:19;width:9px;height:14px;pointer-events:none;animation:cf 2.2s ease-in forwards}@keyframes cf{to{transform:translateY(105vh) rotate(700deg)}}
+#txt p[data-n]{border-radius:8px;padding:2px 6px;margin-inline:-6px;cursor:pointer}#txt .g{background:#ffe59a}#txt .z{background:#e2f1f9;box-shadow:-4px 0 0 var(--sky)}
+.pas{background:#fff;border-radius:18px;padding:16px 18px;margin-top:14px;box-shadow:0 4px 16px rgba(80,40,20,.09)}.pas p{font:19px/1.7 Georgia,serif;margin:8px 0}.pas sup{color:var(--c2);font:700 13px Inter,sans-serif;margin-right:5px}
+.nv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+</style>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Leitura" hidden></div>
+<div id="toast" role="status"></div>
+
+<script src="refs.js?v=1"></script>
+<script>
+if(!parent.BibliaHost)location.replace('../');else{
+const H=parent.BibliaHost,{BK,bookOf,plain,tem}=BibliaRefs;
+for(const[k,v]of Object.entries(H.tema()))if(v)document.documentElement.style.setProperty(k,v);
+const $=s=>document.getElementById(s), esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// desenhos em caixa 100x100, base em y=100; luz vem da direita
+const M={
+tree:`<path d="M44 100q5-26 2-46h10q-2 22 6 46z" fill="#6b3f2a"/><path d="M53 54h3q-2 22 6 46h-7z" fill="#8f5a3a"/><circle cx="32" cy="42" r="21" fill="#2c6b46"/><circle cx="52" cy="26" r="24" fill="#3a8455"/><circle cx="70" cy="44" r="20" fill="#59a868"/><g fill="#e2483d"><circle cx="34" cy="42" r="4"/><circle cx="56" cy="30" r="4"/><circle cx="70" cy="49" r="4"/><circle cx="47" cy="52" r="4"/></g>`,
+ark:`<path d="M26 58h48v-16l-24-12-24 12z" fill="#a8683c"/><path d="M22 44l28-16 28 16-4 5-24-14-24 14z" fill="#6b3a22"/><path d="M42 58V46h12v12z" fill="#3b1f14"/><path d="M4 58h92q-6 34-24 36H28Q10 92 4 58z" fill="#8a4f2c"/><path d="M58 58h38q-6 34-24 36H58z" fill="#b06f41"/><path d="M8 70h84M14 82h72" stroke="#6b3a22" stroke-width="2"/>`,
+rainbow:`<g fill="none" stroke-width="6"><path d="M2 100a48 48 0 0196 0" stroke="#e2574c"/><path d="M8 100a42 42 0 0184 0" stroke="#f5b83d"/><path d="M14 100a36 36 0 0172 0" stroke="#7cc07a"/><path d="M20 100a30 30 0 0160 0" stroke="#4fa3d1"/></g>`,
+tent:`<path d="M6 100L46 40l48 60z" fill="#c9905a"/><path d="M46 40l48 60H62z" fill="#e8bd84"/><path d="M46 40L34 100h24z" fill="#4a2618"/><path d="M46 40l-4-10M46 40l6-9" stroke="#4a2618" stroke-width="3"/>`,
+pyr:`<path d="M0 100L42 34l42 66z" fill="#c98f45"/><path d="M42 34l42 66H54z" fill="#f0c67a"/><path d="M56 100l22-34 22 34z" fill="#b57d3a"/><path d="M78 66l22 34H84z" fill="#e0b062"/>`,
+mount:`<path d="M0 100L34 40l14 12 14-26 38 74z" fill="#7b4a4e"/><path d="M62 26l38 74H70l-6-34z" fill="#b87663"/><path d="M52 44l10-18 10 20-8-3-5 6z" fill="#ffe7b8"/>`,
+wall:`<path d="M6 100V52h8v7h8v-7h8v7h40v-7h8v7h8v-7h8v48z" fill="#b98b5f"/><path d="M62 100V38h8v7h8v-7h8v62z" fill="#dcb283"/><path d="M36 100V80a11 11 0 0122 0v20z" fill="#4a2618"/>`,
+temple:`<path d="M10 100V92h80v8z" fill="#a87f4e"/><path d="M18 92V46h64v46z" fill="#d9b27a"/><path d="M12 46h76v-9H12z" fill="#f3d59c"/><g fill="#fff0cc"><path d="M24 92V48h7v44zM69 92V48h7v44z"/></g><path d="M41 92V62h18v30z" fill="#6b2b22"/><path d="M50 62h9v30h-9z" fill="#8f3f31"/>`,
+harp:`<path d="M30 92Q14 50 34 18q6-8 13 0 14 16 34 12l5 8Q62 84 38 96z" fill="none" stroke="#e8b04a" stroke-width="8" stroke-linejoin="round"/><path d="M42 30v58M51 34v50M60 40v36M69 42v23" stroke="#fff3d6" stroke-width="2"/>`,
+zig:`<path d="M4 100V82h92v18z" fill="#9b5b3c"/><path d="M16 82V64h68v18z" fill="#b06c46"/><path d="M28 64V48h44v16z" fill="#c67f54"/><path d="M39 48V33h22v15z" fill="#e09a68"/><path d="M44 100l3-52h7l4 52z" fill="#f2c094"/>`,
+boat:`<path d="M48 14v62" stroke="#5b3322" stroke-width="4"/><path d="M52 16q32 24 30 54H52z" fill="#fff6e2"/><path d="M45 24Q22 46 20 70h25z" fill="#e4d2b4"/><path d="M8 76h84q-8 22-20 22H28Q14 96 8 76z" fill="#8a4f2c"/>`,
+road:`<path d="M10 100V94h80v6zM16 40h68l-34-20z" fill="#e6dccb"/><path d="M50 20l34 20H50z" fill="#fff8ea"/><path d="M20 94V44h10v50zM45 94V44h10v50zM70 94V44h10v50z" fill="#d5c8b2"/><path d="M26 94V44h4v50zM51 94V44h4v50zM76 94V44h4v50z" fill="#fff8ea"/>`,
+gold:`<path d="M4 100V66h16V44l9-14 9 14v22h6V30l7-20 7 20v36h6V44l9-14 9 14v22h14v34z" fill="#eeb445"/><path d="M51 10l7 20v36h6V44l9-14 9 14v22h14v34H51z" fill="#ffe08a"/><path d="M41 100V84a10 10 0 0120 0v16z" fill="#fff8e0"/>`,
+stars:[[14,20,3],[34,10,2],[52,26,4],[78,14,3],[90,38,2],[24,44,2],[66,48,3],[42,60,2],[84,64,2]].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="#fff3c4"/>`).join(''),
+coat:`<path d="M34 22h32l24 22-12 14-9-8 5 50H26l5-50-9 8L10 44z" fill="#c43c4e"/><path d="M42 22h7v78h-9zM58 22h8l8 78H62z" fill="#f5b83d"/><path d="M49 22h9l4 78H49z" fill="#4fa3d1"/>`,
+tab:`<path d="M12 96V38a18 18 0 0136 0v58zM52 96V38a18 18 0 0136 0v58z" fill="#cfc4b4"/><path d="M34 22a18 18 0 0114 16v58H38zM74 22a18 18 0 0114 16v58H78z" fill="#f2eadc"/><path d="M20 46h18M20 58h18M20 70h18M60 46h18M60 58h18M60 70h18" stroke="#7d6d5c" stroke-width="3"/>`,
+crown:`<path d="M12 84L8 34l22 20 20-32 20 32 22-20-4 50z" fill="#e8a92f"/><path d="M50 22l20 32 22-20-4 50H50z" fill="#ffd76a"/><circle cx="50" cy="68" r="7" fill="#b6405a"/>`,
+lion:`<circle cx="50" cy="56" r="40" fill="#a4521f"/><circle cx="50" cy="60" r="27" fill="#eeb055"/><path d="M50 33a27 27 0 010 54z" fill="#f8c878"/><circle cx="40" cy="55" r="3.5" fill="#2b1510"/><circle cx="60" cy="55" r="3.5" fill="#2b1510"/><path d="M44 65h12l-6 8zM50 73v6" fill="#2b1510" stroke="#2b1510" stroke-width="2"/>`
+};
+const at=(m,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s/100})">${M[m]}</g>`;
+const T=1189, D=365, cum=n=>Math.round(n*T/D);
+const caps=['A criação','O jardim e o casal','A queda','Caim e Abel','De Adão a Noé','A ordem da arca','O dilúvio','A pomba e o altar','O arco nas nuvens','As nações','A torre de Babel','O chamado de Abrão','Abrão e Ló se separam','O resgate de Ló','A promessa das estrelas','Agar no deserto','Um nome novo','A visita e a intercessão','A saída de Sodoma','Abraão em Gerar','O nascimento de Isaque','O monte Moriá','A caverna de Macpela'];
+// cada dia: rótulo, título, gancho, cenário, dinâmica
+const days=[
+{w:'Sex',t:'No princípio',h:'O que Deus fez no primeiro dia, antes mesmo de existir o Sol?',sky:['#ff9d6b','#7b3f7d'],g:['#3f7a52','#23523c'],sun:1,m:[['tree',120,62,120],['tree',12,104,70],['tree',274,96,78]],
+ n:'Pôr do sol',d:{k:'write',q:'O sábado está chegando. O que da criação mais te marcou?'}},
+{w:'Sáb',t:'Noé andava com Deus',h:'Em um mundo cheio de violência, o que fazia Noé ser diferente?',sky:['#a9c3d6','#4c6b8c'],g:['#527b8f','#2f5266'],m:[['ark',100,72,160]],
+ n:'Descanso',d:{k:'rest',v:'Estas são as gerações de Noé: Noé era varão justo e reto em suas gerações: Noé andava com Deus.',r:'Gênesis 6:9'}},
+{w:'Dom',t:'O arco nas nuvens',h:'Quantas vezes a pomba saiu da arca até não voltar mais?',sky:['#ffd9a0','#5fa9cf'],g:['#7aa565','#48764a'],m:[['rainbow',70,40,220],['ark',130,100,100]],
+ n:'Abertura',d:{k:'open',q:'Uma semana nova começou. Toque para tirar a névoa do mapa.',a:'Novo cenário: o monte Ararate. Na sua leitura de hoje, o arco-íris aparece como sinal da aliança (Gn 9:13).'}},
+{w:'Seg',t:'Sai da tua terra',h:'Abrão saiu de casa sem saber qual detalhe da viagem?',sky:['#f8c987','#c8705a'],g:['#d79a5c','#a5653f'],sun:1,m:[['tent',50,96,110],['tent',170,82,130]],
+ n:'Quem sou eu?',d:{k:'who',c:['Saí de Harã na viagem com meu tio.','Nossos rebanhos cresceram tanto que não cabíamos na mesma terra.','Pude escolher primeiro, e fui para os lados de Sodoma.'],o:['Terá','Ló','Naor','Canaã'],a:1,e:'É Ló. Ele olhou para a campina do Jordão e escolheu o que parecia melhor (Gn 13:10-11).'}},
+{w:'Ter',t:'Conta as estrelas',h:'Deus tirou Abrão da tenda no meio da noite. Para mostrar o quê?',sky:['#5a3d86','#120d33'],g:['#38285a','#1f1638'],m:[['stars',20,0,150],['stars',190,14,140],['tent',120,104,110]],
+ n:'Complete o versículo',d:{k:'fill',v:['E ',' ele no Senhor, e imputou-lhe isto por ','.'],o:['justiça','fugiu','creu','riqueza'],a:['creu','justiça'],r:'Gênesis 15:6'}},
+{w:'Qua',t:'E se houver dez justos?',h:'Quem teve coragem de negociar com Deus, e a favor de quem?',sky:['#ffbe73','#9c3345'],g:['#8d5a48','#5d3335'],sun:1,m:[['wall',196,86,130],['tree',22,72,120]],
+ n:'E se fosse você?',d:{k:'if',q:'Você descobre que a cidade onde seu sobrinho mora vai ser destruída. O que faria?',o:['Aceitaria em silêncio','Pediria uma vez','Insistiria até o fim'],e:'Abraão insistiu seis vezes: 50, 45, 40, 30, 20 e, por fim, 10 justos (Gn 18:23-32). Por quem você pode interceder hoje?'}},
+{w:'Qui',t:'Deus proverá',h:'Isaque fez uma única pergunta na subida. Qual foi?',sky:['#ffe0a8','#c06a6a'],g:['#8c6a55','#583c3a'],sun:1,m:[['mount',70,38,220]],
+ n:'Caça ao detalhe',d:{k:'who',q:'Quase ninguém percebe: quem carregou a lenha monte acima?',o:['Os dois servos','Abraão','O jumento','Isaque'],a:3,e:'Isaque! O filho levou a madeira sobre si até o monte (Gn 22:6). Muitos cristãos veem aqui um retrato de Jesus com a cruz.'}}
+];
+const stops=[[0,'Éden','Gênesis','tree','#4f9160'],[50,'Egito','Êxodo','pyr','#e0a95e'],[90,'Deserto do Sinai','Levítico a Deuteronômio','mount','#cf8258'],[187,'Terra prometida','Josué a Rute','wall','#8fae62'],[236,'Jerusalém dos reis','Samuel a Crônicas','temple','#c4654f'],[403,'A reconstrução','Esdras a Jó','wall','#a5535c'],[478,'Jardim dos Salmos','Salmos a Cantares','harp','#7d4a7c'],[679,'Babilônia','Os profetas','zig','#4d3a76'],[929,'Galileia','Os evangelhos','boat','#3f86b5'],[1018,'Roma e as igrejas','Atos a Judas','road','#6f8fc0'],[1167,'Nova Jerusalém','Apocalipse','gold','#7a2f52']];
+const figs=[['Eva','tree',3,'#cfe8d0'],['Noé','ark',10,'#bcdcec'],['Abraão','stars',23,'#3b2a68'],['José','coat',50,'#ffe3b0'],['Moisés','tab',90,'#e2b08a'],['Josué','wall',211,'#cfdcae'],['Davi','crown',291,'#d9a0ab'],['Daniel','lion',862,'#cbbce2'],['Pedro','boat',1018,'#a9d3ea']];
+const dt=c=>new Date(2027,0,Math.max(1,Math.ceil(c*D/T))).toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','');
+let S={tab:'casa',d:0,v:'ler',read:[],done:{},fill:[]},ac,tm;
+const beep=(...f)=>{if(!H.sound())return;try{ac=ac||new AudioContext();f.forEach((q,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.frequency.value=q;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}};
+const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tm);tm=setTimeout(()=>$('toast').classList.remove('on'),3400)};
+const party=()=>{beep(523,659,784,1047);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<44;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}%;background:${['#7E1A24','#F5B83D','#4FA3D1','#B6405A'][i%4]};animation-delay:${Math.random()*.6}s`;document.body.append(e);setTimeout(()=>e.remove(),3000)}};
+// ===== Calendário: dia 0 = 1º de janeiro de 2027, horário de Santarém =====
+const hojeISO=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santarem'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
+const calc=()=>Math.min(364,Math.round((Date.parse(hojeISO()+'T12:00:00Z')-Date.parse('2027-01-01T12:00:00Z'))/864e5));
+let HOJE=calc();
+const data=i=>new Date(Date.UTC(2027,0,1+i)),WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const rot=i=>{const d=data(i);return WD[d.getUTCDay()]+' '+d.getUTCDate()+(d.getUTCMonth()?'/'+(d.getUTCMonth()+1):'')};
+const list=n=>{const r=[];for(let i=cum(n)+1;i<=cum(n+1);i++)r.push(i);return r};
+const full=n=>list(n).every(c=>S.read.includes(c));
+const bc=g=>{for(let b=0;b<66;b++){if(g<=BK[b][2])return[b+1,g];g-=BK[b][2]}return[66,22]};
+const faixa=L=>{const m={};L.forEach(g=>{const[b,c]=bc(g);(m[b]=m[b]||[]).push(c)});return Object.entries(m).map(([b,c])=>BK[b-1][0]+(BK[b-1][2]==1?'':' '+(c.length>1?c[0]+(c.length>2?' a ':' e ')+c[c.length-1]:c[0]))).join(' · ')};
+const CEU=[['#ff9d6b','#7b3f7d'],['#f8c987','#c8705a'],['#ffd9a0','#5fa9cf'],['#ffbe73','#9c3345']];
+const PERG=['Que cenário desta semana você quer guardar na memória?','Quem mais chamou a sua atenção na leitura de hoje, e por quê?','Escreva com as suas palavras o versículo que mais falou com você.','O que você faria no lugar de alguém da leitura de hoje?','Que detalhe você nunca tinha percebido neste texto?','O sábado está chegando. Escreva uma oração a partir da leitura.'];
+// dias com conteúdo próprio vêm de "days"; os demais usam o modelo do dia da semana
+function dia(n){if(days[n])return days[n];const L=list(n),w=data(n).getUTCDay(),st=stops.filter(s=>s[0]<L[0]).pop()||stops[0];
+ return{t:faixa(L),h:`Parada de hoje: ${st[1]}. O que Deus quer mostrar hoje?`,sky:CEU[n%4],g:[st[4],'#2b2033'],sun:n%2,m:[[st[3],110,70,140]],n:['Abertura','Quem marcou?','Com as suas palavras','E se fosse você?','Caça ao detalhe','Pôr do sol','Descanso'][w],d:w==6?{k:'rest'}:{k:'write',q:PERG[w]}}}
+
+function scene(x,mist){return `<svg viewBox="0 0 360 290" role="img" aria-label="Cenário: ${x.t}"><defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="${x.sky[1]}"/><stop offset=".75" stop-color="${x.sky[0]}"/></linearGradient></defs><path d="M0 0h360v290H0z" fill="url(#sk)"/>${x.sun?'<circle cx="268" cy="86" r="52" fill="#fff" opacity=".16"/><circle cx="268" cy="86" r="32" fill="#fff1c9"/>':''}<path d="M0 170q70-54 150-18t210-26v164H0z" fill="${x.g[0]}" opacity=".45"/>${x.m[0][0]=='rainbow'?at(...x.m[0]):''}<path d="M0 194q90-36 190-10t170-8v114H0z" fill="${x.g[0]}"/>${x.m.filter(m=>m[0]!='rainbow').map(m=>at(...m)).join('')}<path d="M0 216q120-26 220-6t140-4v84H0z" fill="${x.g[1]}"/>${mist?'<g fill="#fff" opacity=".9"><path d="M0 0h360v290H0z" opacity=".55"/><ellipse cx="80" cy="120" rx="130" ry="46"/><ellipse cx="270" cy="90" rx="140" ry="50"/><ellipse cx="190" cy="180" rx="190" ry="40"/></g>':''}</svg>`}
+
+function dyn(n,ready){
+ const x=dia(n),d=x.d,done=n in S.done,val=S.done[n];let h=`<h3>${x.n}</h3>`;
+ if(!ready)return h+`<p class="mut">Abre quando você terminar os capítulos de hoje.</p><button class="btn g" id="skip">Pular a leitura (só no teste)</button>`;
+ if(d.k=='write')h+=`<label for="ta">${d.q}</label>`+(done?`<div class="fb">${esc(val)}</div><button class="btn g" id="edit">Mudar</button>`:`<textarea id="ta" maxlength="600" placeholder="Escreva uma frase ou oração">${esc(S.ed||'')}</textarea><button class="btn" id="send">Guardar</button><p class="mut">Só você vê.</p>`);
+ if(d.k=='rest')h+=`<p>Hoje não tem tarefa.${d.v?' Só leve este versículo com você.':' Aproveite o sábado.'}</p>${d.v?`<div class="clue"><p class="verse">“${d.v}”</p>${d.r}</div>`:''}`+(done?'':'<button class="btn" id="ok">Amém</button>');
+ if(d.k=='open')h+=done?`<div class="fb">${d.a}</div>`:`<p>${d.q}</p><button class="btn" id="ok">Revelar o cenário</button>`;
+ if(d.k=='who')h+=(d.c?d.c.map(c=>`<div class="clue">${c}</div>`).join(''):`<p>${d.q}</p>`)+d.o.map((o,i)=>`<button class="opt ${done&&i==d.a?'y':''}" data-w="${i}" ${done?'disabled':''}>${o}</button>`).join('')+(done?`<div class="fb">${d.e}</div>`:'');
+ if(d.k=='if')h+=`<p>${d.q}</p>`+d.o.map((o,i)=>`<button class="opt ${done&&val==i?'y':''}" data-i="${i}" ${done?'disabled':''}>${o}</button>`).join('')+(done?`<div class="fb"><b>O que Abraão fez</b><br>${d.e}</div>`:'<p class="mut">Aqui não existe resposta errada.</p>');
+ if(d.k=='fill'){const f=done?d.a:S.fill;h+=`<p class="verse">${d.v[0]}<span class="gap">${f[0]||'&nbsp;'}</span>${d.v[1]}<span class="gap">${f[1]||'&nbsp;'}</span>${d.v[2]}</p><p class="mut">${d.r}</p>`+(done?'<div class="fb">Isso! Esse versículo volta em Romanos 4, quando a jornada chegar às cartas de Paulo.</div>':`<div class="wd">${d.o.map(o=>`<button class="opt" data-f="${o}" ${f.includes(o)?'disabled style="opacity:.35"':''}>${o}</button>`).join('')}</div>`)}
+ return h}
+
+function draw(){
+ const ano=S.tab=='ano';for(const k of['casa','livre'])$('v-'+k).hidden=S.tab!=k;$('seg').hidden=$('bar').hidden=!ano;$('bk').hidden=!(ano||S.tab=='livre');
+ $('h1').textContent={casa:'Bíblia',livre:'Bíblia',ano:'Ano Bíblico'}[S.tab];
+ if(!ano){for(const k of['ler','mapa','album'])$('v-'+k).hidden=true;$('sub').textContent={casa:'O que você quer abrir?',livre:'Revista e Corrigida'}[S.tab];return ({casa,livre})[S.tab]()}
+ const x=dia(S.d),L=list(S.d),ready=full(S.d),done=S.d in S.done,R=S.read.length;
+ $('sub').textContent=`Dia ${S.d+1} de 365`;$('pl').textContent=R?`${R} de 1.189 capítulos`:'Sua jornada começa aqui';$('pr').textContent=(R/T*100).toFixed(1).replace('.',',')+'%';$('pb').style.width=Math.max(1.5,R/T*100)+'%';
+ $('seg').innerHTML=[['ler','Leitura'],['mapa','Mapa'],['album','Álbum']].map(([k,t])=>`<button role="tab" aria-selected="${S.v==k}" data-v="${k}">${t}</button>`).join('');
+ for(const k of['ler','mapa','album'])$('v-'+k).hidden=S.v!=k;
+ $('days').innerHTML=Array.from({length:Math.max(7,HOJE+1)},(_,i)=>`<button data-d="${i}" class="${i in S.done?'ok':''}" aria-pressed="${i==S.d}">${rot(i)}</button>`).join('');
+ const sel=$('days').querySelector('[aria-pressed=true]');$('days').scrollLeft=sel.offsetLeft-$('days').clientWidth/2+sel.clientWidth/2;
+ $('scene').innerHTML=scene(x,x.d.k=='open'&&!done)+`<div class="tx"><h2>${x.t}</h2><p>${x.h}</p></div>`;
+ $('caps').innerHTML=`<h3>${faixa(L)}</h3>`+L.map(g=>{const k=S.read.includes(g),[b,c]=bc(g);return`<button class="ch ${k?'ok':''}" data-c="${g}"><span class="n d">${c}</span><span class="w"><b>${caps[g-1]||BK[b-1][0]+' '+c}</b><small>${k?'Lido':'Ler'}</small></span><span aria-hidden="true">${k?'✓':'›'}</span></button>`}).join('');
+ $('dyn').innerHTML=dyn(S.d,ready);
+ $('next').hidden=!done||S.d>=364;const y=dia(Math.min(364,S.d+1)),pode=S.d+1<Math.max(7,HOJE+1);
+ $('next').innerHTML=`<h3>${S.d<HOJE?'No dia seguinte...':'Amanhã você descobre...'}</h3><p>${y.h}</p>${pode?`<button class="btn" data-d="${S.d+1}">Abrir o dia seguinte</button>`:''}`;
+ $('tst').hidden=HOJE>=0;$('tst').innerHTML='<h3>Você está testando</h3><p class="mut">A jornada começa em 1º de janeiro. A primeira semana está aberta só para o seu teste.</p><button class="btn g" id="zera">Zerar meu teste</button>';
+ late();map();
+ $('alb').innerHTML=figs.map((f,i)=>{const o=R>=f[2];return`<button class="fig ${o?'':'no'}" data-g="${i}"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M0 0h120v120H0z" fill="${f[3]}"/><path d="M0 96q60-16 120 0v24H0z" fill="#000" opacity=".16"/>${at(f[1],18,14,84)}</svg><b>${f[0]}</b>${o?'Conquistada':dt(f[2])}</button>`}).join('');
+}
+function late(){let c=0;for(let i=0;i<HOJE;i++)c+=list(i).filter(g=>!S.read.includes(g)).length;$('lateC').hidden=!c;$('lateT').innerHTML=`Tudo bem, nada se perde. ${c==1?'Falta 1 capítulo':`Faltam ${c} capítulos`} dos dias anteriores. Lendo <b>1 a mais por dia</b>, você volta ao ritmo em ${c} dia${c==1?'':'s'}.`}
+function map(){
+ const H=128,P=stops.map((s,i)=>[i%2?252:108,70+i*H]),h=P[P.length-1][1]+74,R=S.read.length;
+ let g=`<defs><linearGradient id="mg" x2="0" y2="1">${stops.map((s,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${s[4]}"/>`).join('')}</linearGradient></defs><path d="M0 0h360v${h}H0z" fill="url(#mg)"/><path d="M0 0h360v${h}H0z" fill="#1a0818" opacity=".32"/>`;
+ stops.forEach((s,i)=>{const y=P[i][1]+44;g+=`<path d="M0 ${y}q90-${i%2?34:10} 180-8t180-${i%2?4:22}v${H}H0z" fill="#000" opacity=".07"/>`});
+ let p=`M${P[0]}`;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];p+=` C${a[0]} ${a[1]+76} ${b[0]} ${b[1]-76} ${b}`}
+ g+=`<path d="${p}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 15"/><path id="walk" d="${p}" fill="none" stroke="#F5B83D" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 99999"/>`;
+ stops.forEach((s,i)=>{const[x,y]=P[i],r=i%2;g+=at(s[3],x-37,y-48,74);const tx=r?204:156;g+=`<g fill="#fff" text-anchor="${r?'end':'start'}"><text x="${tx}" y="${y-2}" font-size="23">${s[1]}</text><text class="s" x="${tx}" y="${y+15}">${s[2]}</text><text class="s" x="${tx}" y="${y+31}">${i?'a partir de '+dt(s[0]+1):'1 de jan'}</text></g>`});
+ $('map').innerHTML=`<svg viewBox="0 0 360 ${h}" role="img" aria-label="Mapa com ${stops.length} regiões">${g}<g id="pin"></g></svg>`;
+ if($('v-mapa').hidden)return;
+ const w=$('walk'),len=w.getTotalLength(),i=stops.filter(s=>s[0]<=R).length-1,nx=(stops[i+1]||[T])[0],q=(i+Math.min(1,(R-stops[i][0])/(nx-stops[i][0])))/(stops.length-1)*len,z=w.getPointAtLength(q);
+ w.setAttribute('stroke-dasharray',q+' 99999');$('pin').innerHTML=`<g transform="translate(${z.x} ${z.y+4})"><g class="pin"><path transform="scale(.72)" d="M0 0Q-15-18-15-29a15 15 0 0130 0Q15-18 0 0z" fill="#7E1A24" stroke="#fff" stroke-width="4"/><circle cy="-21" r="4" fill="#F5B83D"/></g></g>`;
+}
+let back,fz=19,LIC=0;
+// ===== Bíblia completa =====
+const GP=[['Lei',1,5,'#9a4a1f'],['História',6,17,'#7E1A24'],['Poesia e sabedoria',18,22,'#6b3f86'],['Profetas maiores',23,27,'#24507f'],['Profetas menores',28,39,'#1f6670'],['Evangelhos',40,43,'#7E1A24'],['História da igreja',44,44,'#9a4a1f'],['Cartas de Paulo',45,57,'#24507f'],['Cartas gerais',58,65,'#1f6670'],['Profecia',66,66,'#6b3f86']];
+let grif={},last='';const BC={};
+const livroDe=async b=>BC[b]||(BC[b]=await(await fetch(`b/${b}.json`)).json());
+const nome=(b,c,v)=>`${BK[b-1][0]} ${c}${v?':'+String(v).replace(/,/g,', '):''}`;
+function casa(){const x=list(Math.max(0,HOJE));
+ $('v-casa').innerHTML=`<button class="big" data-tab="livre"><svg viewBox="0 0 360 210" aria-hidden="true"><defs><linearGradient id="cb" x2="0" y2="1"><stop stop-color="#17345c"/><stop offset="1" stop-color="#4b93bd"/></linearGradient></defs><path d="M0 0h360v210H0z" fill="url(#cb)"/><path d="M180 116L64 0h232z" fill="#ffe9ae" opacity=".28"/><path d="M180 116L122 0h116z" fill="#fff3cf" opacity=".35"/><path d="M52 134q66-26 128 4 62-30 128-4v30q-66-24-128 6-62-30-128-6z" fill="#5a1620"/><path d="M60 122q62-26 120 6v32q-58-28-120-6z" fill="#efe0c4"/><path d="M300 122q-62-26-120 6v32q58-28 120-6z" fill="#fffaf0"/><g stroke="#b7a27f" stroke-width="2" fill="none"><path d="M76 126q48-15 90 5M76 135q48-15 90 5M284 126q-48-15-90 5M284 135q-48-15-90 5"/></g><path d="M214 120l12-2v44l-6-6-6 8z" fill="#B6405A"/></svg><span><b class="d">Bíblia</b><small>Procure qualquer texto, leia e grife</small></span></button>
+ <button class="big" data-tab="ano"><svg viewBox="0 0 360 210" aria-hidden="true"><defs><linearGradient id="ca" x2="0" y2="1"><stop stop-color="#5b2a63"/><stop offset="1" stop-color="#ef9a68"/></linearGradient></defs><path d="M0 0h360v210H0z" fill="url(#ca)"/><circle cx="286" cy="62" r="46" fill="#fff" opacity=".18"/><path d="M0 116q90-34 180-10t180-20v124H0z" fill="#8c4a5c"/>${at('gold',244,16,92)}<path d="M0 150q100-34 200-8t160-12v80H0z" fill="#4f7d55"/><path d="M62 166C110 130 150 176 196 140S250 124 288 108" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13"/>${at('tree',10,62,104)}</svg><span><b class="d">Ano Bíblico</b><small>${HOJE<0?'Começa em 1º de janeiro':`Dia ${HOJE+1}: ${faixa(x)}`}</small></span></button><p class="mut" style="text-align:center;font-size:13px">Criado por Felipe Siqueira</p>`}
+
+const cor=b=>GP.find(g=>b>=g[1]&&b<=g[2])[3];
+function livre(){const g=Object.keys(grif);let h='';
+ if(S.hits)h=S.hits;
+ else if(S.bk){const b=BK[S.bk-1];h=`<h2 style="margin-top:18px">${b[0]}</h2><p class="mut">Escolha o capítulo</p><div class="nums">${Array.from({length:b[2]},(_,i)=>`<button data-go="${S.bk}.${i+1}">${i+1}</button>`).join('')}</div>`}
+ else{S.t=S.t||'a';h=`<div class="row">${last?`<button data-go="${last}">Continuar: ${nome(...last.split('.').map(Number).slice(0,2))}</button>`:''}${['João 3:16','Salmo 23','Romanos 8'].map(x=>`<button data-busca="${x}">${x}</button>`).join('')}</div>
+ ${g.length?`<h3 class="gp">Meus grifos</h3>${g.slice(-3).reverse().map(k=>`<button class="hit" data-go="${k}"><b>${nome(...k.split('.'))}</b>${esc(grif[k])}</button>`).join('')}<div style="height:16px"></div>`:''}
+ <div class="seg" style="margin:0"><button aria-pressed="${S.t=='a'}" aria-selected="${S.t=='a'}" data-t="a">Antigo Testamento</button><button aria-pressed="${S.t=='n'}" aria-selected="${S.t=='n'}" data-t="n">Novo Testamento</button></div>
+ ${GP.filter(x=>S.t=='a'?x[1]<40:x[1]>39).map(x=>`<h3 class="gp">${x[0]}</h3><div class="bks">${BK.slice(x[1]-1,x[2]).map((b,i)=>`<button data-b="${x[1]+i}" style="background:${x[3]}" aria-label="${b[0]}"><span class="d">${b[1]}</span><small>${b[0].replace('Tessalonicenses','Tessal.').replace('Deuteronômio','Deuteron.').replace('Lamentações','Lament.').replace('Eclesiastes','Eclesiast.').replace('Colossenses','Colossens.')}</small></button>`).join('')}</div>`).join('')}`}
+ $('lv').innerHTML=h}
+async function busca(){const t=$('q').value.trim();if(!t)return;$('q').blur();
+ const m=t.match(/^((?:[1-3]\s*)?[^\d]+?)\.?\s*(\d+)(?:\s*[:.,\s]\s*(\d+)(?:\s*[-–a]\s*(\d+))?)?$/),b=m?bookOf(m[1]):bookOf(t);
+ if(b&&!m){S.bk=b;S.hits=null;return livre()}
+ if(b){if(+m[2]<1||+m[2]>BK[b-1][2])return toast(`${BK[b-1][0]} tem ${BK[b-1][2]} capítulo${BK[b-1][2]>1?'s':''}.`);return ler(b,+m[2],{v:m[3]?m[3]+(m[4]?'-'+m[4]:''):''})}
+ const k=plain(t);if(k.length<3)return toast('Escreva pelo menos 3 letras.');
+ try{for(let i=1;i<=66;i+=6){S.hits=`<p class="mut">Procurando... ${Math.round((i-1)/66*100)}%</p>`;livre();await Promise.all(BK.slice(i-1,i+5).map((_,j)=>livroDe(i+j)))}}catch(e){S.hits='<p>Não consegui carregar a Bíblia. Confira a internet e tente de novo.</p>';return livre()}
+ let n=0,h='';const re=new RegExp('(^|[^a-z0-9])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-z0-9])');
+ for(let b=1;b<=66;b++)BC[b].forEach((C,c)=>C.forEach((x,v)=>{const p=plain(x),f=p.match(re);if(!f)return;if(++n>60)return;const i=f.index+f[1].length,T=x.normalize('NFC');h+=`<button class="hit" data-go="${b}.${c+1}.${v+1}"><b>${nome(b,c+1,v+1)}</b>${p.length==T.length?esc(T.slice(0,i))+'<mark>'+esc(T.slice(i,i+k.length))+'</mark>'+esc(T.slice(i+k.length)):esc(T)}</button>`}));
+ S.hits=`<h3 class="gp">${n.toLocaleString('pt-BR')} versículo${n==1?'':'s'} com “${esc(t)}”</h3>${n>60?'<p class="mut">Mostrando os 60 primeiros.</p>':''}${n?h:'<p>Tente outra palavra ou escreva uma referência, como Salmo 23.</p>'}`;livre()}
+
+// ===== Leitor =====
+function folha(h){if($('sheet').hidden)back=document.activeElement;$('sheet').innerHTML=`<div>${h}</div>`;$('sheet').hidden=false;$('sheet').scrollTop=0;document.body.style.overflow='hidden';$('cl').onclick=shut}
+async function abre(ref,cmp){LIC=1;const L=(cmp||ref).split('|').map(x=>{const[b,c,v]=x.split('.');return[+b,+c,v]});if(L.length==1){const[b,c,v]=L[0];return ler(b,c,{v,lic:1})}
+ try{await Promise.all(L.map(x=>livroDe(x[0])))}catch(e){LIC=0;H.fechar('Não consegui abrir. Confira a internet.');return}
+ folha(`<div class="top"><button id="cl">‹ Lição</button></div><h2 style="margin:22px 0 4px;font-size:40px">Compare os textos</h2>${L.map(([b,c,v])=>{const d=v?tem(v):()=>1;return`<div class="pas"><h3>${nome(b,c,v)}</h3>${BC[b][c-1].map((t,i)=>d(i+1)?`<p><sup>${i+1}</sup>${esc(t)}</p>`:'').join('')}<button class="btn g" data-cap="${b}.${c}.${v}">Ver o capítulo inteiro</button></div>`}).join('')}`);
+ $('sheet').querySelectorAll('[data-cap]').forEach(x=>x.onclick=()=>{const[b,c,v]=x.dataset.cap.split('.');ler(+b,+c,{v,cmp:cmp||ref})})}
+async function ler(b,c,o={}){let B;try{B=await livroDe(b)}catch(e){if(LIC){LIC=0;return H.fechar('Não consegui abrir. Confira a internet.')}return toast('Não consegui abrir. Confira a internet.')}
+ const N=BK[b-1],T=B[c-1],Z=tem(o.v);if(!o.ano&&!o.lic&&!o.cmp){last=b+'.'+c;salva()}
+ const pv=c>1?[b,c-1]:b>1?[b-1,BK[b-2][2]]:0,nx=c<N[2]?[b,c+1]:b<66?[b+1,1]:0;
+ folha(`<div class="top"><button id="cl">${o.lic?'‹ Lição':o.cmp?'‹ Voltar':'Fechar'}</button><span style="display:flex;gap:8px"><button id="fm" aria-label="Diminuir letra">A−</button><button id="fp" aria-label="Aumentar letra">A+</button></span></div><h2 style="margin:22px 0 4px;font-size:44px">${N[0]} ${c}</h2><p class="mut">${o.ano?(caps[o.ano-1]||'Ano Bíblico'):o.v?'Aberto em '+nome(b,c,o.v):'Toque em um versículo para grifar'}</p><div id="txt">${T.map((t,i)=>`<p data-n="${i+1}" class="${grif[`${b}.${c}.${i+1}`]?'g':''} ${Z(i+1)?'z':''}"><sup>${i+1}</sup>${esc(t)}</p>`).join('')}<p class="mut" style="font:14px/1.5 Inter,sans-serif">Almeida Revista e Corrigida de 1911, com grafia atualizada. Domínio público.</p></div>${o.ano?`<button class="btn" id="rd">${S.read.includes(o.ano)?'Desmarcar leitura':'Terminei este capítulo'}</button>`:o.lic||o.cmp?'':`<div class="nv">${pv?'<button class="btn g" id="pv">Anterior</button>':'<span></span>'}${nx?'<button class="btn" id="nx">Próximo</button>':''}</div>`}`);
+ const X=$('txt'),z=()=>X.style.setProperty('--fz',fz+'px');z();
+ if(o.cmp)$('cl').onclick=()=>abre(o.cmp);
+ $('fm').onclick=()=>{fz=Math.max(16,fz-2);z()};$('fp').onclick=()=>{fz=Math.min(29,fz+2);z()};
+ X.onclick=e=>{const p=e.target.closest('[data-n]');if(!p)return;const k=`${b}.${c}.${p.dataset.n}`;if(grif[k])delete grif[k];else grif[k]=T[p.dataset.n-1];p.classList.toggle('g');salva();beep(700)};
+ if($('rd'))$('rd').onclick=()=>{if(S.read.includes(o.ano)){S.read=S.read.filter(g=>g!=o.ano);salva();draw()}else mark([o.ano]);shut()};if($('pv'))$('pv').onclick=()=>ler(...pv);if($('nx'))$('nx').onclick=()=>ler(...nx);
+ const f=X.querySelector('.z');if(f)$('sheet').scrollTop=f.offsetTop-90;$('cl').focus({preventScroll:true})}
+function shut(){$('sheet').hidden=true;document.body.style.overflow='';if(LIC){LIC=0;H.fechar();return}if(S.tab=='livre')livre();const c=back&&back.dataset.c;if(c)document.querySelector(`[data-c="${c}"]`)?.focus()}
+function mark(a){const b=S.read.length;a.forEach(c=>S.read.includes(c)||S.read.push(c));salva();const n=S.read.length,f=figs.find(f=>b<f[2]&&n>=f[2]);draw();beep(660,880);
+ if(f)toast('Nova figurinha: '+f[0]+'!');else if(full(S.d))toast('Leitura de hoje completa!')}
+function finish(v=1){S.done[S.d]=v;S.fill=[];S.ed='';salva();draw();party()}
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('sheet').hidden)shut()});
+document.addEventListener('click',e=>{const b=e.target.closest('button,.ref');if(!b||b.disabled)return;if(b.matches('.ref'))e.preventDefault();const q=b.dataset;
+ if(q.v){S.v=q.v;draw();scrollTo(0,0)}
+ else if(q.d){S.d=+q.d;S.fill=[];S.ed='';draw();scrollTo(0,0)}
+ else if(q.c){const[b,c]=bc(+q.c);ler(b,c,{ano:+q.c})}
+ else if(q.tab){S.tab=q.tab;S.bk=0;S.hits=null;draw();scrollTo(0,0)}
+ else if(q.b){S.bk=+q.b;S.hits=null;draw();scrollTo(0,0)}
+ else if(q.t){S.t=q.t;draw()}
+ else if(q.go){const[a,c,v]=q.go.split('.');ler(+a,+c,{v})}
+ else if(q.ref)abre(q.ref,q.cmp);
+ else if(q.busca){$('q').value=q.busca;busca()}
+ else if(q.g){const f=figs[q.g];if(S.read.length>=f[2]){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');beep(784,1047)}else toast(`${f[0]} abre ao chegar em ${nome(...bc(f[2]))}.`)}
+ else if(q.w){if(+q.w==dia(S.d).d.a)finish();else{b.classList.add('x');beep(220);toast('Quase! Tente de novo.')}}
+ else if(q.i)finish(+q.i);
+ else if(q.f){const a=dia(S.d).d.a;if(q.f==a[S.fill.length]){S.fill.push(q.f);beep(700);S.fill.length==a.length?finish():draw()}else{b.classList.add('x');beep(220);toast('Essa não entra aqui. Tente outra.')}}
+ else if(b.id=='skip')mark(list(S.d));
+ else if(b.id=='ok')finish();
+ else if(b.id=='edit'){S.ed=S.done[S.d];delete S.done[S.d];draw();$('ta').focus()}
+ else if(b.id=='zera'){if(b.dataset.x){S.read=[];S.done={};S.d=0;salva();draw();toast('Teste zerado.')}else{b.dataset.x=1;b.textContent='Toque de novo para confirmar'}}
+ else if(b.id=='send'){const t=$('ta').value.trim();if(!t){toast('Escreva uma frase primeiro.');$('ta').focus();return}finish(t)}
+});
+$('sf').onsubmit=e=>{e.preventDefault();busca()};
+$('bk').onclick=()=>{if(S.tab=='livre'&&(S.bk||S.hits)){S.bk=0;S.hits=null}else S.tab='casa';draw();scrollTo(0,0)};
+// ===== Ligação com o Lição Jovem =====
+const CH='lj_biblia_'+H.id;let sujo=false,tS;
+const pacote=()=>({read:S.read,done:S.done,grif,last});
+const usa=d=>{S.read=Array.isArray(d.read)?d.read:[];S.done=d.done&&!Array.isArray(d.done)?d.done:{};grif=d.grif||{};last=d.last||''};
+const local=()=>{try{localStorage.setItem(CH,JSON.stringify({...pacote(),sujo}))}catch(e){}};
+async function envia(){try{await H.save(pacote());sujo=false}catch(e){}local()}
+function salva(){sujo=true;local();clearTimeout(tS);tS=setTimeout(envia,700)}
+try{const d=JSON.parse(localStorage.getItem(CH));if(d){usa(d);sujo=!!d.sujo}}catch(e){}
+S.d=Math.max(0,HOJE);draw();
+H.get().then(d=>{if(sujo)return envia();usa(d||{});local();draw()}).catch(()=>{});
+addEventListener('pagehide',()=>{if(sujo)envia()});
+window.Biblia={abre,mostra(){const h=calc();if(h!=HOJE){HOJE=h;S.d=Math.max(0,h)}if(sujo)envia();draw()},topo(){if(!$('sheet').hidden)shut();S.tab='casa';S.bk=0;S.hits=null;draw();scrollTo(0,0)}};
+H.pronto();
+}
+</script>
+</body>
+</html>
