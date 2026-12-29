@@ -40,7 +40,7 @@ header .bar{display:block;margin-top:12px}.bar i{display:block;height:8px;border
 #bk{font-size:30px;line-height:1}
 </style>
 <header>
-  <div><button id="bk" aria-label="Voltar" hidden>‹</button><div class="t"><h1 id="h1"></h1><p id="sub"></p></div><span class="pv">Só você vê</span></div>
+  <div><button id="bk" aria-label="Voltar" hidden>‹</button><div class="t"><h1 id="h1"></h1><p id="sub"></p></div><span class="pv" id="pv" hidden>Só você vê</span></div>
   <div class="bar" id="bar"><span><b id="pl" style="background:none;height:auto;font-weight:600"></b><em id="pr" style="font-style:normal"></em></span><i><b id="pb" style="width:0"></b></i></div>
 </header>
 <main>
@@ -188,6 +188,8 @@ const party=()=>{beep(523,659,784,1047);if(matchMedia('(prefers-reduced-motion:r
 const hojeISO=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santarem'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
 const calc=()=>Math.min(364,Math.round((Date.parse(hojeISO()+'T12:00:00Z')-Date.parse('2027-01-01T12:00:00Z'))/864e5));
 let HOJE=calc();
+// antes de 1º de janeiro a primeira semana fica aberta para teste; depois, cada dia abre só na sua data
+const LIM=()=>HOJE<0?7:HOJE+1;
 const data=i=>new Date(Date.UTC(2027,0,1+i)),WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const rot=i=>{const d=data(i);return WD[d.getUTCDay()]+' '+d.getUTCDate()+(d.getUTCMonth()?'/'+(d.getUTCMonth()+1):'')};
 const list=n=>{const r=[];for(let i=cum(n)+1;i<=cum(n+1);i++)r.push(i);return r};
@@ -204,7 +206,7 @@ function scene(x,mist){return `<svg viewBox="0 0 360 290" role="img" aria-label=
 
 function dyn(n,ready){
  const x=dia(n),d=x.d,done=n in S.done,val=S.done[n];let h=`<h3>${x.n}</h3>`;
- if(!ready)return h+`<p class="mut">Abre quando você terminar os capítulos de hoje.</p><button class="btn g" id="skip">Pular a leitura (só no teste)</button>`;
+ if(!ready)return h+`<p class="mut">Abre quando você terminar os capítulos de hoje.</p>${HOJE<0?'<button class="btn g" id="skip">Pular a leitura (só no teste)</button>':''}`;
  if(d.k=='write')h+=`<label for="ta">${d.q}</label>`+(done?`<div class="fb">${esc(val)}</div><button class="btn g" id="edit">Mudar</button>`:`<textarea id="ta" maxlength="600" placeholder="Escreva uma frase ou oração">${esc(S.ed||'')}</textarea><button class="btn" id="send">Guardar</button><p class="mut">Só você vê.</p>`);
  if(d.k=='rest')h+=`<p>Hoje não tem tarefa.${d.v?' Só leve este versículo com você.':' Aproveite o sábado.'}</p>${d.v?`<div class="clue"><p class="verse">“${d.v}”</p>${d.r}</div>`:''}`+(done?'':'<button class="btn" id="ok">Amém</button>');
  if(d.k=='open')h+=done?`<div class="fb">${d.a}</div>`:`<p>${d.q}</p><button class="btn" id="ok">Revelar o cenário</button>`;
@@ -221,18 +223,18 @@ function draw(){
  $('sub').textContent=`Dia ${S.d+1} de 365`;$('pl').textContent=R?`${R} de 1.189 capítulos`:'Sua jornada começa aqui';$('pr').textContent=(R/T*100).toFixed(1).replace('.',',')+'%';$('pb').style.width=Math.max(1.5,R/T*100)+'%';
  $('seg').innerHTML=[['ler','Leitura'],['mapa','Mapa'],['album','Álbum']].map(([k,t])=>`<button role="tab" aria-selected="${S.v==k}" data-v="${k}">${t}</button>`).join('');
  for(const k of['ler','mapa','album'])$('v-'+k).hidden=S.v!=k;
- $('days').innerHTML=Array.from({length:Math.max(7,HOJE+1)},(_,i)=>`<button data-d="${i}" class="${i in S.done?'ok':''}" aria-pressed="${i==S.d}">${rot(i)}</button>`).join('');
+ $('days').innerHTML=Array.from({length:LIM()},(_,i)=>`<button data-d="${i}" class="${i in S.done?'ok':''}" aria-pressed="${i==S.d}">${rot(i)}</button>`).join('');
  const sel=$('days').querySelector('[aria-pressed=true]');$('days').scrollLeft=sel.offsetLeft-$('days').clientWidth/2+sel.clientWidth/2;
  $('scene').innerHTML=scene(x,x.d.k=='open'&&!done)+`<div class="tx"><h2>${x.t}</h2><p>${x.h}</p></div>`;
  $('caps').innerHTML=`<h3>${faixa(L)}</h3>`+L.map(g=>{const k=S.read.includes(g),[b,c]=bc(g);return`<button class="ch ${k?'ok':''}" data-c="${g}"><span class="n d">${c}</span><span class="w"><b>${caps[g-1]||BK[b-1][0]+' '+c}</b><small>${k?'Lido':'Ler'}</small></span><span aria-hidden="true">${k?'✓':'›'}</span></button>`}).join('');
  $('dyn').innerHTML=dyn(S.d,ready);
- $('next').hidden=!done||S.d>=364;const y=dia(Math.min(364,S.d+1)),pode=S.d+1<Math.max(7,HOJE+1);
+ $('next').hidden=!done||S.d>=364;const y=dia(Math.min(364,S.d+1)),pode=S.d+1<LIM();
  $('next').innerHTML=`<h3>${S.d<HOJE?'No dia seguinte...':'Amanhã você descobre...'}</h3><p>${y.h}</p>${pode?`<button class="btn" data-d="${S.d+1}">Abrir o dia seguinte</button>`:''}`;
  $('tst').hidden=HOJE>=0;$('tst').innerHTML='<h3>Você está testando</h3><p class="mut">A jornada começa em 1º de janeiro. A primeira semana está aberta só para o seu teste.</p><button class="btn g" id="zera">Zerar meu teste</button>';
  late();map();
  $('alb').innerHTML=figs.map((f,i)=>{const o=R>=f[2];return`<button class="fig ${o?'':'no'}" data-g="${i}"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M0 0h120v120H0z" fill="${f[3]}"/><path d="M0 96q60-16 120 0v24H0z" fill="#000" opacity=".16"/>${at(f[1],18,14,84)}</svg><b>${f[0]}</b>${o?'Conquistada':dt(f[2])}</button>`}).join('');
 }
-function late(){let c=0;for(let i=0;i<HOJE;i++)c+=list(i).filter(g=>!S.read.includes(g)).length;$('lateC').hidden=!c;$('lateT').innerHTML=`Tudo bem, nada se perde. ${c==1?'Falta 1 capítulo':`Faltam ${c} capítulos`} dos dias anteriores. Lendo <b>1 a mais por dia</b>, você volta ao ritmo em ${c} dia${c==1?'':'s'}.`}
+function late(){let c=0;for(let i=0;i<HOJE;i++)c+=list(i).filter(g=>!S.read.includes(g)).length;$('lateC').hidden=!c||HOJE<3;$('lateT').innerHTML=`Tudo bem, nada se perde. ${c==1?'Falta 1 capítulo':`Faltam ${c} capítulos`} dos dias anteriores. Lendo <b>1 a mais por dia</b>, você volta ao ritmo em ${c} dia${c==1?'':'s'}.`}
 function map(){
  const H=128,P=stops.map((s,i)=>[i%2?252:108,70+i*H]),h=P[P.length-1][1]+74,R=S.read.length;
  let g=`<defs><linearGradient id="mg" x2="0" y2="1">${stops.map((s,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${s[4]}"/>`).join('')}</linearGradient></defs><path d="M0 0h360v${h}H0z" fill="url(#mg)"/><path d="M0 0h360v${h}H0z" fill="#1a0818" opacity=".32"/>`;
@@ -319,17 +321,20 @@ $('sf').onsubmit=e=>{e.preventDefault();busca()};
 $('bk').onclick=()=>{if(S.tab=='livre'&&(S.bk||S.hits)){S.bk=0;S.hits=null}else S.tab='casa';draw();scrollTo(0,0)};
 // ===== Ligação com o Lição Jovem =====
 const CH='lj_biblia_'+H.id;let sujo=false,tS;
-const pacote=()=>({read:S.read,done:S.done,grif,last});
-const usa=d=>{S.read=Array.isArray(d.read)?d.read:[];S.done=d.done&&!Array.isArray(d.done)?d.done:{};grif=d.grif||{};last=d.last||''};
+const pacote=()=>({read:S.read,done:S.done,grif,last,ini:HOJE>=0?1:0});
+const usa=d=>{if(HOJE>=0&&!d.ini)d={...d,read:[],done:{}}; // zera o que foi teste antes de 1º de janeiro
+ S.read=Array.isArray(d.read)?d.read:[];S.done=d.done&&!Array.isArray(d.done)?d.done:{};grif=d.grif||{};last=d.last||''};
 const local=()=>{try{localStorage.setItem(CH,JSON.stringify({...pacote(),sujo}))}catch(e){}};
 async function envia(){try{await H.save(pacote());sujo=false}catch(e){}local()}
 function salva(){sujo=true;local();clearTimeout(tS);tS=setTimeout(envia,700)}
 try{const d=JSON.parse(localStorage.getItem(CH));if(d){usa(d);sujo=!!d.sujo}}catch(e){}
-S.d=Math.max(0,HOJE);draw();
-H.get().then(d=>{if(sujo)return envia();usa(d||{});local();draw()}).catch(()=>{});
+// no dia 2, quem ainda não leu o dia 1 começa por ele
+const abreDia=()=>{S.d=HOJE==1&&!full(0)?0:Math.max(0,HOJE)};
+abreDia();draw();
+H.get().then(d=>{if(sujo)return envia();usa(d||{});local();abreDia();draw()}).catch(()=>{});
 addEventListener('pagehide',()=>{if(sujo)envia()});
-window.Biblia={abre,mostra(){const h=calc();if(h!=HOJE){HOJE=h;S.d=Math.max(0,h)}if(sujo)envia();draw()},topo(){if(!$('sheet').hidden)shut();S.tab='casa';S.bk=0;S.hits=null;draw();scrollTo(0,0)}};
-H.pronto();
+window.Biblia={abre,mostra(){const h=calc();if(h!=HOJE){const v=HOJE<0&&h>=0;HOJE=h;if(v){S.read=[];S.done={};salva()}abreDia()}$('pv').hidden=!H.teste();if(sujo)envia();draw()},topo(){if(!$('sheet').hidden)shut();S.tab='casa';S.bk=0;S.hits=null;draw();scrollTo(0,0)}};
+$('pv').hidden=!H.teste();H.pronto();
 }
 </script>
 </body>

@@ -1,9 +1,11 @@
-/* ===== 📖 Aba Bíblia e Ano Bíblico, e textos da lição que abrem na Bíblia (teste: só o Felipe abre; os outros veem um aviso) =====
-   Para liberar ao grupo, troque BIBLIA_PARA_TODOS para true. */
+/* ===== 📖 Aba Bíblia e Ano Bíblico, e textos da lição que abrem na Bíblia =====
+   Até a data abaixo só o Felipe abre; os outros veem um aviso. Depois abre sozinha para todos.
+   Para adiar ou antecipar, mude a data (ano-mês-dia, 0h de Santarém). */
 (()=>{
-const BIBLIA_PARA_TODOS = false;
-const pode = () => { try{ return !!ME && (BIBLIA_PARA_TODOS || NOVO.so()); }catch(e){ return false; } };
-const V = '202612282100';
+const ABRE_EM = '2027-01-01';
+const liberada = () => { let d; try{ d = new Intl.DateTimeFormat('en-CA', {timeZone:'America/Santarem'}).format(new Date()); }catch(e){ d = new Date(Date.now() - 108e5).toISOString().slice(0,10); } return d >= ABRE_EM; };
+const pode = () => { try{ return !!ME && (liberada() || NOVO.so()); }catch(e){ return false; } };
+const V = '202612290030';
 const css = document.createElement('style');
 css.textContent = `#bibF{position:fixed;left:0;right:0;top:0;bottom:0;width:100%;height:100%;border:0;z-index:5;background:#F2F3F8;display:none}
 #bibF.aba{display:block}#bibF.licao{display:block;z-index:45;background:#fffaf4}
@@ -20,7 +22,7 @@ btn.dataset.s = 'biblia'; btn.innerHTML = '<span class="i">🌅</span>Bíblia'; 
 btn.onclick = () => { SFX.click(); buzz(8); if(pode()) go('biblia'); else if(ME) aviso(); };
 nav.insertBefore(btn, nav.querySelector('[data-s=ranking]'));
 
-window.BibliaHost = { get id(){ return ME.id; }, sound: () => soundOn,
+window.BibliaHost = { get id(){ return ME.id; }, teste: () => !liberada(), sound: () => soundOn,
   get: () => rpc('bible_get'), save: d => rpc('bible_save', {p_data:d}),
   tema: () => { const c = getComputedStyle(document.documentElement); const o = {'--st': getComputedStyle(st).paddingTop};
     ['--c1','--c2'].forEach(k => o[k] = c.getPropertyValue(k).trim()); return o; },
