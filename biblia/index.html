@@ -131,6 +131,7 @@ textarea{width:100%;min-height:88px;border:2px solid #D5D8E4;border-radius:12px;
 <div id="toast" role="status"></div>
 
 <script src="refs.js?v=1"></script>
+<script src="dias.js?v=1"></script>
 <script>
 if(!parent.BibliaHost)location.replace('../');else{
 const H=parent.BibliaHost,{BK,bookOf,plain,tem}=BibliaRefs;
@@ -184,6 +185,8 @@ let S={tab:'casa',d:0,v:'ler',read:[],done:{},fill:[]},ac,tm;
 const beep=(...f)=>{if(!H.sound())return;try{ac=ac||new AudioContext();f.forEach((q,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.frequency.value=q;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}};
 const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tm);tm=setTimeout(()=>$('toast').classList.remove('on'),3400)};
 const party=()=>{beep(523,659,784,1047);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<44;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}%;background:${['#7E1A24','#F5B83D','#4FA3D1','#B6405A'][i%4]};animation-delay:${Math.random()*.6}s`;document.body.append(e);setTimeout(()=>e.remove(),3000)}};
+// atividades dos próximos dias ficam em dias.js
+if(window.ANO_EXTRA){caps.push(...ANO_EXTRA.caps);days.push(...ANO_EXTRA.days);Object.assign(M,ANO_EXTRA.motivos)}
 // ===== Calendário: dia 0 = 1º de janeiro de 2027, horário de Santarém =====
 const hojeISO=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santarem'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
 const calc=()=>Math.min(364,Math.round((Date.parse(hojeISO()+'T12:00:00Z')-Date.parse('2027-01-01T12:00:00Z'))/864e5));
@@ -211,8 +214,8 @@ function dyn(n,ready){
  if(d.k=='rest')h+=`<p>Hoje não tem tarefa.${d.v?' Só leve este versículo com você.':' Aproveite o sábado.'}</p>${d.v?`<div class="clue"><p class="verse">“${d.v}”</p>${d.r}</div>`:''}`+(done?'':'<button class="btn" id="ok">Amém</button>');
  if(d.k=='open')h+=done?`<div class="fb">${d.a}</div>`:`<p>${d.q}</p><button class="btn" id="ok">Revelar o cenário</button>`;
  if(d.k=='who')h+=(d.c?d.c.map(c=>`<div class="clue">${c}</div>`).join(''):`<p>${d.q}</p>`)+d.o.map((o,i)=>`<button class="opt ${done&&i==d.a?'y':''}" data-w="${i}" ${done?'disabled':''}>${o}</button>`).join('')+(done?`<div class="fb">${d.e}</div>`:'');
- if(d.k=='if')h+=`<p>${d.q}</p>`+d.o.map((o,i)=>`<button class="opt ${done&&val==i?'y':''}" data-i="${i}" ${done?'disabled':''}>${o}</button>`).join('')+(done?`<div class="fb"><b>O que Abraão fez</b><br>${d.e}</div>`:'<p class="mut">Aqui não existe resposta errada.</p>');
- if(d.k=='fill'){const f=done?d.a:S.fill;h+=`<p class="verse">${d.v[0]}<span class="gap">${f[0]||'&nbsp;'}</span>${d.v[1]}<span class="gap">${f[1]||'&nbsp;'}</span>${d.v[2]}</p><p class="mut">${d.r}</p>`+(done?'<div class="fb">Isso! Esse versículo volta em Romanos 4, quando a jornada chegar às cartas de Paulo.</div>':`<div class="wd">${d.o.map(o=>`<button class="opt" data-f="${o}" ${f.includes(o)?'disabled style="opacity:.35"':''}>${o}</button>`).join('')}</div>`)}
+ if(d.k=='if')h+=`<p>${d.q}</p>`+d.o.map((o,i)=>`<button class="opt ${done&&val==i?'y':''}" data-i="${i}" ${done?'disabled':''}>${o}</button>`).join('')+(done?`<div class="fb"><b>${d.tt||'O que Abraão fez'}</b><br>${d.e}</div>`:'<p class="mut">Aqui não existe resposta errada.</p>');
+ if(d.k=='fill'){const f=done?d.a:S.fill;h+=`<p class="verse">${d.v[0]}<span class="gap">${f[0]||'&nbsp;'}</span>${d.v[1]}<span class="gap">${f[1]||'&nbsp;'}</span>${d.v[2]}</p><p class="mut">${d.r}</p>`+(done?'<div class="fb">'+(d.e||'Isso! Esse versículo volta em Romanos 4, quando a jornada chegar às cartas de Paulo.')+'</div>':`<div class="wd">${d.o.map(o=>`<button class="opt" data-f="${o}" ${f.includes(o)?'disabled style="opacity:.35"':''}>${o}</button>`).join('')}</div>`)}
  return h}
 
 function draw(){
