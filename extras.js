@@ -121,7 +121,7 @@ function anuncio(teste){
 }
 /* espera outras telas de abertura terminarem antes de mostrar */
 const livre = () => ME && document.getElementById('app').style.display === 'block' && document.getElementById('splash').classList.contains('hide') && !FLOW && !t3busy && current === 'hoje' && !document.body.classList.contains('bibOn')
-  && !document.querySelector('#nvW,#prMo,#modal.show,#top3.show,#s-jor.open,#nvF.on') && document.visibilityState === 'visible';
+  && !document.querySelector('#bav,#nvW,#prMo,#modal.show,#top3.show,#s-jor.open,#nvF.on') && document.visibilityState === 'visible';
 let quem = null;
 async function entrada(){
   if(!token || !ME){ setTimeout(entrada, 1000); return; }

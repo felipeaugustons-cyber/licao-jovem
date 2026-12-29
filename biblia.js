@@ -1,4 +1,4 @@
-/* ===== 📖 Aba Bíblia e Ano Bíblico, e textos da lição que abrem na Bíblia (teste: só o Felipe vê) =====
+/* ===== 📖 Aba Bíblia e Ano Bíblico, e textos da lição que abrem na Bíblia (teste: só o Felipe abre; os outros veem um aviso) =====
    Para liberar ao grupo, troque BIBLIA_PARA_TODOS para true. */
 (()=>{
 const BIBLIA_PARA_TODOS = false;
@@ -17,7 +17,7 @@ let fr = null, pronto = null, ok = null, dono = null, aberto = false;
 
 const btn = document.createElement('button');
 btn.dataset.s = 'biblia'; btn.innerHTML = '<span class="i">🌅</span>Bíblia'; btn.style.display = 'none';
-btn.onclick = () => { SFX.click(); buzz(8); go('biblia'); };
+btn.onclick = () => { SFX.click(); buzz(8); if(pode()) go('biblia'); else if(ME) aviso(); };
 nav.insertBefore(btn, nav.querySelector('[data-s=ranking]'));
 
 window.BibliaHost = { get id(){ return ME.id; }, sound: () => soundOn,
@@ -50,7 +50,27 @@ window.go = s => {
   ajusta();
 };
 const oOut = window.logout;
-window.logout = () => { aberto = false; if(fr){ fr.remove(); fr = null; } if(current === 'biblia') current = 'hoje'; btn.style.display = 'none'; const r = oOut(); ajusta(); return r; };
+window.logout = () => { aberto = false; fechaAviso(); if(fr){ fr.remove(); fr = null; } if(current === 'biblia') current = 'hoje'; btn.style.display = 'none'; const r = oOut(); ajusta(); return r; };
+
+/* Enquanto não abre para o grupo: aviso discreto ao tocar em Bíblia */
+const cssA = document.createElement('style');
+cssA.textContent = `#nav [data-s=biblia]{position:relative}#nav .nvDot{position:absolute;top:5px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:#F5B83D;box-shadow:0 0 0 2px #fff}
+#bavV{position:fixed;inset:0;z-index:30;background:rgba(20,8,14,.42);opacity:0;transition:opacity .3s}#bavV.on{opacity:1}
+#bav{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:31;width:min(calc(100% - 24px),440px);transform:translate(-50%,130%);opacity:0;transition:transform .5s cubic-bezier(.2,1,.3,1),opacity .3s;border-radius:24px;overflow:hidden;background:#24101c;color:#fff;box-shadow:0 20px 50px rgba(20,5,12,.45);text-align:center}#bav.on{transform:translate(-50%,0);opacity:1}
+#bav svg{display:block;width:100%}#bav .tx{padding:4px 22px 18px}#bav h2{font:400 31px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.02em;margin:0}#bav p{margin:8px 0 0;font-size:15px;line-height:1.5;color:#ecdde2}
+#bav button{min-height:46px;margin-top:10px;padding:0 26px;border:0;background:none;font:700 16px Inter,sans-serif;color:#F5B83D}
+#bav .luz{animation:bavL 4s ease-in-out infinite}@keyframes bavL{0%,100%{opacity:.5}50%{opacity:1}}@media(prefers-reduced-motion:reduce){#bav,#bav .luz{animation:none;transition:none}}`;
+document.head.appendChild(cssA);
+const LIVRO = `<svg viewBox="0 0 360 150" aria-hidden="true"><defs><radialGradient id="bavG"><stop stop-color="#ffdf8f"/><stop offset="1" stop-color="#ffdf8f" stop-opacity="0"/></radialGradient><linearGradient id="bavC" x2="1"><stop stop-color="#7E1A24"/><stop offset="1" stop-color="#b03a50"/></linearGradient></defs><g class="luz"><ellipse cx="180" cy="96" rx="170" ry="80" fill="url(#bavG)" opacity=".55"/><path d="M96 92L52 6h34zM150 88L132 0h30zM210 88l-12-88h30zM264 92L274 6h34z" fill="#ffe9b0" opacity=".2"/></g><path d="M88 128l12 8h176l-4-10z" fill="#000" opacity=".35"/><path d="M92 100h178v26H98q-10-2-10-13t4-13z" fill="#fff3d2"/><path d="M98 106h172M98 112h172M98 118h172" stroke="#d9bd84" stroke-width="1.5"/><path d="M84 90l18-10h174l-6 20H94q-10 0-10 13t12 15h176v5H96q-20-2-20-20 0-16 8-23z" fill="url(#bavC)"/><path d="M102 80h174l-6 20H94z" fill="#c9566b" opacity=".45"/><path d="M180 83h7l-1 4h7l-1 3h-7l-2 7h-6l2-7h-7l1-3h7z" fill="#F5B83D"/><path d="M232 124h12v20l-6-6-6 6z" fill="#F5B83D"/></svg>`;
+function fechaAviso(){ ['bav','bavV'].forEach(i => { const e = document.getElementById(i); if(e){ e.classList.remove('on'); setTimeout(() => e.remove(), 400); } }); }
+function aviso(){
+  if(document.getElementById('bav')) return fechaAviso();
+  const v = document.createElement('div'), c = document.createElement('div'); v.id = 'bavV'; c.id = 'bav';
+  c.setAttribute('role','dialog'); c.setAttribute('aria-label','Bíblia em atualização');
+  c.innerHTML = LIVRO + `<div class="tx"><h2>Tem algo sendo preparado para você</h2><p>${esc((ME.name||'').trim().split(/\s+/)[0])}, este espaço está em atualização. Em breve ele abre primeiro para quem é da nossa classe.</p><button>Combinado</button></div>`;
+  document.body.append(v, c); v.onclick = fechaAviso; c.querySelector('button').onclick = () => { SFX.click(); fechaAviso(); };
+  c.offsetWidth; v.classList.add('on'); c.classList.add('on');
+}
 
 /* Sublinha as referências e abre na Bíblia. Só envolve o texto: destaques e anotações continuam iguais. */
 const ALVO = '#s-hoje .ltxt, #s-hoje .refs, #s-hoje #keyTxt';
@@ -73,5 +93,5 @@ document.addEventListener('click', e => { const l = e.target.closest && e.target
   if(!pode()) return; const sl = getSelection(); if(sl && !sl.isCollapsed) return;
   SFX.click(); moldura().then(() => { aberto = true; ajusta(); fr.contentWindow.Biblia.abre(l.dataset.r, l.dataset.c); }); }, true);
 
-(function liga2(){ let on = false; try{ on = pode(); }catch(e){} btn.style.display = on ? '' : 'none'; if(on) passa(); setTimeout(liga2, on ? 5000 : 600); })();
+(function liga2(){ let on = false; try{ on = pode(); }catch(e){} const log = !!ME; btn.style.display = log ? '' : 'none'; const pt = btn.querySelector('.nvDot'); if(log && !on && !pt) btn.insertAdjacentHTML('beforeend','<b class="nvDot"></b>'); if(on && pt) pt.remove(); if(on) passa(); setTimeout(liga2, log ? 5000 : 600); })();
 })();
