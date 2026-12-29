@@ -1246,14 +1246,14 @@ async function choose(q, i, btn){
 function renderDialog(){
   const el = $('#dialog'); if(!el || !DAY || !DAY.dialog_question) return;
   const done = !!DAY.my_reflection;
-  el.innerHTML = `<div class="card"><span class="tag">💬 Diálogo Aberto</span>
+  el.innerHTML = `<div class="card"><span class="tag">💬 Diálogo Aberto · ${done?'✅ +5 pontos':'vale 5 pontos'}</span>
     <p style="font-weight:700;font-size:16px;margin:10px 0">${esc(DAY.dialog_question)}</p>
     ${DAY.is_today ? `<textarea id="rfTxt" maxlength="1000" placeholder="Escreva sua resposta (o professor pode usar na classe)">${esc(DAY.my_reflection||'')}</textarea>
       <button class="btn ${done?'ghost':''}" id="rfSave">${done?'Atualizar resposta':'Enviar resposta'}</button>`
       : `<p class="muted">${done?esc(DAY.my_reflection):'Sem resposta.'}</p>`}
     <p class="muted small" style="margin:8px 0 0">Vale para a conquista 💬 Voz da comunidade.</p></div>`;
   const b = $('#rfSave'); if(b) b.onclick = async ()=>{ try{ await rpc('save_reflection',{p_answer:$('#rfTxt').value}); DAY.my_reflection=$('#rfTxt').value;
-    SFX.read(); buzz(15); toast('Resposta enviada! 💬'); renderDialog(); }catch(e){ SFX.wrong(); toast(e.message); } };
+    if(!done){ floatPts('+5', b); confetti(40); refreshStats(false); } SFX.read(); buzz(15); toast(done ? 'Resposta atualizada! 💬' : 'Resposta enviada! +5 pontos 💬'); renderDialog(); }catch(e){ SFX.wrong(); toast(e.message); } };
 }
 /* ===== LEMBRETE ÀS 20H ===== */
 let swReg = null;
@@ -1302,6 +1302,7 @@ function drawOthers(){
     PRIZES.slice(3).map(p=>`<div class="oprz"><span class="e">${esc(p[0])}</span><div><b>${esc(p[1])}</b><div class="muted">${esc(p[2])}</div></div></div>`).join('') +
     `<div class="oprz"><span class="e">⛪</span><div><b>Presença no sábado</b><div class="muted">+${ATT} pontos para quem estiver na classe</div></div></div>
      ${window.NOVO && NOVO.on() ? `<div class="oprz"><span class="e">🎓</span><div><b>Desafio dos professores</b><div class="muted">Professores aparecem no ranking sem ocupar o lugar dos alunos. O professor com mais pontos no trimestre ganha um brinde especial.</div></div></div>` : ''}
+     <div class="oprz"><span class="e">💬</span><div><b>Diálogo Aberto</b><div class="muted">+5 pontos para quem responder à pergunta de sexta-feira</div></div></div>
      <div class="oprz"><span class="e">⚡</span><div><b>Desafio da semana realizado</b><div class="muted">+10 pontos, depois que o professor confirma</div></div></div>`;
 }
 /* ===== ARMARIA: dracmas e a Armadura de Deus ===== */
@@ -1411,7 +1412,7 @@ async function renderLider(){
       ${rk.length ? rk.map(r=>`<div class="arow"><span class="risk">${esc(r.name)}</span><small>${why(r)}</small></div>`).join('') : '<p class="muted">Ninguém em alerta agora. 🙌</p>'}</div></details>
     <details class="sec"><summary>📊 Extrato de pontos</summary><div class="in"><p class="muted" style="margin:0 0 10px">De onde vem a pontuação de cada participante. Toque no nome para ver dia a dia.</p>
       <div class="seg" id="xseg"><div class="pill" id="xpill"></div><button data-k="week" class="${xScope==='week'?'on':''}">Semana</button><button data-k="quarter" class="${xScope==='quarter'?'on':''}">Trimestre</button></div>
-      <div class="formula">Total = Leitura (10 por dia) + Quiz (10 por acerto) + Pergunta bônus de sexta (10) + Sequência (20 por semana com os 7 dias completos) + Presença (${ATT} por sábado na classe) + Desafio da semana (10, depois que você confirma)</div>
+      <div class="formula">Total = Leitura (10 por dia) + Quiz (10 por acerto) + Pergunta bônus de sexta (10) + Diálogo Aberto de sexta (5) + Sequência (20 por semana com os 7 dias completos) + Presença (${ATT} por sábado na classe) + Desafio da semana (10, depois que você confirma)</div>
       <div id="extrato"><p class="muted">Carregando…</p></div></div></details>
     <div class="card"><b>Adicionar jovem</b><p class="muted" style="margin:4px 0 12px">Passe o nome e o PIN para a pessoa entrar.</p>
       <input id="nName" placeholder="Nome"><input id="nPin" placeholder="PIN provisório (4 números)" inputmode="numeric" maxlength="4"><p class="muted small" style="margin:2px 0 8px">É provisório: no primeiro acesso o jovem cria o PIN definitivo dele.</p>
@@ -1452,13 +1453,14 @@ function partsHtml(b){
     <div class="part">✅ Quiz<b>${b.quiz} pts</b>${b.acertos} ${b.acertos===1?'acerto':'acertos'} de ${b.respondidas} × 10</div>
     <div class="part">🔥 Sequência<b>${b.sequencia} pts</b>${b.semanas_completas} ${b.semanas_completas===1?'semana completa':'semanas completas'} × 20</div>
     <div class="part">⭐ Pergunta bônus<b>${b.bonus||0} pts</b>${b.bonus_acertos||0} ${b.bonus_acertos===1?'acerto':'acertos'} × 10</div>
+    <div class="part">💬 Diálogo Aberto<b>${b.dialogo||0} pts</b>${b.dialogos||0} ${b.dialogos===1?'resposta':'respostas'} × 5</div>
     <div class="part">⛪ Presença<b>${b.presenca} pts</b>${b.presencas} ${b.presencas===1?'sábado':'sábados'} na classe</div>
     <div class="part">⚡ Desafios<b>${b.desafio||0} pts</b>${b.desafios||0} ${b.desafios===1?'desafio confirmado':'desafios confirmados'}</div></div>`;
 }
 function daysHtml(b){
   return b.dias.map(d=>`<div class="xday"><span>${fmtDate(d.day)}</span><span>${d.leu?'📖 leu':'— não leu'} · ${d.respondidas?`${d.acertos}/${d.total} acertos`:'sem quiz'}</span><b>${d.pontos} pts</b></div>`).join('') || '<p class="muted">Nenhum dia ainda.</p>';
 }
-const total = b => b.leitura + b.quiz + (b.bonus||0) + b.sequencia + b.presenca + (b.desafio||0);
+const total = b => b.leitura + b.quiz + (b.bonus||0) + b.sequencia + b.presenca + (b.desafio||0) + (b.dialogo||0);
 async function renderExtrato(){
   const box = $('#extrato'); if(!box) return;
   let rows; try{ rows = await rpc('admin_scores',{p_scope:xScope}); }catch(e){ box.innerHTML = e.message; return; }
@@ -1622,6 +1624,6 @@ async function boot(){
   setTimeout(async ()=>{ hideSplash(); if(token){ await boot(); if(!ME) logout(); } else { $('#login').classList.add('show'); } }, 1300);
 })();
 </script>
-<script src="journey.js?v=202612270718"></script><script src="novo.js?v=202612270718"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202612282100"></script>
+<script src="journey.js?v=202612270718"></script><script src="novo.js?v=202612270718"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202612282100"></script><script src="extras.js?v=202612282130"></script>
 </body>
 </html>
