@@ -565,7 +565,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 <div id="church"><h2 id="chT">Sábado na igreja!</h2><div class="sc"><svg id="chS" viewBox="0 0 360 300" role="img" aria-label="Classe da Escola Sabatina sentada em círculo"></svg></div><p id="chP"></p><button id="chB">Continuar a jornada</button></div>
 <div id="banner"><div class="box" id="bannerBox"></div></div>
 
-<script src="armor.js?v=202612291654"></script>
+<script src="armor.js?v=202612291659"></script>
 <script>
 /* ===== CONFIGURAÇÃO ===== */
 const SUPABASE_URL = 'https://elrrwlpeluoerqaczshf.supabase.co';
@@ -1564,6 +1564,7 @@ async function bindLeaderExtras(){
     const med = ['🥇','🥈','🥉'];
     const lines = [`📊 *Lição Jovem — Ranking ${Q?'do trimestre':'da semana'}*`, DAY?`Lição ${DAY.lesson_no} · ${DAY.lesson_title}`:'', ''];
     rows.slice(0,3).forEach((r,i)=>{ if(r.t>0) lines.push(`${med[i]} ${r.n} — ${r.t} pts`); });
+    { const pf = all.filter(r=>r.prof)[0]; if(pf && pf.t>0){ const g = ((mm||[]).find(m=>m.name===pf.n)||{}).gender; lines.push(`🎓 ${g==='f'?'Professora':'Professor'} em 1º: ${pf.n} — ${pf.t} pts`); } }
     if(rows[0] && rows[0].t>0) lines.push('', `⭐ Liderando ${Q?'o trimestre':'a semana'}: *${rows[0].n}*`);
     const perf = all.filter(r=>r.perf>0).map(r=>`${r.n} (${r.perf})`); if(perf.length) lines.push(`🎯 Dias perfeitos: ${perf.join(', ')}`);
     const fiel = all.filter(r=>r.lidos===r.dias && r.dias>0).map(r=>r.n); if(fiel.length) lines.push(`🔥 Leram todos os dias: ${fiel.join(', ')}`);
@@ -1637,6 +1638,6 @@ async function boot(){
   setTimeout(async ()=>{ hideSplash(); if(token){ await boot(); if(!ME) logout(); } else { $('#login').classList.add('show'); } }, 1300);
 })();
 </script>
-<script src="journey.js?v=202612291654"></script><script src="novo.js?v=202612291654"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202612291654"></script><script src="extras.js?v=202612291654"></script>
+<script src="journey.js?v=202612291659"></script><script src="novo.js?v=202612291659"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202612291659"></script><script src="extras.js?v=202612291659"></script>
 </body>
 </html>
