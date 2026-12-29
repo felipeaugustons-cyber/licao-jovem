@@ -498,6 +498,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 .dnav button.fu{border-style:dashed;opacity:.85}
 .rank li.prof{background:linear-gradient(90deg,rgba(245,184,61,.16),rgba(245,184,61,.04));border:1px dashed rgba(201,140,20,.55)}.rank li.prof .pos{font-size:18px}.rank .tg.pf{background:#F5B83D;color:#3a2600}
 .chpend{background:linear-gradient(135deg,#FFF3D6,#FFE2A8);border:2px solid #F5B83D;animation:chPend 2.2s ease-in-out infinite}.chpend b{font-size:16px;color:#7a4b00}.chpend p{margin:6px 0 12px;color:#6b4a10}@keyframes chPend{0%,100%{box-shadow:0 0 0 0 rgba(245,184,61,.0)}50%{box-shadow:0 0 0 6px rgba(245,184,61,.25)}}
+.dsq{display:block;margin:14px auto 0;border:0;background:none;color:var(--muted,#8a8fa3);font:600 12px system-ui,sans-serif;opacity:.75;padding:6px 10px;cursor:pointer}.dsbox{margin:4px 0 0;padding:10px 12px;border-radius:12px;background:#F5F6FA;font-size:12.5px;color:#5a6075;line-height:1.45}.dsbox p{margin:0 0 6px}.dsbox ol{margin:0 0 6px;padding-left:18px}
 </style>
 </head>
 <body>
@@ -564,7 +565,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 <div id="church"><h2 id="chT">Sábado na igreja!</h2><div class="sc"><svg id="chS" viewBox="0 0 360 300" role="img" aria-label="Classe da Escola Sabatina sentada em círculo"></svg></div><p id="chP"></p><button id="chB">Continuar a jornada</button></div>
 <div id="banner"><div class="box" id="bannerBox"></div></div>
 
-<script src="armor.js?v=202612291640"></script>
+<script src="armor.js?v=202612291654"></script>
 <script>
 /* ===== CONFIGURAÇÃO ===== */
 const SUPABASE_URL = 'https://elrrwlpeluoerqaczshf.supabase.co';
@@ -1306,7 +1307,12 @@ function drawOthers(){
     `<div class="oprz"><span class="e">⛪</span><div><b>Presença no sábado</b><div class="muted">+${ATT} pontos para quem estiver na classe</div></div></div>
      ${window.NOVO && NOVO.on() ? `<div class="oprz"><span class="e">🎓</span><div><b>Desafio dos professores</b><div class="muted">Professores aparecem no ranking sem ocupar o lugar dos alunos. O professor com mais pontos no trimestre ganha um brinde especial.</div></div></div>` : ''}
      <div class="oprz"><span class="e">💬</span><div><b>Diálogo Aberto</b><div class="muted">+5 pontos para quem responder à pergunta de sexta-feira</div></div></div>
-     <div class="oprz"><span class="e">⚡</span><div><b>Desafio da semana realizado</b><div class="muted">+10 pontos, depois que o professor confirma</div></div></div>`;
+     <div class="oprz"><span class="e">⚡</span><div><b>Desafio da semana realizado</b><div class="muted">+10 pontos, depois que o professor confirma</div></div></div>
+     <button class="dsq" id="dsq" title="Critérios de desempate" aria-expanded="false">ⓘ Critérios de desempate</button>
+     <div class="dsbox" id="dsbox" hidden><p>Quando dois ou mais têm os mesmos pontos, vale nesta ordem:</p>
+       <ol><li>Mais dias completos (leu e respondeu todo o quiz)</li><li>Mais acertos no quiz</li><li>Mais desafios da semana cumpridos</li><li>Mais presenças na classe</li></ol>
+       <p>Se tudo empatar, dividem a mesma posição, e a seguinte é pulada: dois em 1º, o próximo fica em 3º.</p></div>`;
+  const q = $('#dsq'); if(q) q.onclick = ()=>{ const b = $('#dsbox'); b.hidden = !b.hidden; q.setAttribute('aria-expanded', String(!b.hidden)); };
 }
 /* ===== ARMARIA: dracmas e a Armadura de Deus ===== */
 let ARM = null, ARMFRESH = null;
@@ -1631,6 +1637,6 @@ async function boot(){
   setTimeout(async ()=>{ hideSplash(); if(token){ await boot(); if(!ME) logout(); } else { $('#login').classList.add('show'); } }, 1300);
 })();
 </script>
-<script src="journey.js?v=202612291640"></script><script src="novo.js?v=202612291640"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202612291640"></script><script src="extras.js?v=202612291640"></script>
+<script src="journey.js?v=202612291654"></script><script src="novo.js?v=202612291654"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202612291654"></script><script src="extras.js?v=202612291654"></script>
 </body>
 </html>
