@@ -155,9 +155,9 @@ const tick = () => { try{ if(wineTime()) oT({...(THEME||{}), ...WINE}); }catch(e
 tick(); setTimeout(tick, 1500); setTimeout(tick, 4000);
 if(!PV) return;
 
-const W0 = '2026-12-26', W1 = '2027-01-08';
-const inWk = d => d && d >= W0 && d <= W1;
 const add = (iso,n) => { const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+const W0 = add(PV, -((new Date(PV+'T12:00:00').getDay()+1) % 7)), W1 = add(W0, 6);
+const inWk = d => d && d >= W0 && d <= W1;
 const ANS = {}; const LOCAL = {read:{}, notes:{}};
 const raw = window.rpc;
 const conv = (d, today) => { if(!d) return d; const fix = q => { if(!q) return q; ANS[q.id] = q.answer; const o = {...q}; if(!today) o.correct = q.answer; delete o.answer;
@@ -199,7 +199,7 @@ body.pvb{padding-top:38px}`;
   const b = document.createElement('div'); b.id = 'pvBar';
   let h = '<b>👁️ PRÉVIA · só você vê</b>';
   for(let d = W0; d <= W1; d = add(d,1)){ const x = new Date(d+'T12:00:00'); h += `<a href="?previa=${d}" class="${d===PV?'on':''}">${WD[x.getDay()]} ${x.getDate()}</a>`; }
-  h += '<a href="./">Sair</a>';
+  h = h.replace('</b>', '</b>' + `<a href="?previa=${add(W0,-7)}">◀</a>`); h += `<a href="?previa=${add(W0,7)}">▶</a><a href="./">Sair</a>`;
   b.innerHTML = h; document.body.appendChild(b); document.body.classList.add('pvb');
   const on = b.querySelector('a.on'); if(on) on.scrollIntoView({inline:'center'});
 };
