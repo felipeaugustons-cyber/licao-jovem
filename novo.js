@@ -80,9 +80,9 @@ const oc=J.close; J.close=()=>{ if(!NOVO.on()) return oc&&oc(); fr.classList.rem
 
 /* molduras realistas (imagens) */
 (()=>{ if(!window.Armor) return; const FRI = {"cinto": [1024, 1024, 512.5, 472.6, 286.6], "calcado": [1024, 1024, 511.9, 495.5, 321.7], "couraca": [1024, 1024, 511.9, 553.9, 312.9], "capacete": [1024, 1024, 511.8, 604.1, 230.3], "espada": [1024, 1024, 513.3, 513.5, 312.7], "completa": [1024, 1024, 511.7, 537.5, 235.3], "escudo": [1024, 1024, 511.6, 583.2, 224.9]}; const ow = Armor.wrap;
-  Armor.wrap = (av, k, size) => { if(!k || !FRI[k] || !NOVO.on()) return ow(av, k, size); const [W,H,hx,hy,hr] = FRI[k], s = 69/hr, x = 120-hx*s, y = 120-hy*s;
+  Armor.wrap = (av, k, size, lv) => { if(!k || !FRI[k] || !NOVO.on()) return ow(av, k, size, lv); const [W,H,hx,hy,hr] = FRI[k], s = 69/hr, x = 120-hx*s, y = 120-hy*s;
     const svg = (c, inner) => `<svg class="${c}${k==='completa'&&c==='fr'?' glow':''}" viewBox="-16 -26 272 272" aria-hidden="true">${inner}</svg>`;
-    return `<span class="frw" style="--s:${size}px">${svg('bk','')}${av}${svg('fr', `<image href="previa/armaria/molduras/${k}.webp" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(W*s).toFixed(1)}" height="${(H*s).toFixed(1)}"/>`)}</span>`; };
+    return `<span class="frw${lv>1?' lv'+lv:''}" style="--s:${size}px">${svg('bk','')}${av}${svg('fr', `<image href="previa/armaria/molduras/${k}.webp" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(W*s).toFixed(1)}" height="${(H*s).toFixed(1)}"/>`)}</span>`; };
 })();
 
 /* Sábado na classe: quando o professor marca a presença, a cena abre na próxima vez que o aluno abrir o app */

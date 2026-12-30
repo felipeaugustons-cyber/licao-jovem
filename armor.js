@@ -142,7 +142,7 @@ const TITLES = ['Recruta','Soldado','Soldado','Guerreiro','Guerreiro','Capitão'
 const ANCHOR = {cinto:[120,200], calcado:[120,312], couraca:[120,140], escudo:[182,200], capacete:[120,44], espada:[64,170], completa:[120,170]};
 /* moldura em volta de um avatar do app, ocupando a mesma caixa */
 const frameSVG = (k, layer) => `<svg class="${layer}${k==='completa'&&layer==='fr'?' glow':''}" viewBox="-16 -26 272 272" aria-hidden="true">${FR[k][layer==='bk'?0:1]}</svg>`;
-const wrap = (avHtml, k, size) => !k || !FR[k] ? avHtml : `<span class="frw" style="--s:${size}px">${frameSVG(k,'bk')}${avHtml}${frameSVG(k,'fr')}</span>`;
+const wrap = (avHtml, k, size, lv) => !k || !FR[k] ? avHtml : `<span class="frw${lv>1?' lv'+lv:''}" style="--s:${size}px">${frameSVG(k,'bk')}${avHtml}${frameSVG(k,'fr')}</span>`;
 /* guerreiro: em escala própria, com brilho na peça nova */
 let FEM = false;
 const warrior = (own, gold, fresh, fem) => { const set = new Set(own||[]); let s = soldier(set, gold, fem === undefined ? FEM : fem);
