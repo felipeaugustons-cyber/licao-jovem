@@ -440,24 +440,36 @@ window.renderChallenge = async function(){ const r = await oRC.apply(this, argum
     const burst = (x, y, big)=>{ const col = COLS[Math.random()*COLS.length|0], n = big ? 120 : 70, sp = (big ? 7.5 : 5.5)*DPR;
       for(let i=0;i<n;i++){ const a = Math.random()*Math.PI*2, v = sp*(.35+Math.random()*.75);
         P.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:1, dec:.011+Math.random()*.012, col: Math.random()<.25 ? '#fff' : col, r:(1.4+Math.random()*1.6)*DPR}); }
-      pop(big ? .9 : .45 + Math.random()*.25, Math.max(-.8, Math.min(.8, x/W*1.6-.8))); };
-    const rocket = (big)=>{ const rx = W*(.15+Math.random()*.7); whistle(rx/W*1.6-.8); P.push({x:rx, y:H, vx:(Math.random()-.5)*1.2*DPR, vy:-(10.5+Math.random()*3.5)*DPR, rk:1, ty:H*(.14+Math.random()*.28), big, life:1, col:'#ffe9b0', r:2.2*DPR}); };
+       };
+    const rocket = (big)=>{ const rx = W*(.15+Math.random()*.7); P.push({x:rx, y:H, vx:(Math.random()-.5)*1.2*DPR, vy:-(10.5+Math.random()*3.5)*DPR, rk:1, ty:H*(.14+Math.random()*.28), big, life:1, col:'#ffe9b0', r:2.2*DPR}); };
     const paper = (n)=>{ for(let i=0;i<n;i++) C.push({x:Math.random()*W, y:-20*DPR - Math.random()*H*.6, vy:(1.4+Math.random()*2.2)*DPR, vx:(Math.random()-.5)*1.2*DPR,
       w:(6+Math.random()*7)*DPR, h:(10+Math.random()*12)*DPR, a:Math.random()*6.28, va:(Math.random()-.5)*.25, sw:Math.random()*6.28, col:GOLD[Math.random()*GOLD.length|0]}); };
     // sequência: foguetes → FELIZ → 2027 com flash e chuva de papel dourado → mensagem
     const fz = w.querySelector('.fz'), yr = w.querySelector('.yr'), card = w.querySelector('.nyc'), fl = w.querySelector('.flash');
     const T = (ms, f)=> setTimeout(()=>{ if(alive) f(); }, ms);
+    // som dos fogos (gravação enviada pelo Felipe), com explosões sincronizadas
+    const ONS = [[.09,1],[1.73,2],[2.0,0],[3.97,1],[4.3,0],[4.55,1],[5.09,0],[5.87,0],[6.22,0],[7.94,0],[8.22,1],[8.48,0],[9.11,0]];
+    const snd = new Audio('media/fogos.m4a?v=1'); snd.loop = true; snd.preload = 'auto'; snd.volume = .9;
+    const somOn = (typeof soundOn==='undefined') || soundOn; let oi = 0, lastT = 0, useSnd = false;
     const gate = document.createElement('button'); gate.className = 'gate'; gate.innerHTML = '🎆<b>Toque para celebrar</b><small>com som 🔊</small>'; w.appendChild(gate);
-    const go = ()=>{ gate.remove(); audio(); t0 = performance.now(); seq(); };
+    const go = ()=>{ gate.remove(); t0 = performance.now();
+      if(somOn){ snd.play().then(()=>{ useSnd = true; }).catch(()=>{}); }
+      seq(); };
     gate.onclick = go;
     const seq = ()=>{
-    T(150, ()=>rocket()); T(450, ()=>rocket()); T(800, ()=>{ fz.classList.add('in'); rocket(true); });
-    T(1500, ()=>{ yr.classList.add('in'); fl.classList.add('go'); burst(W*.5, H*.3, true); burst(W*.25, H*.22); burst(W*.75, H*.24); paper(140); if(navigator.vibrate) try{ navigator.vibrate([40,40,80]); }catch(e){} });
-    T(2300, ()=>{ yr.classList.add('sh'); card.classList.add('in'); });
+    T(700, ()=>fz.classList.add('in'));
+    T(1730, ()=>{ yr.classList.add('in'); fl.classList.add('go'); paper(140); if(navigator.vibrate) try{ navigator.vibrate([40,40,80]); }catch(e){} });
+    T(2500, ()=>{ yr.classList.add('sh'); card.classList.add('in'); });
     };
     let nextR = 2600;
     const loop = (now)=>{ if(!alive) return; const el = now - t0;
-      if(!gate.isConnected && el > nextR){ rocket(Math.random()<.3); nextR = el + 900 + Math.random()*1100; }
+      if(!gate.isConnected){
+        const at = useSnd ? snd.currentTime : ((now - t0)/1000) % 11.7;
+        if(at < lastT) oi = 0; lastT = at;
+        while(oi < ONS.length && ONS[oi][0] <= at){ const [_, k] = ONS[oi++];
+          if(k === 2){ burst(W*.5, H*.3, true); burst(W*.24, H*.22); burst(W*.76, H*.24); }
+          else burst(W*(.15+Math.random()*.7), H*(.14+Math.random()*.3), k === 1); }
+        if(el > nextR){ rocket(false); nextR = el + 1400 + Math.random()*1400; } }
       if(!gate.isConnected && el > 2500 && C.length < 90 && Math.random()<.3) paper(2);
       cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = 'rgba(0,0,0,.25)'; cx.fillRect(0,0,W,H);
       cx.globalCompositeOperation = 'lighter';
@@ -475,7 +487,7 @@ window.renderChallenge = async function(){ const r = await oRC.apply(this, argum
         px.fillStyle = g; px.fillRect(-c.w/2,-c.h/2,c.w,c.h); px.restore(); }
       requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
-    const close = ()=>{ if(!alive) return; alive = false; store.set(KEY(d)); w.classList.remove('on'); setTimeout(()=>{ w.remove(); st.remove(); removeEventListener('resize', fit); }, 500); };
+    const close = ()=>{ if(!alive) return; alive = false; try{ const v0 = snd.volume; let k = 0; const fd = setInterval(()=>{ k++; snd.volume = Math.max(0, v0*(1-k/10)); if(k>=10){ clearInterval(fd); snd.pause(); } }, 50); }catch(e){} store.set(KEY(d)); w.classList.remove('on'); setTimeout(()=>{ w.remove(); st.remove(); removeEventListener('resize', fit); }, 500); };
     w.querySelector('.x').onclick = close; w.querySelector('.nyc button').onclick = ()=>{ paper(70); setTimeout(close, 900); };
   }
   const ok = ()=> forced || (DIAS.includes(today()) && !store.get(KEY(today())) && (LIBERADO || (window.NOVO && NOVO.so && NOVO.so())));
