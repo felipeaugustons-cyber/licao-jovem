@@ -375,17 +375,20 @@ window.renderChallenge = async function(){ const r = await oRC.apply(this, argum
 #nyW .yr.in{animation:nyYr .7s cubic-bezier(.15,1.3,.35,1) forwards}
 @keyframes nyIn{to{opacity:1;transform:scale(1)}}
 @keyframes nyYr{to{opacity:1;transform:scale(1)}}
-#nyW .card{position:absolute;left:18px;right:18px;bottom:max(26px,env(safe-area-inset-bottom));padding:20px 18px 18px;border-radius:22px;text-align:center;color:#fff;
+#nyW .nyc{position:absolute;left:18px;right:18px;bottom:max(26px,env(safe-area-inset-bottom));padding:20px 18px 18px;border-radius:22px;text-align:center;color:#fff;
   background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border:1px solid rgba(255,215,120,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   opacity:0;transform:translateY(40px);transition:all .6s cubic-bezier(.2,1.2,.4,1)}
-#nyW .card.in{opacity:1;transform:none}
-#nyW .card h2{margin:0 0 6px;font:800 21px system-ui;color:#ffe08a}
-#nyW .card p{margin:0 0 10px;font-size:15px;line-height:1.45;color:#f6e9ee}
-#nyW .card .vs{font-style:italic;color:#ffe9b0;font-size:14.5px}
-#nyW .card .vs small{display:block;font-style:normal;opacity:.75;margin-top:3px;font-size:12px}
-#nyW .card button{margin-top:6px;width:100%;border:0;border-radius:999px;padding:14px;font:800 16px system-ui;color:#3a2300;
+#nyW .nyc.in{opacity:1;transform:none}
+#nyW .nyc h2{margin:0 0 6px;font:800 21px system-ui;color:#ffe08a}
+#nyW .nyc p{margin:0 0 10px;font-size:15px;line-height:1.45;color:#f6e9ee}
+#nyW .nyc .vs{font-style:italic;color:#ffe9b0;font-size:14.5px}
+#nyW .nyc .vs small{display:block;font-style:normal;opacity:.75;margin-top:3px;font-size:12px}
+#nyW .nyc button{margin-top:6px;width:100%;border:0;border-radius:999px;padding:14px;font:800 16px system-ui;color:#3a2300;
   background:linear-gradient(180deg,#fff3c0,#f2bf48);box-shadow:0 8px 26px rgba(242,191,72,.45);animation:nyPu 1.8s ease-in-out infinite}
 @keyframes nyPu{50%{transform:scale(1.04);box-shadow:0 10px 34px rgba(242,191,72,.7)}}
+#nyW .gate{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;border-radius:28px;padding:22px 30px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:46px;color:#3a2300;background:linear-gradient(180deg,#fff3c0,#f2bf48);box-shadow:0 0 0 0 rgba(242,191,72,.6);animation:nyGt 1.6s ease-in-out infinite;z-index:2}
+#nyW .gate b{font:800 18px system-ui}#nyW .gate small{font:600 12px system-ui;opacity:.7}
+@keyframes nyGt{0%{box-shadow:0 0 0 0 rgba(242,191,72,.55);transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}100%{box-shadow:0 0 0 26px rgba(242,191,72,0);transform:translate(-50%,-50%) scale(1)}}
 #nyW .x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px;z-index:3}`;
   const today = () => (window.NOVO && NOVO.hoje) ? NOVO.hoje() : new Date().toISOString().slice(0,10);
   const KEY = d => 'lj_anonovo_' + d;
@@ -399,8 +402,8 @@ window.renderChallenge = async function(){ const r = await oRC.apply(this, argum
     const w = document.createElement('div'); w.id = 'nyW';
     w.innerHTML = `<canvas class="fw"></canvas><canvas class="pp"></canvas><div class="flash"></div><button class="x" aria-label="Fechar">✕</button>
       <div class="ttl"><div class="fz">${vespera ? 'CHEGANDO' : 'FELIZ'}</div><div class="yr">2027</div></div>
-      <div class="card">
-        <h2>${vespera ? `${nome ? nome + ', obrigado' : 'Obrigado'} por estudar com a gente em 2026!` : `Feliz Ano Novo${nome ? ', ' + nome : ''}! 🎉`}</h2>
+      <div class="nyc">
+        <h2>${vespera ? `${nome ? nome + ', parabéns' : 'Parabéns'} por sua dedicação no estudo diário da lição em 2026!` : `Feliz Ano Novo${nome ? ', ' + nome : ''}! 🎉`}</h2>
         <p>${vespera ? 'Que o último dia do ano seja de gratidão. Amanhã começa um ano novinho para caminharmos juntos com Jesus.' : 'Um ano novinho para estudar a Palavra, crescer com o grupo e caminhar com Jesus todos os dias.'}</p>
         <p class="vs">“Eis que faço uma coisa nova.”<small>Isaías 43:19</small></p>
         <button>${vespera ? 'Terminar 2026 com Deus ›' : 'Começar 2027 com Deus ›'}</button>
@@ -410,28 +413,52 @@ window.renderChallenge = async function(){ const r = await oRC.apply(this, argum
     const fit = ()=>{ W = cv.width = cv2.width = innerWidth*DPR; H = cv.height = cv2.height = innerHeight*DPR; }; fit(); addEventListener('resize', fit);
     const P = [], C = []; let alive = true, t0 = performance.now();
     const GOLD = ['#ffd66b','#fff1b0','#f2b53a','#ffe08a','#e8a628'], COLS = ['#ffd66b','#ff6b8a','#7fd4ff','#b58cff','#ffffff','#ff9f43','#6bff9e'];
-    let actx = null; try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
-    const pop = (v=.18)=>{ if(!actx) return; try{ const n = actx.createBufferSource(), b = actx.createBuffer(1, actx.sampleRate*.35, actx.sampleRate), ch = b.getChannelData(0);
-      for(let i=0;i<ch.length;i++) ch[i] = (Math.random()*2-1) * Math.pow(1-i/ch.length, 3);
-      const g = actx.createGain(), f = actx.createBiquadFilter(); f.type='lowpass'; f.frequency.value = 900+Math.random()*700; g.gain.value = v;
-      n.buffer = b; n.connect(f); f.connect(g); g.connect(actx.destination); n.start(); }catch(e){} };
+    let actx = null, bus = null;
+    const audio = ()=>{ if(actx) return actx; try{ const on = (typeof soundOn==='undefined') || soundOn; if(!on) return null;
+      actx = (typeof ctx==='function' && ctx()) || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();
+      const comp = actx.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 4; bus = actx.createGain(); bus.gain.value = .8; bus.connect(comp); comp.connect(actx.destination); }catch(e){ actx = null; } return actx; };
+    const noise = (sec)=>{ const b = actx.createBuffer(1, actx.sampleRate*sec, actx.sampleRate), c = b.getChannelData(0); for(let i=0;i<c.length;i++) c[i] = Math.random()*2-1; return b; };
+    const out = (pan)=>{ const g = actx.createGain(); let n = g; if(actx.createStereoPanner){ const p = actx.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(bus); } else g.connect(bus); return n; };
+    const whistle = (pan)=>{ const a = audio(); if(!a || !bus) return; try{ const t = a.currentTime, o = a.createOscillator(), g = out(pan);
+      o.type = 'sine'; o.frequency.setValueAtTime(700, t); o.frequency.exponentialRampToValueAtTime(1500 + Math.random()*500, t + .7);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.025, t + .1); g.gain.linearRampToValueAtTime(0, t + .75); o.connect(g); o.start(t); o.stop(t + .8); }catch(e){} };
+    const pop = (v=.5, pan=0)=>{ const a = audio(); if(!a || !bus) return; try{ const t = a.currentTime;
+      // grave: baque suave
+      const o = a.createOscillator(), og = out(pan); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(38, t + .45);
+      og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(.55*v, t + .015); og.gain.exponentialRampToValueAtTime(.0001, t + .7); o.connect(og); o.start(t); o.stop(t + .75);
+      // corpo: ruído abafado
+      const n = a.createBufferSource(), f = a.createBiquadFilter(), ng = out(pan); n.buffer = noise(1.6); f.type = 'lowpass';
+      f.frequency.setValueAtTime(1400, t); f.frequency.exponentialRampToValueAtTime(160, t + 1.2);
+      ng.gain.setValueAtTime(.0001, t); ng.gain.exponentialRampToValueAtTime(.32*v, t + .02); ng.gain.exponentialRampToValueAtTime(.0001, t + 1.5);
+      n.connect(f); f.connect(ng); n.start(t); n.stop(t + 1.6);
+      // estalinhos (crepitar) depois da explosão
+      for(let k=0;k<14;k++){ const tt = t + .25 + Math.random()*.9, c = a.createBufferSource(), hp = a.createBiquadFilter(), cg = out(pan + (Math.random()-.5)*.4);
+        c.buffer = noise(.03); hp.type = 'highpass'; hp.frequency.value = 3000 + Math.random()*3000;
+        cg.gain.setValueAtTime(.0001, tt); cg.gain.exponentialRampToValueAtTime(.05*v, tt + .003); cg.gain.exponentialRampToValueAtTime(.0001, tt + .03);
+        c.connect(hp); hp.connect(cg); c.start(tt); c.stop(tt + .04); }
+    }catch(e){} };
     const burst = (x, y, big)=>{ const col = COLS[Math.random()*COLS.length|0], n = big ? 120 : 70, sp = (big ? 7.5 : 5.5)*DPR;
       for(let i=0;i<n;i++){ const a = Math.random()*Math.PI*2, v = sp*(.35+Math.random()*.75);
         P.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:1, dec:.011+Math.random()*.012, col: Math.random()<.25 ? '#fff' : col, r:(1.4+Math.random()*1.6)*DPR}); }
-      pop(big ? .26 : .15); };
-    const rocket = (big)=> P.push({x:W*(.15+Math.random()*.7), y:H, vx:(Math.random()-.5)*1.2*DPR, vy:-(10.5+Math.random()*3.5)*DPR, rk:1, ty:H*(.14+Math.random()*.28), big, life:1, col:'#ffe9b0', r:2.2*DPR});
+      pop(big ? .9 : .45 + Math.random()*.25, Math.max(-.8, Math.min(.8, x/W*1.6-.8))); };
+    const rocket = (big)=>{ const rx = W*(.15+Math.random()*.7); whistle(rx/W*1.6-.8); P.push({x:rx, y:H, vx:(Math.random()-.5)*1.2*DPR, vy:-(10.5+Math.random()*3.5)*DPR, rk:1, ty:H*(.14+Math.random()*.28), big, life:1, col:'#ffe9b0', r:2.2*DPR}); };
     const paper = (n)=>{ for(let i=0;i<n;i++) C.push({x:Math.random()*W, y:-20*DPR - Math.random()*H*.6, vy:(1.4+Math.random()*2.2)*DPR, vx:(Math.random()-.5)*1.2*DPR,
       w:(6+Math.random()*7)*DPR, h:(10+Math.random()*12)*DPR, a:Math.random()*6.28, va:(Math.random()-.5)*.25, sw:Math.random()*6.28, col:GOLD[Math.random()*GOLD.length|0]}); };
     // sequência: foguetes → FELIZ → 2027 com flash e chuva de papel dourado → mensagem
-    const fz = w.querySelector('.fz'), yr = w.querySelector('.yr'), card = w.querySelector('.card'), fl = w.querySelector('.flash');
+    const fz = w.querySelector('.fz'), yr = w.querySelector('.yr'), card = w.querySelector('.nyc'), fl = w.querySelector('.flash');
     const T = (ms, f)=> setTimeout(()=>{ if(alive) f(); }, ms);
+    const gate = document.createElement('button'); gate.className = 'gate'; gate.innerHTML = '🎆<b>Toque para celebrar</b><small>com som 🔊</small>'; w.appendChild(gate);
+    const go = ()=>{ gate.remove(); audio(); t0 = performance.now(); seq(); };
+    gate.onclick = go;
+    const seq = ()=>{
     T(150, ()=>rocket()); T(450, ()=>rocket()); T(800, ()=>{ fz.classList.add('in'); rocket(true); });
     T(1500, ()=>{ yr.classList.add('in'); fl.classList.add('go'); burst(W*.5, H*.3, true); burst(W*.25, H*.22); burst(W*.75, H*.24); paper(140); if(navigator.vibrate) try{ navigator.vibrate([40,40,80]); }catch(e){} });
     T(2300, ()=>{ yr.classList.add('sh'); card.classList.add('in'); });
+    };
     let nextR = 2600;
     const loop = (now)=>{ if(!alive) return; const el = now - t0;
-      if(el > nextR){ rocket(Math.random()<.3); nextR = el + 650 + Math.random()*900; }
-      if(el > 2500 && C.length < 90 && Math.random()<.3) paper(2);
+      if(!gate.isConnected && el > nextR){ rocket(Math.random()<.3); nextR = el + 900 + Math.random()*1100; }
+      if(!gate.isConnected && el > 2500 && C.length < 90 && Math.random()<.3) paper(2);
       cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = 'rgba(0,0,0,.25)'; cx.fillRect(0,0,W,H);
       cx.globalCompositeOperation = 'lighter';
       for(let i=P.length-1;i>=0;i--){ const p = P[i];
@@ -449,7 +476,7 @@ window.renderChallenge = async function(){ const r = await oRC.apply(this, argum
       requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
     const close = ()=>{ if(!alive) return; alive = false; store.set(KEY(d)); w.classList.remove('on'); setTimeout(()=>{ w.remove(); st.remove(); removeEventListener('resize', fit); }, 500); };
-    w.querySelector('.x').onclick = close; w.querySelector('.card button').onclick = ()=>{ burst(W*.5, H*.4, true); paper(60); setTimeout(close, 700); };
+    w.querySelector('.x').onclick = close; w.querySelector('.nyc button').onclick = ()=>{ paper(70); setTimeout(close, 900); };
   }
   const ok = ()=> forced || (DIAS.includes(today()) && !store.get(KEY(today())) && (LIBERADO || (window.NOVO && NOVO.so && NOVO.so())));
   const start = ()=>{ try{ if(typeof ME!=='undefined' && ME && document.getElementById('app').style.display==='block'){ if(ok()) setTimeout(show, forced ? 300 : 1400); return; } }catch(e){} setTimeout(start, 700); };
