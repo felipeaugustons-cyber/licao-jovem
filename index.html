@@ -582,7 +582,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 <div id="church"><h2 id="chT">Sábado na igreja!</h2><div class="sc"><svg id="chS" viewBox="0 0 360 300" role="img" aria-label="Classe da Escola Sabatina sentada em círculo"></svg></div><p id="chP"></p><button id="chB">Continuar a jornada</button></div>
 <div id="banner"><div class="box" id="bannerBox"></div></div>
 
-<script src="armor.js?v=202612301414"></script>
+<script src="armor.js?v=202612301417"></script>
 <script>
 /* ===== CONFIGURAÇÃO ===== */
 const SUPABASE_URL = 'https://elrrwlpeluoerqaczshf.supabase.co';
@@ -1450,7 +1450,7 @@ async function renderLider(){
   RISK = {}; try{ (await rpc('admin_risk')).forEach(r=>{ if(r.risk) RISK[r.id] = r; }); }catch(e){}
   const why = r => [r.absent ? `faltou ${r.missed} dos últimos ${r.possible} dias` : '', r.low ? `${r.points} pts, menos da metade da média (${r.avg})` : ''].filter(Boolean).join(' · ');
   const rk = Object.values(RISK).sort((a,b)=>(b.missed-a.missed)||(a.points-b.points));
-  const SOP = (window.NOVO && NOVO.so && NOVO.so());
+  const SOP = (true);
   el.innerHTML = `<div class="card"><span class="tag">Hoje</span><p style="margin:10px 0 0"><b>${readN} de ${actN}</b> já fizeram a leitura de hoje.</p></div>
     ${SOP ? '<div class="card pendc" id="pend"><b>⚡ Desafios para confirmar</b><div id="pendL"><p class="muted small" style="margin:6px 0 0">Carregando…</p></div></div>' : ''}
     <details class="sec apoio"><summary>⚠️ Precisam de apoio (${rk.length})</summary><div class="in"><p class="muted" style="margin:0 0 8px">Quem faltou 3 ou mais dos últimos 7 dias, ou está com menos da metade da pontuação média do grupo. Os nomes ficam em vermelho nesta aba. Só você vê.</p>
@@ -1522,7 +1522,7 @@ function wedOf(iso){ const d=new Date(weekKey(iso)+'T12:00:00'); d.setDate(d.get
 function leaderExtras(){
   const t = THEME || {};
   return `
-  <details class="sec" ${(window.NOVO && NOVO.so && NOVO.so()) ? '' : 'open'}><summary>⚡ ${(window.NOVO && NOVO.so && NOVO.so()) ? 'Criar desafio da semana' : 'Desafio da semana'}</summary><div class="in">
+  <details class="sec" ${(true) ? '' : 'open'}><summary>⚡ ${(true) ? 'Criar desafio da semana' : 'Desafio da semana'}</summary><div class="in">
     <p class="muted">O desafio aparece só no dia escolhido (de 00:00 às 23:59), com explosão para todos ao abrir o app. Fora desse dia, ele some da tela Hoje. Para a semana seguinte, mude a data e edite o texto.</p>
     <input type="date" id="chDay" value="${wedOf(ME.today)}">
     <input id="chHead" placeholder="Pergunta de chamada">
@@ -1531,7 +1531,7 @@ function leaderExtras(){
     <input id="chPts" type="number" min="0" max="100" value="10" placeholder="Pontos">
     <button class="btn" id="chSave">Salvar desafio</button>
     <p class="muted small" id="chInfo" style="margin:8px 0 0"></p>
-    <b style="display:block;margin-top:16px">${(window.NOVO && NOVO.so && NOVO.so()) ? 'Histórico de confirmações' : 'Confirmar menções'}</b><p class="muted small" style="margin:4px 0 8px">Confira no Instagram da Sociedade se o story marcou vocês. Toque em ✓ para dar os pontos ou ✗ se não achou. Stories somem em 24 horas: confira no mesmo dia.</p><div id="chSubs"><p class="muted">Carregando…</p></div></div></details>
+    <b style="display:block;margin-top:16px">${(true) ? 'Histórico de confirmações' : 'Confirmar menções'}</b><p class="muted small" style="margin:4px 0 8px">Confira no Instagram da Sociedade se o story marcou vocês. Toque em ✓ para dar os pontos ou ✗ se não achou. Stories somem em 24 horas: confira no mesmo dia.</p><div id="chSubs"><p class="muted">Carregando…</p></div></div></details>
   <details class="sec"><summary>📲 Relatório para o WhatsApp</summary><div class="in">
     <p class="muted">Resumo pronto para mandar no grupo.</p>
     <div class="seg" id="repSeg" style="margin-bottom:10px"><div class="pill" id="repPill"></div><button data-k="week" class="on">Semanal</button><button data-k="quarter">Trimestral</button></div>
@@ -1580,7 +1580,7 @@ async function bindLeaderExtras(){
     SFX.fanfare(); confetti(90); toast('Desafio salvo! ⚡'); loadCh(); loadSubs(); if(current==='hoje') renderChallenge(); }catch(e){ toast(e.message); } };
   const loadSubs = async ()=>{ let L; try{ L = await rpc('admin_challenge_list'); }catch(e){ return; }
     const box = $('#chSubs');
-    if((window.NOVO && NOVO.so && NOVO.so()) && $('#pendL')){
+    if((true) && $('#pendL')){
       const pend = L.subs.filter(x=>x.status!=='confirmado' && x.status!=='recusado'), acc = L.accepted||[], hist = L.subs.filter(x=>x.status==='confirmado'||x.status==='recusado');
       const row = (x, tag) => `<div class="prr"><div class="w"><b>${esc(x.name)}</b><small>${tag} · ${esc(x.title)} · ${fmtDate(x.day)}${x.note?' · '+esc(x.note):''}</small></div>
         <button class="toggle on" data-cm="${x.member_id}" data-ci="${x.challenge_id}" data-s="confirmado">✓ +${x.points}</button>
@@ -1692,6 +1692,6 @@ async function boot(){
   setTimeout(async ()=>{ hideSplash(); if(token){ await boot(); if(!ME) logout(); } else { $('#login').classList.add('show'); } }, 1300);
 })();
 </script>
-<script src="journey.js?v=202612301414"></script><script src="novo.js?v=202612301414"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202612301414"></script><script src="extras.js?v=202612301414"></script>
+<script src="journey.js?v=202612301417"></script><script src="novo.js?v=202612301417"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202612301417"></script><script src="extras.js?v=202612301417"></script>
 </body>
 </html>
