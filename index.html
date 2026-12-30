@@ -158,6 +158,17 @@ nav button.on .i{transform:translateY(-2px) scale(1.15)}
 .prize:last-child{border:0}.prize .em{font-size:30px}
 
 /* líder */
+.pendc .prr{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #EEF0F6}.pendc .prr:last-child{border-bottom:0}
+.pendc .prr .w{flex:1;min-width:0}.pendc .prr .w b{display:block;font-size:15px}.pendc .prr .w small{display:block;color:#8a8fa0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pendc .cnt{display:inline-block;min-width:22px;padding:1px 7px;border-radius:999px;background:var(--bad);color:#fff;font-size:12px;margin-left:6px;text-align:center}
+.pcard .ph{display:flex;justify-content:space-between;align-items:baseline}
+.pcard .pstat{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}.pcard .pstat span{background:#F3F4F9;border-radius:999px;padding:4px 10px;font-size:12.5px;color:#555b6e}
+.prow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #EEF0F6}
+.prow .pl{flex:1;min-width:0;display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden}
+.prow .pl .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis}.prow .pl .pf,.prow .pl .pb{font-size:12px}
+.prow .dot{width:9px;height:9px;border-radius:50%;background:#D5D8E2;flex:none}.prow .dot.ok{background:#2EAD63;box-shadow:0 0 0 3px #2ead6322}
+.prow .pres{padding:7px 12px}.prow .more{border:0;background:#F3F4F9;border-radius:10px;width:34px;height:32px;font-size:18px;line-height:1;color:#555}
+.prow .pact{display:none;width:100%;gap:6px;padding:4px 0 2px 16px}.prow.open .pact{display:flex}.prow.open .more{background:#e4e6ef}
 .mrow{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid #EEF0F6}
 .mrow .nm{flex:1;font-weight:600;min-width:52px}.mrow .toggle{padding-left:9px;padding-right:9px}.mrow .toggle[data-del]{padding-left:8px;padding-right:8px}
 .chip{font-size:11px;font-weight:700;padding:4px 8px;border-radius:99px;background:#EEF0F6;color:var(--muted)}
@@ -571,7 +582,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 <div id="church"><h2 id="chT">Sábado na igreja!</h2><div class="sc"><svg id="chS" viewBox="0 0 360 300" role="img" aria-label="Classe da Escola Sabatina sentada em círculo"></svg></div><p id="chP"></p><button id="chB">Continuar a jornada</button></div>
 <div id="banner"><div class="box" id="bannerBox"></div></div>
 
-<script src="armor.js?v=202612292217"></script>
+<script src="armor.js?v=202612301313"></script>
 <script>
 /* ===== CONFIGURAÇÃO ===== */
 const SUPABASE_URL = 'https://elrrwlpeluoerqaczshf.supabase.co';
@@ -1422,6 +1433,16 @@ async function reviewDay(day){
 
 /* ===== LÍDER ===== */
 let RISK = {};
+function partsHTML(ms){
+  const act = ms.filter(m=>m.active), rd = act.filter(m=>m.read_today).length, pr = act.filter(m=>m.present).length, pu = act.filter(m=>m.push>0).length;
+  return `<div class="card pcard"><div class="ph"><b>Participantes</b><span class="muted small">${act.length} ativos</span></div>
+    <div class="pstat"><span>📖 <b>${rd}</b> leram hoje</span><span>⛪ <b>${pr}</b> presentes</span><span>🔔 <b>${pu}</b> com aviso</span></div>
+    ${ms.map(m=>`<div class="prow" style="opacity:${m.active?1:.45}"><div class="pl"><i class="dot ${m.read_today?'ok':''}" title="${m.read_today?'leu hoje':'ainda não leu'}"></i><span class="nm ${RISK[m.id]?'risk':''}">${esc(m.name)}</span>${m.is_admin?' <span class="pf">🎓</span>':''}${m.push>0?' <span class="pb">🔔</span>':''}</div>
+      <button class="toggle pres ${m.present?'on':''}" data-p="${m.id}" data-v="${m.present}">${m.present?'✓ Presente':'Presente'}</button>
+      <button class="more" data-more="1" aria-label="Mais opções">⋯</button>
+      <div class="pact"><button class="toggle" data-pin="${m.id}" data-n="${esc(m.name)}">🔑 Trocar PIN</button>${ME && m.id===ME.id ? '' : `<button class="toggle" data-del="${m.id}" data-n="${esc(m.name)}" style="color:#C0392B">🗑️ Excluir</button>`}</div></div>`).join('')}
+    <p class="muted small" style="margin:10px 0 0">● verde = leu hoje · “Presente” dá +${ATT} pela classe deste sábado · ⋯ para PIN e excluir</p></div>`;
+}
 async function renderLider(){
   await loadPrizes();
   const el = $('#s-lider'); let ms; try{ ms = await rpc('admin_members'); }catch(e){ el.innerHTML=`<div class="card">${e.message}</div>`; return; }
@@ -1429,24 +1450,28 @@ async function renderLider(){
   RISK = {}; try{ (await rpc('admin_risk')).forEach(r=>{ if(r.risk) RISK[r.id] = r; }); }catch(e){}
   const why = r => [r.absent ? `faltou ${r.missed} dos últimos ${r.possible} dias` : '', r.low ? `${r.points} pts, menos da metade da média (${r.avg})` : ''].filter(Boolean).join(' · ');
   const rk = Object.values(RISK).sort((a,b)=>(b.missed-a.missed)||(a.points-b.points));
+  const SOP = (window.NOVO && NOVO.so && NOVO.so());
   el.innerHTML = `<div class="card"><span class="tag">Hoje</span><p style="margin:10px 0 0"><b>${readN} de ${actN}</b> já fizeram a leitura de hoje.</p></div>
+    ${SOP ? '<div class="card pendc" id="pend"><b>⚡ Desafios para confirmar</b><div id="pendL"><p class="muted small" style="margin:6px 0 0">Carregando…</p></div></div>' : ''}
     <details class="sec apoio"><summary>⚠️ Precisam de apoio (${rk.length})</summary><div class="in"><p class="muted" style="margin:0 0 8px">Quem faltou 3 ou mais dos últimos 7 dias, ou está com menos da metade da pontuação média do grupo. Os nomes ficam em vermelho nesta aba. Só você vê.</p>
       ${rk.length ? rk.map(r=>`<div class="arow"><span class="risk">${esc(r.name)}</span><small>${why(r)}</small></div>`).join('') : '<p class="muted">Ninguém em alerta agora. 🙌</p>'}</div></details>
     <details class="sec"><summary>📊 Extrato de pontos</summary><div class="in"><p class="muted" style="margin:0 0 10px">De onde vem a pontuação de cada participante. Toque no nome para ver dia a dia.</p>
       <div class="seg" id="xseg"><div class="pill" id="xpill"></div><button data-k="week" class="${xScope==='week'?'on':''}">Semana</button><button data-k="quarter" class="${xScope==='quarter'?'on':''}">Trimestre</button></div>
       <div class="formula">Total = Leitura (10 por dia) + Quiz (10 por acerto) + Pergunta bônus de sexta (10) + Diálogo Aberto de sexta (5) + Sequência (20 por semana com os 7 dias completos) + Presença (${ATT} por sábado na classe) + Desafio da semana (10, depois que você confirma)</div>
       <div id="extrato"><p class="muted">Carregando…</p></div></div></details>
-    <div class="card"><b>Adicionar jovem</b><p class="muted" style="margin:4px 0 12px">Passe o nome e o PIN para a pessoa entrar.</p>
+    ${SOP ? partsHTML(ms) : ''}
+    ${SOP ? '<details class="sec"><summary>➕ Adicionar jovem</summary><div class="in">' : '<div class="card"><b>Adicionar jovem</b>'}<p class="muted" style="margin:4px 0 12px">Passe o nome e o PIN para a pessoa entrar.</p>
       <input id="nName" placeholder="Nome"><input id="nPin" placeholder="PIN provisório (4 números)" inputmode="numeric" maxlength="4"><p class="muted small" style="margin:2px 0 8px">É provisório: no primeiro acesso o jovem cria o PIN definitivo dele.</p>
       <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="nAdm" style="width:auto;margin:0"> É professor(a)</label>
       <select id="nTit" style="margin-bottom:12px"><option>Professor</option><option>Professora</option></select>
       <select id="nGen" style="margin-bottom:12px"><option value="m">Guerreiro (masculino)</option><option value="f">Guerreira (feminino)</option></select>
-      <button class="btn" id="nAdd">Adicionar</button></div>
-    <div class="card"><b>Participantes</b><p class="muted" style="margin:4px 0 6px">“Presente” dá +${ATT} pela classe deste sábado. 🔔 = notificação ativada (${ms.filter(m=>m.push>0).length} de ${ms.filter(m=>m.active).length}).</p>
+      <button class="btn" id="nAdd">Adicionar</button></div>${SOP ? '</details>' : ''}
+    ${SOP ? '' : `<div class="card"><b>Participantes</b><p class="muted" style="margin:4px 0 6px">“Presente” dá +${ATT} pela classe deste sábado. 🔔 = notificação ativada (${ms.filter(m=>m.push>0).length} de ${ms.filter(m=>m.active).length}).</p>
       ${ms.map(m=>`<div class="mrow" style="opacity:${m.active?1:.45}"><div class="nm ${RISK[m.id]?'risk':''}">${esc(m.name)}${m.push>0?' <span title="Notificação ativada">🔔</span>':''} ${m.is_admin?`<span class="chip">${(m.title||'Professor').toLowerCase()}</span>`:''}</div>
         <span class="chip ${m.read_today?'ok':''}">${m.read_today?'leu hoje':'pendente'}</span>
         <button class="toggle ${m.present?'on':''}" data-p="${m.id}" data-v="${m.present}">Presente</button>
-        <button class="toggle" data-pin="${m.id}" data-n="${esc(m.name)}">PIN</button>${ME && m.id===ME.id ? '' : `<button class="toggle" data-del="${m.id}" data-n="${esc(m.name)}" title="Excluir" style="color:#C0392B">🗑️</button>`}</div>`).join('')}</div>`;
+        <button class="toggle" data-pin="${m.id}" data-n="${esc(m.name)}">PIN</button>${ME && m.id===ME.id ? '' : `<button class="toggle" data-del="${m.id}" data-n="${esc(m.name)}" title="Excluir" style="color:#C0392B">🗑️</button>`}</div>`).join('')}</div>`}`;
+  el.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{ SFX.click(); const r = b.closest('.prow'); r.classList.toggle('open'); });
   $('#xpill').style.transform = xScope==='week'?'translateX(0)':'translateX(100%)';
   el.querySelectorAll('#xseg button').forEach(b=>b.onclick=()=>{ SFX.click(); xScope=b.dataset.k;
     el.querySelectorAll('#xseg button').forEach(x=>x.classList.toggle('on',x===b));
@@ -1497,7 +1522,7 @@ function wedOf(iso){ const d=new Date(weekKey(iso)+'T12:00:00'); d.setDate(d.get
 function leaderExtras(){
   const t = THEME || {};
   return `
-  <details class="sec" open><summary>⚡ Desafio da semana</summary><div class="in">
+  <details class="sec" ${(window.NOVO && NOVO.so && NOVO.so()) ? '' : 'open'}><summary>⚡ ${(window.NOVO && NOVO.so && NOVO.so()) ? 'Criar desafio da semana' : 'Desafio da semana'}</summary><div class="in">
     <p class="muted">O desafio aparece só no dia escolhido (de 00:00 às 23:59), com explosão para todos ao abrir o app. Fora desse dia, ele some da tela Hoje. Para a semana seguinte, mude a data e edite o texto.</p>
     <input type="date" id="chDay" value="${wedOf(ME.today)}">
     <input id="chHead" placeholder="Pergunta de chamada">
@@ -1506,7 +1531,7 @@ function leaderExtras(){
     <input id="chPts" type="number" min="0" max="100" value="10" placeholder="Pontos">
     <button class="btn" id="chSave">Salvar desafio</button>
     <p class="muted small" id="chInfo" style="margin:8px 0 0"></p>
-    <b style="display:block;margin-top:16px">Confirmar menções</b><p class="muted small" style="margin:4px 0 8px">Confira no Instagram da Sociedade se o story marcou vocês. Toque em ✓ para dar os pontos ou ✗ se não achou. Stories somem em 24 horas: confira no mesmo dia.</p><div id="chSubs"><p class="muted">Carregando…</p></div></div></details>
+    <b style="display:block;margin-top:16px">${(window.NOVO && NOVO.so && NOVO.so()) ? 'Histórico de confirmações' : 'Confirmar menções'}</b><p class="muted small" style="margin:4px 0 8px">Confira no Instagram da Sociedade se o story marcou vocês. Toque em ✓ para dar os pontos ou ✗ se não achou. Stories somem em 24 horas: confira no mesmo dia.</p><div id="chSubs"><p class="muted">Carregando…</p></div></div></details>
   <details class="sec"><summary>📲 Relatório para o WhatsApp</summary><div class="in">
     <p class="muted">Resumo pronto para mandar no grupo.</p>
     <div class="seg" id="repSeg" style="margin-bottom:10px"><div class="pill" id="repPill"></div><button data-k="week" class="on">Semanal</button><button data-k="quarter">Trimestral</button></div>
@@ -1555,6 +1580,22 @@ async function bindLeaderExtras(){
     SFX.fanfare(); confetti(90); toast('Desafio salvo! ⚡'); loadCh(); loadSubs(); if(current==='hoje') renderChallenge(); }catch(e){ toast(e.message); } };
   const loadSubs = async ()=>{ let L; try{ L = await rpc('admin_challenge_list'); }catch(e){ return; }
     const box = $('#chSubs');
+    if((window.NOVO && NOVO.so && NOVO.so()) && $('#pendL')){
+      const pend = L.subs.filter(x=>x.status!=='confirmado' && x.status!=='recusado'), acc = L.accepted||[], hist = L.subs.filter(x=>x.status==='confirmado'||x.status==='recusado');
+      const row = (x, tag) => `<div class="prr"><div class="w"><b>${esc(x.name)}</b><small>${tag} · ${esc(x.title)} · ${fmtDate(x.day)}${x.note?' · '+esc(x.note):''}</small></div>
+        <button class="toggle on" data-cm="${x.member_id}" data-ci="${x.challenge_id}" data-s="confirmado">✓ +${x.points}</button>
+        <button class="toggle" data-cm="${x.member_id}" data-ci="${x.challenge_id}" data-s="recusado">✗</button></div>`;
+      const n = pend.length + acc.length;
+      $('#pend').querySelector('b').innerHTML = `⚡ Desafios para confirmar${n?`<span class="cnt">${n}</span>`:''}`;
+      $('#pendL').innerHTML = n ? pend.map(x=>row(x,'enviou')).join('') + acc.map(x=>row(x,'aceitou, não confirmou')).join('')
+        : '<p class="muted small" style="margin:6px 0 0">Nada pendente agora. 🙌</p>';
+      box.innerHTML = hist.length ? hist.map(x=>`<div class="subrow"><div class="who"><b>${esc(x.name)}</b> <span class="chip ${x.status==='confirmado'?'ok':''}">${x.status}</span><small>${esc(x.title)} · ${fmtDate(x.day)}</small></div>
+          ${x.status==='recusado'?`<button class="toggle on" data-cm="${x.member_id}" data-ci="${x.challenge_id}" data-s="confirmado">✓ +${x.points}</button>`:''}</div>`).join('') : '<p class="muted small">Nenhuma confirmação ainda.</p>';
+      box.innerHTML += L.upcoming.length ? `<p class="muted small" style="margin-top:12px">Agendados: ${L.upcoming.map(u=>`${fmtDate(u.day)} · ${esc(u.title)}`).join(' | ')}</p>` : '';
+      document.querySelectorAll('#pendL [data-cm], #chSubs [data-cm]').forEach(b=>b.onclick=async()=>{ try{ await rpc('admin_challenge_confirm',{p_member:b.dataset.cm, p_challenge:+b.dataset.ci, p_status:b.dataset.s});
+        if(b.dataset.s==='confirmado'){ SFX.right(); confetti(50); } else SFX.click(); afterAction(); loadSubs(); renderExtrato(); }catch(e){ toast(e.message); } });
+      return;
+    }
     box.innerHTML = (L.subs.length ? L.subs.map(x=>`<div class="subrow"><div class="who"><b>${esc(x.name)}</b> <span class="chip ${x.status==='confirmado'?'ok':''}">${x.status}</span>
         <small>${esc(x.title)} · ${fmtDate(x.day)}${x.note?' · '+esc(x.note):''}</small></div>
         ${x.status!=='confirmado'?`<button class="toggle on" data-cm="${x.member_id}" data-ci="${x.challenge_id}" data-s="confirmado">✓ +${x.points}</button>`:''}
@@ -1651,6 +1692,6 @@ async function boot(){
   setTimeout(async ()=>{ hideSplash(); if(token){ await boot(); if(!ME) logout(); } else { $('#login').classList.add('show'); } }, 1300);
 })();
 </script>
-<script src="journey.js?v=202612292217"></script><script src="novo.js?v=202612292217"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202612292217"></script><script src="extras.js?v=202612292217"></script>
+<script src="journey.js?v=202612301313"></script><script src="novo.js?v=202612301313"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202612301313"></script><script src="extras.js?v=202612301313"></script>
 </body>
 </html>

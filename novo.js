@@ -352,3 +352,106 @@ async function draw(){
 }
 window.renderChallenge = async function(){ const r = await oRC.apply(this, arguments); try{ setTimeout(draw, 400); }catch(x){} return r; };
 })();
+
+/* ===== 🎆 Ano Novo (31/12 e 01/01) — prévia: só o Felipe ou ?anonovo=1 ===== */
+(()=>{
+  const LIBERADO = false;               // true = aparece para todos em 31/12 e 01/01
+  const DIAS = ['2026-12-31','2027-01-01'];
+  const forced = /[?&]anonovo=1/.test(location.search);
+  const css = `
+#nyW{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 30%,#2a0b18 0%,#12040b 55%,#050104 100%);overflow:hidden;opacity:0;transition:opacity .5s;font-family:system-ui,-apple-system,sans-serif}
+#nyW.on{opacity:1}#nyW canvas{position:absolute;inset:0;width:100%;height:100%}
+#nyW .flash{position:absolute;inset:0;background:#fff3c4;opacity:0;pointer-events:none}
+#nyW .flash.go{animation:nyFl .7s ease-out}
+@keyframes nyFl{0%{opacity:.85}100%{opacity:0}}
+#nyW .ttl{position:absolute;left:0;right:0;top:20%;text-align:center;pointer-events:none}
+#nyW .fz{margin-bottom:10px;font:900 clamp(30px,10vw,54px)/1 'Bebas Neue',system-ui;letter-spacing:.14em;color:#fff;opacity:0;transform:scale(.4);text-shadow:0 0 18px rgba(255,210,120,.7)}
+#nyW .yr{font:900 clamp(96px,34vw,190px)/.9 'Bebas Neue',system-ui;letter-spacing:.03em;opacity:0;transform:scale(3);
+  background:linear-gradient(180deg,#fff8d6 0%,#ffd66b 35%,#e2a32b 60%,#fff0a8 75%,#b87a12 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 22px rgba(255,190,60,.55))}
+#nyW .yr.sh{background-size:100% 220%;animation:nySh 2.6s linear infinite}
+@keyframes nySh{0%{background-position:0 0}100%{background-position:0 -220%}}
+#nyW .fz.in{animation:nyIn .55s cubic-bezier(.2,1.6,.4,1) forwards}
+#nyW .yr.in{animation:nyYr .7s cubic-bezier(.15,1.3,.35,1) forwards}
+@keyframes nyIn{to{opacity:1;transform:scale(1)}}
+@keyframes nyYr{to{opacity:1;transform:scale(1)}}
+#nyW .card{position:absolute;left:18px;right:18px;bottom:max(26px,env(safe-area-inset-bottom));padding:20px 18px 18px;border-radius:22px;text-align:center;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border:1px solid rgba(255,215,120,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  opacity:0;transform:translateY(40px);transition:all .6s cubic-bezier(.2,1.2,.4,1)}
+#nyW .card.in{opacity:1;transform:none}
+#nyW .card h2{margin:0 0 6px;font:800 21px system-ui;color:#ffe08a}
+#nyW .card p{margin:0 0 10px;font-size:15px;line-height:1.45;color:#f6e9ee}
+#nyW .card .vs{font-style:italic;color:#ffe9b0;font-size:14.5px}
+#nyW .card .vs small{display:block;font-style:normal;opacity:.75;margin-top:3px;font-size:12px}
+#nyW .card button{margin-top:6px;width:100%;border:0;border-radius:999px;padding:14px;font:800 16px system-ui;color:#3a2300;
+  background:linear-gradient(180deg,#fff3c0,#f2bf48);box-shadow:0 8px 26px rgba(242,191,72,.45);animation:nyPu 1.8s ease-in-out infinite}
+@keyframes nyPu{50%{transform:scale(1.04);box-shadow:0 10px 34px rgba(242,191,72,.7)}}
+#nyW .x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px;z-index:3}`;
+  const today = () => (window.NOVO && NOVO.hoje) ? NOVO.hoje() : new Date().toISOString().slice(0,10);
+  const KEY = d => 'lj_anonovo_' + d;
+  const store = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:k=>{ try{ localStorage.setItem(k,'1'); }catch(e){} } };
+
+  function show(){
+    if(document.getElementById('nyW')) return;
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    const d = today(), vespera = d === '2026-12-31' || (forced && d < '2027-01-01' && !/[?&]dia=01/.test(location.search));
+    const nome = (((typeof ME!=='undefined' && ME)||{}).name||'').trim().split(/\s+/)[0] || '';
+    const w = document.createElement('div'); w.id = 'nyW';
+    w.innerHTML = `<canvas class="fw"></canvas><canvas class="pp"></canvas><div class="flash"></div><button class="x" aria-label="Fechar">✕</button>
+      <div class="ttl"><div class="fz">${vespera ? 'CHEGANDO' : 'FELIZ'}</div><div class="yr">2027</div></div>
+      <div class="card">
+        <h2>${vespera ? `${nome ? nome + ', obrigado' : 'Obrigado'} por estudar com a gente em 2026!` : `Feliz Ano Novo${nome ? ', ' + nome : ''}! 🎉`}</h2>
+        <p>${vespera ? 'Que o último dia do ano seja de gratidão. Amanhã começa um ano novinho para caminharmos juntos com Jesus.' : 'Um ano novinho para estudar a Palavra, crescer com o grupo e caminhar com Jesus todos os dias.'}</p>
+        <p class="vs">“Eis que faço uma coisa nova.”<small>Isaías 43:19</small></p>
+        <button>${vespera ? 'Terminar 2026 com Deus ›' : 'Começar 2027 com Deus ›'}</button>
+      </div>`;
+    document.body.appendChild(w); requestAnimationFrame(()=>w.classList.add('on'));
+    const cv = w.querySelector('canvas.fw'), cx = cv.getContext('2d'), cv2 = w.querySelector('canvas.pp'), px = cv2.getContext('2d'); let W, H, DPR = Math.min(2, window.devicePixelRatio||1);
+    const fit = ()=>{ W = cv.width = cv2.width = innerWidth*DPR; H = cv.height = cv2.height = innerHeight*DPR; }; fit(); addEventListener('resize', fit);
+    const P = [], C = []; let alive = true, t0 = performance.now();
+    const GOLD = ['#ffd66b','#fff1b0','#f2b53a','#ffe08a','#e8a628'], COLS = ['#ffd66b','#ff6b8a','#7fd4ff','#b58cff','#ffffff','#ff9f43','#6bff9e'];
+    let actx = null; try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+    const pop = (v=.18)=>{ if(!actx) return; try{ const n = actx.createBufferSource(), b = actx.createBuffer(1, actx.sampleRate*.35, actx.sampleRate), ch = b.getChannelData(0);
+      for(let i=0;i<ch.length;i++) ch[i] = (Math.random()*2-1) * Math.pow(1-i/ch.length, 3);
+      const g = actx.createGain(), f = actx.createBiquadFilter(); f.type='lowpass'; f.frequency.value = 900+Math.random()*700; g.gain.value = v;
+      n.buffer = b; n.connect(f); f.connect(g); g.connect(actx.destination); n.start(); }catch(e){} };
+    const burst = (x, y, big)=>{ const col = COLS[Math.random()*COLS.length|0], n = big ? 120 : 70, sp = (big ? 7.5 : 5.5)*DPR;
+      for(let i=0;i<n;i++){ const a = Math.random()*Math.PI*2, v = sp*(.35+Math.random()*.75);
+        P.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:1, dec:.011+Math.random()*.012, col: Math.random()<.25 ? '#fff' : col, r:(1.4+Math.random()*1.6)*DPR}); }
+      pop(big ? .26 : .15); };
+    const rocket = (big)=> P.push({x:W*(.15+Math.random()*.7), y:H, vx:(Math.random()-.5)*1.2*DPR, vy:-(10.5+Math.random()*3.5)*DPR, rk:1, ty:H*(.14+Math.random()*.28), big, life:1, col:'#ffe9b0', r:2.2*DPR});
+    const paper = (n)=>{ for(let i=0;i<n;i++) C.push({x:Math.random()*W, y:-20*DPR - Math.random()*H*.6, vy:(1.4+Math.random()*2.2)*DPR, vx:(Math.random()-.5)*1.2*DPR,
+      w:(6+Math.random()*7)*DPR, h:(10+Math.random()*12)*DPR, a:Math.random()*6.28, va:(Math.random()-.5)*.25, sw:Math.random()*6.28, col:GOLD[Math.random()*GOLD.length|0]}); };
+    // sequência: foguetes → FELIZ → 2027 com flash e chuva de papel dourado → mensagem
+    const fz = w.querySelector('.fz'), yr = w.querySelector('.yr'), card = w.querySelector('.card'), fl = w.querySelector('.flash');
+    const T = (ms, f)=> setTimeout(()=>{ if(alive) f(); }, ms);
+    T(150, ()=>rocket()); T(450, ()=>rocket()); T(800, ()=>{ fz.classList.add('in'); rocket(true); });
+    T(1500, ()=>{ yr.classList.add('in'); fl.classList.add('go'); burst(W*.5, H*.3, true); burst(W*.25, H*.22); burst(W*.75, H*.24); paper(140); if(navigator.vibrate) try{ navigator.vibrate([40,40,80]); }catch(e){} });
+    T(2300, ()=>{ yr.classList.add('sh'); card.classList.add('in'); });
+    let nextR = 2600;
+    const loop = (now)=>{ if(!alive) return; const el = now - t0;
+      if(el > nextR){ rocket(Math.random()<.3); nextR = el + 650 + Math.random()*900; }
+      if(el > 2500 && C.length < 90 && Math.random()<.3) paper(2);
+      cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = 'rgba(0,0,0,.25)'; cx.fillRect(0,0,W,H);
+      cx.globalCompositeOperation = 'lighter';
+      for(let i=P.length-1;i>=0;i--){ const p = P[i];
+        if(p.rk){ p.x += p.vx; p.y += p.vy; p.vy += .12*DPR; cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,7); cx.fill();
+          if(p.y <= p.ty || p.vy >= 0){ P.splice(i,1); burst(p.x, p.y, p.big); } continue; }
+        p.x += p.vx; p.y += p.vy; p.vx *= .975; p.vy = p.vy*.975 + .06*DPR; p.life -= p.dec;
+        if(p.life <= 0){ P.splice(i,1); continue; }
+        cx.globalAlpha = Math.max(0, p.life); cx.fillStyle = p.col; cx.beginPath(); cx.arc(p.x,p.y,p.r*(.6+p.life*.6),0,7); cx.fill(); }
+      cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; px.clearRect(0,0,W,H);
+      for(let i=C.length-1;i>=0;i--){ const c = C[i]; c.sw += .05; c.x += c.vx + Math.sin(c.sw)*.8*DPR; c.y += c.vy; c.a += c.va;
+        if(c.y > H + 30*DPR){ C.splice(i,1); continue; }
+        px.save(); px.translate(c.x,c.y); px.rotate(c.a); px.scale(1, Math.cos(c.sw*1.7));
+        const g = px.createLinearGradient(-c.w/2,0,c.w/2,0); g.addColorStop(0,c.col); g.addColorStop(.5,'#fffbe6'); g.addColorStop(1,c.col);
+        px.fillStyle = g; px.fillRect(-c.w/2,-c.h/2,c.w,c.h); px.restore(); }
+      requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+    const close = ()=>{ if(!alive) return; alive = false; store.set(KEY(d)); w.classList.remove('on'); setTimeout(()=>{ w.remove(); st.remove(); removeEventListener('resize', fit); }, 500); };
+    w.querySelector('.x').onclick = close; w.querySelector('.card button').onclick = ()=>{ burst(W*.5, H*.4, true); paper(60); setTimeout(close, 700); };
+  }
+  const ok = ()=> forced || (DIAS.includes(today()) && !store.get(KEY(today())) && (LIBERADO || (window.NOVO && NOVO.so && NOVO.so())));
+  const start = ()=>{ try{ if(typeof ME!=='undefined' && ME && document.getElementById('app').style.display==='block'){ if(ok()) setTimeout(show, forced ? 300 : 1400); return; } }catch(e){} setTimeout(start, 700); };
+  start(); window.NOVO && (window.NOVO.anonovo = show);
+})();
