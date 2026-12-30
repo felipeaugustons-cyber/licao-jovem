@@ -161,6 +161,7 @@ nav button.on .i{transform:translateY(-2px) scale(1.15)}
 .pendc .prr{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #EEF0F6}.pendc .prr:last-child{border-bottom:0}
 .pendc .prr .w{flex:1;min-width:0}.pendc .prr .w b{display:block;font-size:15px}.pendc .prr .w small{display:block;color:#8a8fa0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pendc .cnt{display:inline-block;min-width:22px;padding:1px 7px;border-radius:999px;background:var(--bad);color:#fff;font-size:12px;margin-left:6px;text-align:center}
+.lkc .lk{background:#F3F4F9;border-radius:12px;padding:10px 12px;font:600 13.5px system-ui;word-break:break-all;color:#333}
 .pcard .ph{display:flex;justify-content:space-between;align-items:baseline}
 .pcard .pstat{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}.pcard .pstat span{background:#F3F4F9;border-radius:999px;padding:4px 10px;font-size:12.5px;color:#555b6e}
 .prow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #EEF0F6}
@@ -582,7 +583,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 <div id="church"><h2 id="chT">Sábado na igreja!</h2><div class="sc"><svg id="chS" viewBox="0 0 360 300" role="img" aria-label="Classe da Escola Sabatina sentada em círculo"></svg></div><p id="chP"></p><button id="chB">Continuar a jornada</button></div>
 <div id="banner"><div class="box" id="bannerBox"></div></div>
 
-<script src="armor.js?v=202612301417"></script>
+<script src="armor.js?v=202612301423"></script>
 <script>
 /* ===== CONFIGURAÇÃO ===== */
 const SUPABASE_URL = 'https://elrrwlpeluoerqaczshf.supabase.co';
@@ -1433,6 +1434,8 @@ async function reviewDay(day){
 
 /* ===== LÍDER ===== */
 let RISK = {};
+const APPURL = 'https://felipeaugustons-cyber.github.io/licao-jovem/';
+const appMsg = (nome, pin) => `Olá${nome?', '+nome:''}! 📖 Este é o app da Lição Jovem do Ministério Ebenézer.\n\nAcesse: ${APPURL}\n${pin?`\nSeu nome: ${nome}\nSeu PIN provisório: ${pin}\n(no primeiro acesso você cria o seu PIN definitivo)\n`:''}\nDica: no celular, adicione à tela de início para abrir como um app. Bons estudos! 🙌`;
 function partsHTML(ms){
   const act = ms.filter(m=>m.active), rd = act.filter(m=>m.read_today).length, pr = act.filter(m=>m.present).length, pu = act.filter(m=>m.push>0).length;
   return `<div class="card pcard"><div class="ph"><b>Participantes</b><span class="muted small">${act.length} ativos</span></div>
@@ -1460,6 +1463,9 @@ async function renderLider(){
       <div class="formula">Total = Leitura (10 por dia) + Quiz (10 por acerto) + Pergunta bônus de sexta (10) + Diálogo Aberto de sexta (5) + Sequência (20 por semana com os 7 dias completos) + Presença (${ATT} por sábado na classe) + Desafio da semana (10, depois que você confirma)</div>
       <div id="extrato"><p class="muted">Carregando…</p></div></div></details>
     ${SOP ? partsHTML(ms) : ''}
+    <div class="card lkc"><b>🔗 Link do app</b><p class="muted small" style="margin:4px 0 8px">Envie para o aluno abrir e entrar com o nome e o PIN.</p>
+      <div class="lk">${esc(APPURL)}</div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" id="lkCopy">Copiar link</button><button class="btn" id="lkWa">Enviar no WhatsApp</button></div></div>
     ${SOP ? '<details class="sec"><summary>➕ Adicionar jovem</summary><div class="in">' : '<div class="card"><b>Adicionar jovem</b>'}<p class="muted" style="margin:4px 0 12px">Passe o nome e o PIN para a pessoa entrar.</p>
       <input id="nName" placeholder="Nome"><input id="nPin" placeholder="PIN provisório (4 números)" inputmode="numeric" maxlength="4"><p class="muted small" style="margin:2px 0 8px">É provisório: no primeiro acesso o jovem cria o PIN definitivo dele.</p>
       <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="nAdm" style="width:auto;margin:0"> É professor(a)</label>
@@ -1477,8 +1483,16 @@ async function renderLider(){
     el.querySelectorAll('#xseg button').forEach(x=>x.classList.toggle('on',x===b));
     $('#xpill').style.transform = xScope==='week'?'translateX(0)':'translateX(100%)'; renderExtrato(); });
   renderExtrato();
+  const lkC = $('#lkCopy'); if(lkC) lkC.onclick = async ()=>{ try{ await navigator.clipboard.writeText(APPURL); SFX.click(); toast('Link copiado! 🔗'); }catch(e){ prompt('Copie o link:', APPURL); } };
+  const lkW = $('#lkWa'); if(lkW) lkW.onclick = ()=>{ SFX.click(); window.open('https://wa.me/?text=' + encodeURIComponent(appMsg('', '')), '_blank'); };
   $('#nAdd').onclick = async ()=>{ try{ await rpc('admin_add_member',{p_name:$('#nName').value, p_pin:$('#nPin').value, p_admin:$('#nAdm').checked, p_title:$('#nTit').value}); await rpc('admin_set_gender_by_name',{p_name:$('#nName').value, p_gender:$('#nGen').value});
-      SFX.right(); toast('Jovem adicionado! Envie o PIN provisório para ele.'); renderLider(); }catch(e){ SFX.wrong(); toast(e.message); } };
+      SFX.right(); const nn = $('#nName').value.trim(), pp = $('#nPin').value.trim(); toast('Jovem adicionado!'); await renderLider();
+      openSheet(`<b style="font-size:17px">✅ ${esc(nn)} adicionado!</b><p class="muted" style="margin:8px 0 14px">Envie o link do app com o nome e o PIN provisório.</p>
+        <button class="btn" id="shWa">Enviar no WhatsApp</button><button class="btn ghost" id="shCp" style="margin-top:8px">Copiar mensagem</button>`);
+      const msg = appMsg(nn, pp);
+      $('#shWa').onclick = ()=>window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+      $('#shCp').onclick = async ()=>{ try{ await navigator.clipboard.writeText(msg); toast('Mensagem copiada!'); }catch(e){ prompt('Copie:', msg); } };
+      }catch(e){ SFX.wrong(); toast(e.message); } };
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{ try{ await rpc('admin_attendance',{p_member:b.dataset.p, p_present:b.dataset.v!=='true'}); SFX.click(); afterAction(); renderLider(); }catch(e){ toast(e.message); } });
   el.insertAdjacentHTML('beforeend', leaderExtras());
   bindLeaderExtras();
@@ -1692,6 +1706,6 @@ async function boot(){
   setTimeout(async ()=>{ hideSplash(); if(token){ await boot(); if(!ME) logout(); } else { $('#login').classList.add('show'); } }, 1300);
 })();
 </script>
-<script src="journey.js?v=202612301417"></script><script src="novo.js?v=202612301417"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202612301417"></script><script src="extras.js?v=202612301417"></script>
+<script src="journey.js?v=202612301423"></script><script src="novo.js?v=202612301423"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202612301423"></script><script src="extras.js?v=202612301423"></script>
 </body>
 </html>
