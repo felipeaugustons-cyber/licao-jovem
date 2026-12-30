@@ -355,7 +355,7 @@ window.renderChallenge = async function(){ const r = await oRC.apply(this, argum
 
 /* ===== 🎆 Ano Novo (31/12 e 01/01) — prévia: só o Felipe ou ?anonovo=1 ===== */
 (()=>{
-  const LIBERADO = false;               // true = aparece para todos em 31/12 e 01/01
+  const LIBERADO = true;                // true = aparece para todos em 31/12 e 01/01
   const DIAS = ['2026-12-31','2027-01-01'];
   const forced = /[?&]anonovo=1/.test(location.search);
   const css = `
