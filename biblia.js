@@ -97,7 +97,7 @@ document.addEventListener('click', e => { const l = e.target.closest && e.target
 
 /* ===== 💡 Dica: "toque no texto bíblico" — demonstração rápida com o fundo desfocado =====
    Prévia: só o Felipe (ou ?dica=1). Para liberar para todos, mude DICA_TODOS para true. */
-const DICA_TODOS = false, DK = 'lj_dica_bref';
+const DICA_TODOS = true, DK = 'lj_dica_bref';
 const dicaOk = () => { const f = /[?&]dica=1/.test(location.search); let visto = false; try{ visto = !!localStorage.getItem(DK); }catch(e){}
   return f || (!visto && pode() && (DICA_TODOS || (window.NOVO && NOVO.so && NOVO.so()))); };
 let dicaFeita = false;
