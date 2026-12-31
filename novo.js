@@ -391,13 +391,13 @@ window.renderChallenge = async function(){ const r = await oRC.apply(this, argum
 @keyframes nyGt{0%{box-shadow:0 0 0 0 rgba(242,191,72,.55);transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}100%{box-shadow:0 0 0 26px rgba(242,191,72,0);transform:translate(-50%,-50%) scale(1)}}
 #nyW .x{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px;z-index:3}`;
   const today = () => (window.NOVO && NOVO.hoje) ? NOVO.hoje() : new Date().toISOString().slice(0,10);
-  const KEY = d => 'lj_anonovo_2027';
+  const KEY = d => 'lj_anonovo_' + d;
   const store = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:k=>{ try{ localStorage.setItem(k,'1'); }catch(e){} } };
 
   function show(){
     if(document.getElementById('nyW')) return;
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    const d = today(), vespera = forced && /[?&]dia=31/.test(location.search);  // desde 31/12 todos veem a versão “Feliz 2027”
+    const d = today(), vespera = d === '2026-12-31' || (forced && d < '2027-01-01' && !/[?&]dia=01/.test(location.search));
     const nome = (((typeof ME!=='undefined' && ME)||{}).name||'').trim().split(/\s+/)[0] || '';
     const w = document.createElement('div'); w.id = 'nyW';
     w.innerHTML = `<canvas class="fw"></canvas><canvas class="pp"></canvas><div class="flash"></div><button class="x" aria-label="Fechar">✕</button>
