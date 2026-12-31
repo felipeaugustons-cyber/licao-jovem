@@ -2,10 +2,10 @@
    Até a data abaixo só o Felipe abre; os outros veem um aviso. Depois abre sozinha para todos.
    Para adiar ou antecipar, mude a data (ano-mês-dia, 0h de Santarém). */
 (()=>{
-const ABRE_EM = '2027-01-01';
+const ABRE_EM = '2026-12-31';
 const liberada = () => { let d; try{ d = new Intl.DateTimeFormat('en-CA', {timeZone:'America/Santarem'}).format(new Date()); }catch(e){ d = new Date(Date.now() - 108e5).toISOString().slice(0,10); } return d >= ABRE_EM; };
 const pode = () => { try{ return !!ME && (liberada() || NOVO.so()); }catch(e){ return false; } };
-const V = '202612290045';
+const V = '202612302254';
 const css = document.createElement('style');
 css.textContent = `#bibF{position:fixed;left:0;right:0;top:0;bottom:0;width:100%;height:100%;border:0;z-index:5;background:#F2F3F8;display:none}
 #bibF.aba{display:block}#bibF.licao{display:block;z-index:45;background:#fffaf4}

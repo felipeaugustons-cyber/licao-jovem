@@ -103,7 +103,7 @@ textarea{width:100%;min-height:88px;border:2px solid #D5D8E4;border-radius:12px;
 #map text{font-family:'Bebas Neue',Impact,sans-serif}#map .s{font:600 11.5px Inter,sans-serif}
 .pin{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px)}}
 </style>
-<section id="v-mapa" hidden><h2>Do Éden à Nova Jerusalém</h2><p class="mut">Cada capítulo lido anda um passo. As datas são de quem começa em 1º de janeiro.</p><div id="map"></div></section>
+<section id="v-mapa" hidden><h2>Do Éden à Nova Jerusalém</h2><p class="mut">Cada capítulo lido anda um passo. As datas são de quem começa em 31 de dezembro.</p><div id="map"></div></section>
 
 <style>
 .alb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
@@ -180,20 +180,20 @@ const days=[
 ];
 const stops=[[0,'Éden','Gênesis','tree','#4f9160'],[50,'Egito','Êxodo','pyr','#e0a95e'],[90,'Deserto do Sinai','Levítico a Deuteronômio','mount','#cf8258'],[187,'Terra prometida','Josué a Rute','wall','#8fae62'],[236,'Jerusalém dos reis','Samuel a Crônicas','temple','#c4654f'],[403,'A reconstrução','Esdras a Jó','wall','#a5535c'],[478,'Jardim dos Salmos','Salmos a Cantares','harp','#7d4a7c'],[679,'Babilônia','Os profetas','zig','#4d3a76'],[929,'Galileia','Os evangelhos','boat','#3f86b5'],[1018,'Roma e as igrejas','Atos a Judas','road','#6f8fc0'],[1167,'Nova Jerusalém','Apocalipse','gold','#7a2f52']];
 const figs=[['Eva','tree',3,'#cfe8d0'],['Noé','ark',10,'#bcdcec'],['Abraão','stars',23,'#3b2a68'],['José','coat',50,'#ffe3b0'],['Moisés','tab',90,'#e2b08a'],['Josué','wall',211,'#cfdcae'],['Davi','crown',291,'#d9a0ab'],['Daniel','lion',862,'#cbbce2'],['Pedro','boat',1018,'#a9d3ea']];
-const dt=c=>new Date(2027,0,Math.max(1,Math.ceil(c*D/T))).toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','');
+const dt=c=>new Date(2026,11,30+Math.max(1,Math.ceil(c*D/T))).toLocaleDateString('pt-BR',{day:'numeric',month:'short'}).replace('.','');
 let S={tab:'casa',d:0,v:'ler',read:[],done:{},fill:[]},ac,tm;
 const beep=(...f)=>{if(!H.sound())return;try{ac=ac||new AudioContext();f.forEach((q,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.frequency.value=q;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}};
 const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tm);tm=setTimeout(()=>$('toast').classList.remove('on'),3400)};
 const party=()=>{beep(523,659,784,1047);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<44;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}%;background:${['#7E1A24','#F5B83D','#4FA3D1','#B6405A'][i%4]};animation-delay:${Math.random()*.6}s`;document.body.append(e);setTimeout(()=>e.remove(),3000)}};
 // atividades dos próximos dias ficam em dias.js
 if(window.ANO_EXTRA){caps.push(...ANO_EXTRA.caps);days.push(...ANO_EXTRA.days);Object.assign(M,ANO_EXTRA.motivos)}
-// ===== Calendário: dia 0 = 1º de janeiro de 2027, horário de Santarém =====
+// ===== Calendário: dia 0 = 31 de dezembro de 2026, horário de Santarém =====
 const hojeISO=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santarem'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}};
-const calc=()=>Math.min(364,Math.round((Date.parse(hojeISO()+'T12:00:00Z')-Date.parse('2027-01-01T12:00:00Z'))/864e5));
+const calc=()=>Math.min(364,Math.round((Date.parse(hojeISO()+'T12:00:00Z')-Date.parse('2026-12-31T12:00:00Z'))/864e5));
 let HOJE=calc();
-// antes de 1º de janeiro a primeira semana fica aberta para teste; depois, cada dia abre só na sua data
+// antes de 31 de dezembro a primeira semana fica aberta para teste; depois, cada dia abre só na sua data
 const LIM=()=>HOJE<0?7:HOJE+1;
-const data=i=>new Date(Date.UTC(2027,0,1+i)),WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const data=i=>new Date(Date.UTC(2026,11,31+i)),WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const rot=i=>{const d=data(i);return WD[d.getUTCDay()]+' '+d.getUTCDate()+(d.getUTCMonth()?'/'+(d.getUTCMonth()+1):'')};
 const list=n=>{const r=[];for(let i=cum(n)+1;i<=cum(n+1);i++)r.push(i);return r};
 const full=n=>list(n).every(c=>S.read.includes(c));
@@ -233,7 +233,7 @@ function draw(){
  $('dyn').innerHTML=dyn(S.d,ready);
  $('next').hidden=!done||S.d>=364;const y=dia(Math.min(364,S.d+1)),pode=S.d+1<LIM();
  $('next').innerHTML=`<h3>${S.d<HOJE?'No dia seguinte...':'Amanhã você descobre...'}</h3><p>${y.h}</p>${pode?`<button class="btn" data-d="${S.d+1}">Abrir o dia seguinte</button>`:''}`;
- $('tst').hidden=HOJE>=0;$('tst').innerHTML='<h3>Você está testando</h3><p class="mut">A jornada começa em 1º de janeiro. A primeira semana está aberta só para o seu teste.</p><button class="btn g" id="zera">Zerar meu teste</button>';
+ $('tst').hidden=HOJE>=0;$('tst').innerHTML='<h3>Você está testando</h3><p class="mut">A jornada começa em 31 de dezembro. A primeira semana está aberta só para o seu teste.</p><button class="btn g" id="zera">Zerar meu teste</button>';
  late();map();
  $('alb').innerHTML=figs.map((f,i)=>{const o=R>=f[2];return`<button class="fig ${o?'':'no'}" data-g="${i}"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M0 0h120v120H0z" fill="${f[3]}"/><path d="M0 96q60-16 120 0v24H0z" fill="#000" opacity=".16"/>${at(f[1],18,14,84)}</svg><b>${f[0]}</b>${o?'Conquistada':dt(f[2])}</button>`}).join('');
 }
@@ -258,7 +258,7 @@ const livroDe=async b=>BC[b]||(BC[b]=await(await fetch(`b/${b}.json`)).json());
 const nome=(b,c,v)=>`${BK[b-1][0]} ${c}${v?':'+String(v).replace(/,/g,', '):''}`;
 function casa(){const x=list(Math.max(0,HOJE));
  $('v-casa').innerHTML=`<button class="big" data-tab="livre"><svg viewBox="0 0 360 210" aria-hidden="true"><defs><linearGradient id="cb" x2="0" y2="1"><stop stop-color="#17345c"/><stop offset="1" stop-color="#4b93bd"/></linearGradient></defs><path d="M0 0h360v210H0z" fill="url(#cb)"/><path d="M180 116L64 0h232z" fill="#ffe9ae" opacity=".28"/><path d="M180 116L122 0h116z" fill="#fff3cf" opacity=".35"/><path d="M52 134q66-26 128 4 62-30 128-4v30q-66-24-128 6-62-30-128-6z" fill="#5a1620"/><path d="M60 122q62-26 120 6v32q-58-28-120-6z" fill="#efe0c4"/><path d="M300 122q-62-26-120 6v32q58-28 120-6z" fill="#fffaf0"/><g stroke="#b7a27f" stroke-width="2" fill="none"><path d="M76 126q48-15 90 5M76 135q48-15 90 5M284 126q-48-15-90 5M284 135q-48-15-90 5"/></g><path d="M214 120l12-2v44l-6-6-6 8z" fill="#B6405A"/></svg><span><b class="d">Bíblia</b><small>Procure qualquer texto, leia e grife</small></span></button>
- <button class="big" data-tab="ano"><svg viewBox="0 0 360 210" aria-hidden="true"><defs><linearGradient id="ca" x2="0" y2="1"><stop stop-color="#5b2a63"/><stop offset="1" stop-color="#ef9a68"/></linearGradient></defs><path d="M0 0h360v210H0z" fill="url(#ca)"/><circle cx="286" cy="62" r="46" fill="#fff" opacity=".18"/><path d="M0 116q90-34 180-10t180-20v124H0z" fill="#8c4a5c"/>${at('gold',244,16,92)}<path d="M0 150q100-34 200-8t160-12v80H0z" fill="#4f7d55"/><path d="M62 166C110 130 150 176 196 140S250 124 288 108" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13"/>${at('tree',10,62,104)}</svg><span><b class="d">Ano Bíblico</b><small>${HOJE<0?'Começa em 1º de janeiro':`Dia ${HOJE+1}: ${faixa(x)}`}</small></span></button><p class="mut" style="text-align:center;font-size:13px">Criado por Felipe Siqueira</p>`}
+ <button class="big" data-tab="ano"><svg viewBox="0 0 360 210" aria-hidden="true"><defs><linearGradient id="ca" x2="0" y2="1"><stop stop-color="#5b2a63"/><stop offset="1" stop-color="#ef9a68"/></linearGradient></defs><path d="M0 0h360v210H0z" fill="url(#ca)"/><circle cx="286" cy="62" r="46" fill="#fff" opacity=".18"/><path d="M0 116q90-34 180-10t180-20v124H0z" fill="#8c4a5c"/>${at('gold',244,16,92)}<path d="M0 150q100-34 200-8t160-12v80H0z" fill="#4f7d55"/><path d="M62 166C110 130 150 176 196 140S250 124 288 108" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 13"/>${at('tree',10,62,104)}</svg><span><b class="d">Ano Bíblico</b><small>${HOJE<0?'Começa em 31 de dezembro':`Dia ${HOJE+1}: ${faixa(x)}`}</small></span></button><p class="mut" style="text-align:center;font-size:13px">Criado por Felipe Siqueira</p>`}
 
 const cor=b=>GP.find(g=>b>=g[1]&&b<=g[2])[3];
 function livre(){const g=Object.keys(grif);let h='';
@@ -325,7 +325,7 @@ $('bk').onclick=()=>{if(S.tab=='livre'&&(S.bk||S.hits)){S.bk=0;S.hits=null}else 
 // ===== Ligação com o Lição Jovem =====
 const CH='lj_biblia_'+H.id;let sujo=false,tS;
 const pacote=()=>({read:S.read,done:S.done,grif,last,ini:HOJE>=0?1:0});
-const usa=d=>{if(HOJE>=0&&!d.ini)d={...d,read:[],done:{}}; // zera o que foi teste antes de 1º de janeiro
+const usa=d=>{if(HOJE>=0&&!d.ini)d={...d,read:[],done:{}}; // zera o que foi teste antes de 31 de dezembro
  S.read=Array.isArray(d.read)?d.read:[];S.done=d.done&&!Array.isArray(d.done)?d.done:{};grif=d.grif||{};last=d.last||''};
 const local=()=>{try{localStorage.setItem(CH,JSON.stringify({...pacote(),sujo}))}catch(e){}};
 async function envia(){try{await H.save(pacote());sujo=false}catch(e){}local()}
