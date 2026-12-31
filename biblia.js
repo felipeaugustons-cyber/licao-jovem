@@ -95,5 +95,56 @@ document.addEventListener('click', e => { const l = e.target.closest && e.target
   if(!pode()) return; const sl = getSelection(); if(sl && !sl.isCollapsed) return;
   SFX.click(); moldura().then(() => { aberto = true; ajusta(); fr.contentWindow.Biblia.abre(l.dataset.r, l.dataset.c); }); }, true);
 
+/* ===== 💡 Dica: "toque no texto bíblico" — demonstração rápida com o fundo desfocado =====
+   Prévia: só o Felipe (ou ?dica=1). Para liberar para todos, mude DICA_TODOS para true. */
+const DICA_TODOS = false, DK = 'lj_dica_bref';
+const dicaOk = () => { const f = /[?&]dica=1/.test(location.search); let visto = false; try{ visto = !!localStorage.getItem(DK); }catch(e){}
+  return f || (!visto && pode() && (DICA_TODOS || (window.NOVO && NOVO.so && NOVO.so()))); };
+let dicaFeita = false;
+function dica(l){
+  if(dicaFeita || document.getElementById('dkW') || document.getElementById('nyW') || document.getElementById('nvW') || document.querySelector('#modal.show')) return;
+  dicaFeita = true; try{ localStorage.setItem(DK, '1'); }catch(e){}
+  l.scrollIntoView({block:'center', behavior:'smooth'});
+  setTimeout(() => {
+    const r = l.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2, rw = r.width/2 + 18, rh = r.height/2 + 14;
+    const st = document.createElement('style'); st.id = 'dkS'; st.textContent = `
+#dkW{position:fixed;inset:0;z-index:9000;opacity:0;transition:opacity .35s}#dkW.on{opacity:1}
+#dkW .bg{position:absolute;inset:0;background:rgba(20,6,12,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  -webkit-mask:radial-gradient(${rw}px ${rh}px at ${cx}px ${cy}px,transparent 92%,#000 100%);mask:radial-gradient(${rw}px ${rh}px at ${cx}px ${cy}px,transparent 92%,#000 100%)}
+#dkW .ring{position:absolute;left:${cx-rw}px;top:${cy-rh}px;width:${rw*2}px;height:${rh*2}px;border-radius:999px;border:2.5px solid #ffd66b;box-shadow:0 0 18px rgba(255,214,107,.8);animation:dkR 1.2s ease-in-out infinite}
+@keyframes dkR{50%{transform:scale(1.07);box-shadow:0 0 30px rgba(255,214,107,1)}}
+#dkW .bl{position:absolute;left:16px;right:16px;${cy > innerHeight*.55 ? `bottom:${innerHeight - (cy - rh) + 16}px` : `top:${cy + rh + 16}px`};background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.35);
+  opacity:0;transform:translateY(10px) scale(.96);transition:all .45s cubic-bezier(.2,1.4,.4,1)}#dkW .bl.in{opacity:1;transform:none}
+#dkW .bl b{display:block;font:800 16px system-ui;color:#7E1A24;margin-bottom:4px}#dkW .bl p{margin:0;font-size:14.5px;line-height:1.4;color:#333}
+#dkW .bl button{margin-top:10px;border:0;border-radius:999px;padding:9px 18px;font:800 14px system-ui;color:#fff;background:#7E1A24;opacity:0;transition:opacity .4s}#dkW .bl button.in{opacity:1}
+#dkW .hd{position:absolute;left:${cx}px;top:${cy}px;font-size:42px;transform:translate(120px,160px);opacity:0;transition:transform .8s cubic-bezier(.3,.9,.4,1),opacity .3s;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+#dkW .hd.in{opacity:1;transform:translate(-6px,4px)}#dkW .hd.tap{animation:dkT .35s ease}
+@keyframes dkT{50%{transform:translate(-6px,4px) scale(.82)}}
+#dkW .rp{position:absolute;left:${cx}px;top:${cy}px;width:16px;height:16px;margin:-8px;border-radius:50%;background:rgba(255,214,107,.7);opacity:0}
+#dkW .rp.go{animation:dkP .7s ease-out}@keyframes dkP{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(7)}}
+#dkW .bk{position:absolute;left:50%;bottom:-120px;transform:translateX(-50%);width:min(320px,86vw);background:linear-gradient(180deg,#fffaf2,#f6ead8);border-radius:20px 20px 14px 14px;
+  padding:14px 16px;box-shadow:0 -10px 40px rgba(0,0,0,.35);transition:bottom .5s cubic-bezier(.2,1.2,.4,1);text-align:center}
+#dkW .bk.in{bottom:28px}#dkW .bk .ic{font-size:30px;display:block;animation:dkB 1s ease-in-out infinite}@keyframes dkB{50%{transform:rotateY(180deg)}}
+#dkW .bk b{display:block;font:800 15px system-ui;color:#5b2a1a;margin-top:4px}#dkW .bk small{color:#8a6a55}`;
+    document.head.appendChild(st);
+    const w = document.createElement('div'); w.id = 'dkW';
+    w.innerHTML = `<div class="bg"></div><div class="ring"></div><div class="rp"></div><div class="hd">👆</div>
+      <div class="bl"><b>📖 Novidade na lição!</b><p>Toque no texto bíblico <u>sublinhado</u> e ele abre direto na Bíblia do app.</p><button>Entendi 👍</button></div>
+      <div class="bk"><span class="ic">📖</span><b>${l.textContent}</b><small>abrindo na Bíblia…</small></div>`;
+    document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on'));
+    const q = c => w.querySelector(c), T = (ms, f) => setTimeout(() => { if(w.isConnected) f(); }, ms);
+    T(350, () => q('.bl').classList.add('in'));
+    T(1000, () => q('.hd').classList.add('in'));
+    T(1900, () => { q('.hd').classList.add('tap'); q('.rp').classList.add('go'); try{ SFX.click(); }catch(e){} if(navigator.vibrate) try{ navigator.vibrate(12); }catch(e){} });
+    T(2300, () => q('.bk').classList.add('in'));
+    T(3900, () => { q('.bk').classList.remove('in'); q('.bl button').classList.add('in'); });
+    const fecha = () => { w.classList.remove('on'); setTimeout(() => { w.remove(); st.remove(); }, 380); };
+    T(9000, fecha); w.onclick = fecha;
+  }, 550);
+}
+const dkIO = new IntersectionObserver(es => { es.forEach(e => { if(e.isIntersecting && e.intersectionRatio > .9 && dicaOk()) { dkIO.disconnect(); setTimeout(() => dica(e.target), 700); } }); }, {threshold:[.9, 1]});
+new MutationObserver(() => { if(dicaFeita || !dicaOk()) return; document.querySelectorAll('#s-hoje a.bref:not([data-dk])').forEach(a => { a.dataset.dk = 1; dkIO.observe(a); }); })
+  .observe(document.getElementById('s-hoje'), {childList:true, subtree:true});
+
 (function liga2(){ let on = false; try{ on = pode(); }catch(e){} const log = !!ME; btn.style.display = log ? '' : 'none'; const pt = btn.querySelector('.nvDot'); if(log && !on && !pt) btn.insertAdjacentHTML('beforeend','<b class="nvDot"></b>'); if(on && pt) pt.remove(); if(on) passa(); setTimeout(liga2, log ? 5000 : 600); })();
 })();
