@@ -161,6 +161,16 @@ nav button.on .i{transform:translateY(-2px) scale(1.15)}
 .pendc .prr{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #EEF0F6}.pendc .prr:last-child{border-bottom:0}
 .pendc .prr .w{flex:1;min-width:0}.pendc .prr .w b{display:block;font-size:15px}.pendc .prr .w small{display:block;color:#8a8fa0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pendc .cnt{display:inline-block;min-width:22px;padding:1px 7px;border-radius:999px;background:var(--bad);color:#fff;font-size:12px;margin-left:6px;text-align:center}
+.ofSel{width:100%;border:1.5px solid #E1E4EE;border-radius:14px;padding:0 12px;background:#fff;font:700 15px system-ui;color:#333;height:48px;margin-bottom:10px}
+.ofCur{border:1.5px solid #E8D9A8;background:#FFFCF2;border-radius:16px;padding:12px}.ofCur.done{border-color:#BFE3CB;background:#F4FBF6}
+.ofCur .h,.ofRow .l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ofCur .h{justify-content:space-between;margin-bottom:8px}
+.st{font-size:12px;font-weight:800;color:#a07400;background:#fff1c2;border-radius:999px;padding:2px 9px}.st.ok{color:#1d7a45;background:#daf3e3}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:10px 0 6px}.chips i{font-style:normal;color:#999;font-weight:800}
+.ch{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1.5px solid #E8D9A8;border-radius:999px;padding:4px 6px 4px 10px;font-weight:700}
+.ch button{border:0;background:#f3e6c2;color:#7a5a10;border-radius:50%;width:20px;height:20px;font-size:11px;line-height:20px;padding:0}
+.eqn{font-weight:600;color:#444;margin:4px 0 10px;word-break:break-word}.eqn.big b{font-size:18px;color:#5a3d00}
+.ofCur .lnk{border:0;background:none;color:#7E1A24;font-weight:700;text-decoration:underline;padding:0}
+.ofRow .l{flex:1}.ofRow .l .st{flex:none}.ofRow .l small{display:block;width:100%;color:#666;margin-top:2px;word-break:break-word}
 .ofTot{float:right;font-weight:800;color:var(--c1,#7E1A24);margin-right:8px}
 .ofBig{background:linear-gradient(135deg,#fff7e0,#ffe9b0);border-radius:16px;padding:14px;text-align:center;margin-bottom:12px}.ofBig small{display:block;color:#7a5a10;font-weight:700}.ofBig b{font:900 28px system-ui;color:#5a3d00}
 .ofForm{display:flex;gap:6px}.ofForm select{flex:1.3;min-width:0;border:1.5px solid #E1E4EE;border-radius:14px;padding:0 10px;background:#fff;font:600 14px system-ui;color:#333;height:48px}.ofForm input{flex:1;min-width:0}.ofForm .btn{width:auto;padding:0 14px}
@@ -588,7 +598,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 <div id="church"><h2 id="chT">Sábado na igreja!</h2><div class="sc"><svg id="chS" viewBox="0 0 360 300" role="img" aria-label="Classe da Escola Sabatina sentada em círculo"></svg></div><p id="chP"></p><button id="chB">Continuar a jornada</button></div>
 <div id="banner"><div class="box" id="bannerBox"></div></div>
 
-<script src="armor.js?v=202701021053"></script>
+<script src="armor.js?v=202701021059"></script>
 <script>
 /* ===== CONFIGURAÇÃO ===== */
 const SUPABASE_URL = 'https://elrrwlpeluoerqaczshf.supabase.co';
@@ -1492,21 +1502,41 @@ async function renderLider(){
   const sdt = iso => { const d = new Date(iso+'T12:00:00'); return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`; };
   const BRL = v => Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
   const sabs = base => { const out = []; for(let k=0;k<10;k++){ const d = new Date(base+'T12:00:00'); d.setDate(d.getDate()-7*k); out.push(d.toISOString().slice(0,10)); } return out; };
+  const NUM = v => Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2});
+  const eq = d => d.items.map(x=>NUM(x.amount)).join(' + ') + ' = ' + BRL(d.total);
+  let ofSel = null;
   const drawOf = O => { const box = $('#ofBox'); if(!box) return;
     $('#ofTot').textContent = BRL(O.total);
-    box.innerHTML = `<div class="ofBig"><small>Total arrecadado</small><b>${BRL(O.total)}</b></div>
-      <div class="ofForm"><select id="ofDia">${sabs(O.next).map(d=>`<option value="${d}">Sáb ${sdt(d)}</option>`).join('')}</select>
-        <input id="ofVal" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off"><button class="btn" id="ofAdd">Salvar</button></div>
-      <p class="muted small" style="margin:6px 0 10px">Escolha o sábado e digite o valor recolhido. Se o sábado já tiver valor, ele é atualizado.</p>
-      ${O.items.length ? O.items.map(x=>`<div class="ofRow"><span>Sábado ${sdt(x.sabbath)}</span><b>${BRL(x.amount)}</b><button class="toggle" data-ofe="${x.sabbath}" data-v="${x.amount}" aria-label="Editar">✏️</button><button class="toggle" data-ofd="${x.sabbath}" aria-label="Excluir" style="color:#C0392B">🗑️</button></div>`).join('')
-        + `<div class="ofRow tot"><span>Total</span><b>${BRL(O.total)}</b></div>` : '<p class="muted small">Nenhuma oferta registrada ainda.</p>'}`;
-    $('#ofAdd').onclick = async ()=>{ const v = parseFloat(($('#ofVal').value||'').replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
-      if(!(v >= 0)) return toast('Digite o valor da oferta.');
-      try{ const r = await rpc('admin_offering_set',{p_sabbath:$('#ofDia').value, p_amount:v}); SFX.right(); toast('Oferta registrada! 💰'); drawOf(r); }catch(e){ SFX.wrong(); toast(e.message); } };
-    box.querySelectorAll('[data-ofe]').forEach(b=>b.onclick=()=>{ $('#ofDia').value = b.dataset.ofe; if($('#ofDia').value !== b.dataset.ofe){ const o = document.createElement('option'); o.value = b.dataset.ofe; o.textContent = 'Sábado '+sdt(b.dataset.ofe); $('#ofDia').append(o); $('#ofDia').value = b.dataset.ofe; }
-      $('#ofVal').value = Number(b.dataset.v).toFixed(2).replace('.',','); $('#ofVal').focus(); });
-    box.querySelectorAll('[data-ofd]').forEach(b=>b.onclick=()=>{ openSheet(`<b style="font-size:17px">Excluir a oferta do sábado ${sdt(b.dataset.ofd)}?</b><p class="muted" style="margin:8px 0 14px">O total será recalculado.</p><button class="btn" id="ofSim" style="background:#C0392B">Excluir</button>`);
-      $('#ofSim').onclick = async ()=>{ try{ const r = await rpc('admin_offering_del',{p_sabbath:b.dataset.ofd}); $('#modal').classList.remove('show'); toast('Oferta excluída.'); drawOf(r); }catch(e){ toast(e.message); } }; });
+    const opts = sabs(O.next); O.days.forEach(d=>{ if(!opts.includes(d.sabbath)) opts.push(d.sabbath); }); opts.sort().reverse();
+    if(!ofSel || !opts.includes(ofSel)) ofSel = O.next;
+    const cur = O.days.find(d=>d.sabbath===ofSel) || {sabbath:ofSel, closed:false, items:[], total:0};
+    const curHTML = cur.closed
+      ? `<div class="ofCur done"><div class="h"><b>Sáb ${sdt(cur.sabbath)}</b><span class="st ok">✅ Finalizado</span></div><div class="eqn">${eq(cur)}</div>
+          <button class="lnk" data-ofr="${cur.sabbath}">Reabrir para corrigir</button></div>`
+      : `<div class="ofCur"><div class="h"><b>Sáb ${sdt(cur.sabbath)}</b><span class="st">em aberto</span></div>
+          <div class="ofForm"><input id="ofVal" inputmode="decimal" placeholder="Valor, ex.: 10,00" autocomplete="off"><button class="btn" id="ofAdd">+ Adicionar</button></div>
+          ${cur.items.length ? `<div class="chips">${cur.items.map(x=>`<span class="ch">${NUM(x.amount)}<button data-ofi="${x.id}" aria-label="Remover">✕</button></span>`).join('<i>+</i>')}</div>
+            <div class="eqn big">${cur.items.map(x=>NUM(x.amount)).join(' + ')} = <b>${BRL(cur.total)}</b></div>
+            <button class="btn" id="ofFim">✅ Finalizar sábado</button>` : '<p class="muted small" style="margin:8px 0 0">Adicione cada oferta recebida, uma por vez.</p>'}</div>`;
+    const hist = O.days.filter(d=>d.sabbath!==ofSel);
+    box.innerHTML = `<div class="ofBig"><small>Total arrecadado (sábados finalizados)</small><b>${BRL(O.total)}</b></div>
+      <select id="ofDia" class="ofSel">${opts.map(d=>{ const x = O.days.find(y=>y.sabbath===d); return `<option value="${d}" ${d===ofSel?'selected':''}>Sábado ${sdt(d)}${x?(x.closed?' · ✅ '+BRL(x.total):' · em aberto'):''}</option>`; }).join('')}</select>
+      ${curHTML}
+      ${hist.length ? `<b style="display:block;margin:16px 0 4px">Prestação de contas</b>` + hist.map(d=>`<div class="ofRow"><div class="l"><b>Sáb ${sdt(d.sabbath)}</b> ${d.closed?'<span class="st ok">✅</span>':'<span class="st">em aberto</span>'}<small>${eq(d)}</small></div></div>`).join('') : ''}
+      ${O.days.some(d=>d.closed) ? `<div class="ofRow tot"><div class="l"><b>Total</b></div><b>${BRL(O.total)}</b></div>
+        <button class="btn ghost" id="ofCopy" style="margin-top:10px">📋 Copiar prestação de contas</button>` : ''}`;
+    $('#ofDia').onchange = e => { ofSel = e.target.value; drawOf(O); };
+    const add = $('#ofAdd'), inp = $('#ofVal');
+    if(add){ const go = async ()=>{ const v = parseFloat((inp.value||'').replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
+        if(!(v > 0)) return toast('Digite o valor da oferta.');
+        add.disabled = true; try{ const r = await rpc('admin_offering_add',{p_sabbath:ofSel, p_amount:v}); SFX.click(); drawOf(r); setTimeout(()=>{ const n = $('#ofVal'); if(n) n.focus(); }, 50); }catch(e){ SFX.wrong(); toast(e.message); add.disabled = false; } };
+      add.onclick = go; inp.onkeydown = e => { if(e.key==='Enter') go(); }; }
+    box.querySelectorAll('[data-ofi]').forEach(b=>b.onclick=async()=>{ try{ drawOf(await rpc('admin_offering_item_del',{p_id:+b.dataset.ofi})); }catch(e){ toast(e.message); } });
+    const fim = $('#ofFim'); if(fim) fim.onclick = ()=>{ openSheet(`<b style="font-size:17px">Finalizar o sábado ${sdt(cur.sabbath)}?</b><p class="muted" style="margin:8px 0 6px">${eq(cur)}</p><p class="muted small" style="margin:0 0 14px">Depois de finalizado, os valores ficam registrados na prestação de contas.</p><button class="btn" id="ofOk">Finalizar</button>`);
+      $('#ofOk').onclick = async ()=>{ try{ const r = await rpc('admin_offering_close',{p_sabbath:cur.sabbath, p_closed:true}); $('#modal').classList.remove('show'); SFX.right(); confetti(40); toast('Sábado finalizado! 💰'); drawOf(r); }catch(e){ toast(e.message); } }; };
+    box.querySelectorAll('[data-ofr]').forEach(b=>b.onclick=async()=>{ try{ drawOf(await rpc('admin_offering_close',{p_sabbath:b.dataset.ofr, p_closed:false})); toast('Sábado reaberto para correção.'); }catch(e){ toast(e.message); } });
+    const cp = $('#ofCopy'); if(cp) cp.onclick = async ()=>{ const t = '💰 *Caixa da classe de jovens*\n\n' + O.days.filter(d=>d.closed).slice().reverse().map(d=>`Sábado ${sdt(d.sabbath)}: ${eq(d)}`).join('\n') + `\n\n*Total: ${BRL(O.total)}*`;
+      try{ await navigator.clipboard.writeText(t); toast('Prestação de contas copiada! 📋'); }catch(e){ prompt('Copie:', t); } };
   };
   rpc('admin_offerings').then(drawOf).catch(()=>{ const b = $('#ofBox'); if(b) b.innerHTML = '<p class="muted small">Não foi possível carregar.</p>'; });
   const lkC = $('#lkCopy'); if(lkC) lkC.onclick = async ()=>{ try{ await navigator.clipboard.writeText(APPURL); SFX.click(); toast('Link copiado! 🔗'); }catch(e){ prompt('Copie o link:', APPURL); } };
@@ -1732,6 +1762,6 @@ async function boot(){
   setTimeout(async ()=>{ hideSplash(); if(token){ await boot(); if(!ME) logout(); } else { $('#login').classList.add('show'); } }, 1300);
 })();
 </script>
-<script src="journey.js?v=202701021053"></script><script src="novo.js?v=202701021053"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202701021053"></script><script src="extras.js?v=202701021053"></script>
+<script src="journey.js?v=202701021059"></script><script src="novo.js?v=202701021059"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202701021059"></script><script src="extras.js?v=202701021059"></script>
 </body>
 </html>
