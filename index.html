@@ -161,6 +161,11 @@ nav button.on .i{transform:translateY(-2px) scale(1.15)}
 .pendc .prr{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #EEF0F6}.pendc .prr:last-child{border-bottom:0}
 .pendc .prr .w{flex:1;min-width:0}.pendc .prr .w b{display:block;font-size:15px}.pendc .prr .w small{display:block;color:#8a8fa0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pendc .cnt{display:inline-block;min-width:22px;padding:1px 7px;border-radius:999px;background:var(--bad);color:#fff;font-size:12px;margin-left:6px;text-align:center}
+.ofTot{float:right;font-weight:800;color:var(--c1,#7E1A24);margin-right:8px}
+.ofBig{background:linear-gradient(135deg,#fff7e0,#ffe9b0);border-radius:16px;padding:14px;text-align:center;margin-bottom:12px}.ofBig small{display:block;color:#7a5a10;font-weight:700}.ofBig b{font:900 28px system-ui;color:#5a3d00}
+.ofForm{display:flex;gap:6px}.ofForm select{flex:1.3;min-width:0;border:1.5px solid #E1E4EE;border-radius:14px;padding:0 10px;background:#fff;font:600 14px system-ui;color:#333;height:48px}.ofForm input{flex:1;min-width:0}.ofForm .btn{width:auto;padding:0 14px}
+.ofRow{display:flex;align-items:center;gap:6px;padding:9px 0;border-bottom:1px solid #EEF0F6}.ofRow span{flex:1}.ofRow b{margin-right:4px}.ofRow .toggle{padding:5px 8px}
+.ofRow.tot{border-bottom:0;border-top:2px solid #E4E6EF;margin-top:2px}.ofRow.tot b{font-size:17px;color:var(--c1,#7E1A24)}
 .lkc .lk{background:#F3F4F9;border-radius:12px;padding:10px 12px;font:600 13.5px system-ui;word-break:break-all;color:#333}
 .pcard .ph{display:flex;justify-content:space-between;align-items:baseline}
 .pcard .pstat{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}.pcard .pstat span{background:#F3F4F9;border-radius:999px;padding:4px 10px;font-size:12.5px;color:#555b6e}
@@ -583,7 +588,7 @@ nav button.glow .i{animation:navGlow 1.4s ease-out 2}
 <div id="church"><h2 id="chT">Sábado na igreja!</h2><div class="sc"><svg id="chS" viewBox="0 0 360 300" role="img" aria-label="Classe da Escola Sabatina sentada em círculo"></svg></div><p id="chP"></p><button id="chB">Continuar a jornada</button></div>
 <div id="banner"><div class="box" id="bannerBox"></div></div>
 
-<script src="armor.js?v=202612302320"></script>
+<script src="armor.js?v=202701021053"></script>
 <script>
 /* ===== CONFIGURAÇÃO ===== */
 const SUPABASE_URL = 'https://elrrwlpeluoerqaczshf.supabase.co';
@@ -1455,6 +1460,7 @@ async function renderLider(){
   const rk = Object.values(RISK).sort((a,b)=>(b.missed-a.missed)||(a.points-b.points));
   const SOP = (true);
   el.innerHTML = `<div class="card"><span class="tag">Hoje</span><p style="margin:10px 0 0"><b>${readN} de ${actN}</b> já fizeram a leitura de hoje.</p></div>
+    <details class="sec" id="ofSec"><summary>💰 Caixa da classe <span class="ofTot" id="ofTot"></span></summary><div class="in" id="ofBox"><p class="muted small">Carregando…</p></div></details>
     ${SOP ? '<div class="card pendc" id="pend"><b>⚡ Desafios para confirmar</b><div id="pendL"><p class="muted small" style="margin:6px 0 0">Carregando…</p></div></div>' : ''}
     <details class="sec apoio"><summary>⚠️ Precisam de apoio (${rk.length})</summary><div class="in"><p class="muted" style="margin:0 0 8px">Quem faltou 3 ou mais dos últimos 7 dias, ou está com menos da metade da pontuação média do grupo. Os nomes ficam em vermelho nesta aba. Só você vê.</p>
       ${rk.length ? rk.map(r=>`<div class="arow"><span class="risk">${esc(r.name)}</span><small>${why(r)}</small></div>`).join('') : '<p class="muted">Ninguém em alerta agora. 🙌</p>'}</div></details>
@@ -1483,6 +1489,26 @@ async function renderLider(){
     el.querySelectorAll('#xseg button').forEach(x=>x.classList.toggle('on',x===b));
     $('#xpill').style.transform = xScope==='week'?'translateX(0)':'translateX(100%)'; renderExtrato(); });
   renderExtrato();
+  const sdt = iso => { const d = new Date(iso+'T12:00:00'); return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`; };
+  const BRL = v => Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const sabs = base => { const out = []; for(let k=0;k<10;k++){ const d = new Date(base+'T12:00:00'); d.setDate(d.getDate()-7*k); out.push(d.toISOString().slice(0,10)); } return out; };
+  const drawOf = O => { const box = $('#ofBox'); if(!box) return;
+    $('#ofTot').textContent = BRL(O.total);
+    box.innerHTML = `<div class="ofBig"><small>Total arrecadado</small><b>${BRL(O.total)}</b></div>
+      <div class="ofForm"><select id="ofDia">${sabs(O.next).map(d=>`<option value="${d}">Sáb ${sdt(d)}</option>`).join('')}</select>
+        <input id="ofVal" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off"><button class="btn" id="ofAdd">Salvar</button></div>
+      <p class="muted small" style="margin:6px 0 10px">Escolha o sábado e digite o valor recolhido. Se o sábado já tiver valor, ele é atualizado.</p>
+      ${O.items.length ? O.items.map(x=>`<div class="ofRow"><span>Sábado ${sdt(x.sabbath)}</span><b>${BRL(x.amount)}</b><button class="toggle" data-ofe="${x.sabbath}" data-v="${x.amount}" aria-label="Editar">✏️</button><button class="toggle" data-ofd="${x.sabbath}" aria-label="Excluir" style="color:#C0392B">🗑️</button></div>`).join('')
+        + `<div class="ofRow tot"><span>Total</span><b>${BRL(O.total)}</b></div>` : '<p class="muted small">Nenhuma oferta registrada ainda.</p>'}`;
+    $('#ofAdd').onclick = async ()=>{ const v = parseFloat(($('#ofVal').value||'').replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
+      if(!(v >= 0)) return toast('Digite o valor da oferta.');
+      try{ const r = await rpc('admin_offering_set',{p_sabbath:$('#ofDia').value, p_amount:v}); SFX.right(); toast('Oferta registrada! 💰'); drawOf(r); }catch(e){ SFX.wrong(); toast(e.message); } };
+    box.querySelectorAll('[data-ofe]').forEach(b=>b.onclick=()=>{ $('#ofDia').value = b.dataset.ofe; if($('#ofDia').value !== b.dataset.ofe){ const o = document.createElement('option'); o.value = b.dataset.ofe; o.textContent = 'Sábado '+sdt(b.dataset.ofe); $('#ofDia').append(o); $('#ofDia').value = b.dataset.ofe; }
+      $('#ofVal').value = Number(b.dataset.v).toFixed(2).replace('.',','); $('#ofVal').focus(); });
+    box.querySelectorAll('[data-ofd]').forEach(b=>b.onclick=()=>{ openSheet(`<b style="font-size:17px">Excluir a oferta do sábado ${sdt(b.dataset.ofd)}?</b><p class="muted" style="margin:8px 0 14px">O total será recalculado.</p><button class="btn" id="ofSim" style="background:#C0392B">Excluir</button>`);
+      $('#ofSim').onclick = async ()=>{ try{ const r = await rpc('admin_offering_del',{p_sabbath:b.dataset.ofd}); $('#modal').classList.remove('show'); toast('Oferta excluída.'); drawOf(r); }catch(e){ toast(e.message); } }; });
+  };
+  rpc('admin_offerings').then(drawOf).catch(()=>{ const b = $('#ofBox'); if(b) b.innerHTML = '<p class="muted small">Não foi possível carregar.</p>'; });
   const lkC = $('#lkCopy'); if(lkC) lkC.onclick = async ()=>{ try{ await navigator.clipboard.writeText(APPURL); SFX.click(); toast('Link copiado! 🔗'); }catch(e){ prompt('Copie o link:', APPURL); } };
   const lkW = $('#lkWa'); if(lkW) lkW.onclick = ()=>{ SFX.click(); window.open('https://wa.me/?text=' + encodeURIComponent(appMsg('', '')), '_blank'); };
   $('#nAdd').onclick = async ()=>{ try{ await rpc('admin_add_member',{p_name:$('#nName').value, p_pin:$('#nPin').value, p_admin:$('#nAdm').checked, p_title:$('#nTit').value}); await rpc('admin_set_gender_by_name',{p_name:$('#nName').value, p_gender:$('#nGen').value});
@@ -1706,6 +1732,6 @@ async function boot(){
   setTimeout(async ()=>{ hideSplash(); if(token){ await boot(); if(!ME) logout(); } else { $('#login').classList.add('show'); } }, 1300);
 })();
 </script>
-<script src="journey.js?v=202612302320"></script><script src="novo.js?v=202612302320"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202612302320"></script><script src="extras.js?v=202612302320"></script>
+<script src="journey.js?v=202701021053"></script><script src="novo.js?v=202701021053"></script><script src="biblia/refs.js?v=1"></script><script src="biblia.js?v=202701021053"></script><script src="extras.js?v=202701021053"></script>
 </body>
 </html>
